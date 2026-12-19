@@ -9,8 +9,8 @@ A single-page, offline-friendly revision notebook for AI engineering, machine le
 | Section | Covers |
 | --- | --- |
 | Path | A two-year plan in four stages (Jan 2027 to Dec 2028). Mark each skill Known, Learning, Next or Later; a short **Now** list (at most three); proof for every Known skill; an inbox for videos and courses you're tempted by; copy your progress between devices |
-| AI engineering | Production RAG, agent harnesses, inference and serving, evals, AI security, fine-tuning and post-training (LoRA/QLoRA, SFT, DPO), a dated "what's new" module (looped transformers, hybrid attention, MoE, RLVR), and Module 8: two capstone builds (a mini LLM inference engine, a mini Cursor coding agent), GPU basics, AI system design and generative models |
-| Quantum | A side track alongside IBM Quantum Learning: qubits, gates, entanglement, algorithms and running circuits on real IBM hardware |
+| AI engineering | Production RAG, agent harnesses, inference and serving, evals, AI security, fine-tuning and post-training (LoRA/QLoRA, SFT, DPO), a dated "what's new" module (looped transformers, hybrid attention, MoE, RLVR), Module 8: two capstone builds (a mini LLM inference engine, a mini Cursor coding agent), GPU basics, AI system design and generative models; Modules 8a and 8b: both capstones step by step, one milestone per lesson with runnable code; Module 9: distributed serving, MoE serving, Triton kernels, GRPO and contributing to open source |
+| Quantum | A side track alongside IBM Quantum Learning: qubits, gates, entanglement, teleportation, Deutsch–Jozsa, Grover, QFT and phase estimation, noise and error correction, post-quantum cryptography, and running circuits on real IBM hardware |
 | Machine learning | Background reference: foundations, data prep, regression, classification, trees and boosting, SVM, Bayes, clustering, PCA |
 | Deep learning | Background reference: perceptrons and backprop to CNNs, LSTMs and transformers |
 | Foundations | Background reference: probability and statistics, linear algebra, optimization, programming and DSA, databases |
@@ -18,7 +18,7 @@ A single-page, offline-friendly revision notebook for AI engineering, machine le
 | Formulas | Every formula from the lessons on one sheet |
 
 
-There are 157 lessons. Each has a diagram, an **In plain words** explanation with a worked example, a real use case with a link to code, key points and formulas, and most have **Check yourself** questions and **Watch / Read** links.
+There are 178 lessons and 69 coding exercises. Each has a diagram, an **In plain words** explanation with a worked example, a real use case with a link to code, key points and formulas, and most have **Check yourself** questions and **Watch / Read** links.
 
 Progress (lessons read, exercises solved, path statuses and proof) is saved in your browser's localStorage. Use **Path → Move your progress** to copy it to another device.
 
