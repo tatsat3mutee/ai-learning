@@ -6,23 +6,26 @@ A single-page, offline-friendly revision notebook for AI engineering, machine le
 
 ## What's inside
 
-| Track | Covers |
+| Section | Covers |
 | --- | --- |
-| AI engineering | Production RAG, agent harnesses, inference and serving, evals, AI security, fine-tuning and post-training (LoRA/QLoRA, SFT, DPO), and a dated "what's new" module (looped transformers, hybrid attention, MoE, RLVR) |
-| Machine learning | Foundations, data prep, regression, classification, trees and ensembles, SVM, Bayes, clustering, PCA |
-| Deep learning | Perceptrons and backprop to CNNs, RNNs and transformers |
-| Foundations | Probability and statistics, linear algebra, calculus and optimization, programming and DSA, databases |
+| Path | A two-year plan in four stages (Jan 2027 to Dec 2028). Mark each skill Known, Learning, Next or Later; a short **Now** list (at most three); proof for every Known skill; an inbox for videos and courses you're tempted by; copy your progress between devices |
+| AI engineering | Production RAG, agent harnesses, inference and serving, evals, AI security, fine-tuning and post-training (LoRA/QLoRA, SFT, DPO), a dated "what's new" module (looped transformers, hybrid attention, MoE, RLVR), and Module 8: two capstone builds (a mini LLM inference engine, a mini Cursor coding agent), GPU basics, AI system design and generative models |
+| Quantum | A side track alongside IBM Quantum Learning: qubits, gates, entanglement, algorithms and running circuits on real IBM hardware |
+| Machine learning | Background reference: foundations, data prep, regression, classification, trees and boosting, SVM, Bayes, clustering, PCA |
+| Deep learning | Background reference: perceptrons and backprop to CNNs, LSTMs and transformers |
+| Foundations | Background reference: probability and statistics, linear algebra, optimization, programming and DSA, databases |
 | Practice | Coding exercises with starter code, solutions and expected output |
 | Formulas | Every formula from the lessons on one sheet |
 
 
-Every one of the 171 lessons has: a diagram, an **In plain words** explanation with a worked example, key points and formulas, **Check yourself** questions with hidden answers, and **Watch / Read** links (videos, papers, docs).
+There are 157 lessons. Each has a diagram, an **In plain words** explanation with a worked example, a real use case with a link to code, key points and formulas, and most have **Check yourself** questions and **Watch / Read** links.
 
-Progress (lessons read, exercises solved) is saved in your browser's localStorage.
+Progress (lessons read, exercises solved, path statuses and proof) is saved in your browser's localStorage. Use **Path → Move your progress** to copy it to another device.
 
 ## Projects linked from the notebook
 
 - **LogLens-Granite**: fine-tuning IBM Granite-4.1-3B with QLoRA SFT + DPO for Java microservice log triage (Module 6, project lesson).
+- **Mini inference engine** and **mini Cursor**: the two Module 8 capstones, also Stage 1 of the Path.
 
 ## Credits
 
