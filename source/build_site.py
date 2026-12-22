@@ -4,6 +4,7 @@ from pygments.lexers import PythonLexer
 from pygments.formatters import HtmlFormatter
 import build as B
 from plan import *
+import plates
 R=pathlib.Path(__file__).parent; L={t['id']:t for t in json.load(open(R/'lessons.json'))}
 esc=html.escape; strip=lambda s:re.sub(r'\s+',' ',html.unescape(re.sub('<[^>]+>',' ',s))).strip()
 where={}
@@ -91,7 +92,7 @@ for part,pline,cs in PARTS:
 css=(R/'site.css').read_text();js=(R/'site.js').read_text()
 trace=subprocess.run([sys.executable,'-B','trace.py'],cwd=R,capture_output=True,text=True,check=True).stdout.strip()
 s=lambda o:json.dumps(o,ensure_ascii=False).replace('</','<\\/')
-page=(R/'shell.html').read_text().replace('{{CSS}}',css).replace('{{INDEX}}',s(index)).replace('{{TRACE}}',trace.replace('</','<\\/')).replace('{{COST}}',(R/'widgets/cost.html').read_text()).replace('{{JS}}',js)
+page=(R/'shell.html').read_text().replace('{{CSS}}',css).replace('{{PLATES}}',s({c[0]:plates.plate(c[0]) for p in PARTS for c in p[2]})).replace('{{INDEX}}',s(index)).replace('{{TRACE}}',trace.replace('</','<\\/')).replace('{{COST}}',(R/'widgets/cost.html').read_text()).replace('{{JS}}',js)
 (R/'site/index.html').write_text(page)
 n=0
 for P in index:

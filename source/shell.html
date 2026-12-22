@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Engineering Notebook</title>
-<meta name="claude:search" content="A study book on AI engineering in 28 chapters: machine learning basics, building agents, evals and security, and running models. Read a chapter, write private notes under any section, mark it done, then use the refresh page for short recaps with your own notes. Has search, runnable code with output, diagrams, interview questions and a tutor you can ask about each chapter.">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<meta name="claude:search" content="A study book on AI engineering in 28 chapters: machine learning basics, building agents, evals and security, and running models. Read a chapter, write private notes under any section, mark it done, then use the refresh page for short recaps with your own notes. Has search, a drawing for every chapter, runnable code with output, interview questions and a tutor you can ask about each chapter.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;1,400&family=Familjen+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>{{CSS}}</style></head><body>
-<nav class="bar1" aria-label="Main"><div><a class="home" href="#contents">AI Engineering Notebook</a><a href="#contents" data-v="contents">Contents</a><a href="#refresh" data-v="refresh">Refresh</a><a href="#notes" data-v="notes">My notes</a><a href="#covered" data-v="covered">Coverage</a><i class="brk"></i><input id="q" type="search" placeholder="Search" aria-label="Search every chapter"></div></nav>
-<div id="app"><div class="band"><div><h1>AI Engineering Notebook</h1><p>Loading the contents…</p></div></div></div>
+<nav class="bar1" aria-label="Main"><div><a class="home" href="#contents"><svg viewBox="0 0 22 22" aria-hidden="true"><path fill="#ffcb2f" d="M0 0h10v10H0z"/><path fill="#3348ee" d="M12 0h10v10H12z"/><path fill="#ffa6c6" d="M0 12h10v10H0z"/><path fill="#ff7d45" d="M12 12h10v10H12z"/></svg>AI Engineering Notebook</a><a href="#contents" data-v="contents">Contents</a><a href="#refresh" data-v="refresh">Refresh</a><a href="#notes" data-v="notes">My notes</a><a href="#covered" data-v="covered">Coverage</a><i class="brk"></i><input id="q" type="search" placeholder="Search" aria-label="Search every chapter"></div><i id="prog"></i></nav>
+<div id="app"><div class="top1"><div><h1>AI Engineering Notebook</h1><p>Loading the contents…</p></div></div></div>
 <template id="w-cost">{{COST}}</template>
 <template id="w-player"><div class="play" style="margin-bottom:30px"><div class="ring" id="ring"><div data-s="task">Messages<small>everything so far</small></div><div data-s="model">Model<small>answers or asks</small></div><div data-s="tools">Tools<small>your code acts</small></div><div data-s="stop">Check<small>is it really done?</small></div>
 <dl><dt>Turn</dt><dd id="mT"></dd><dt>Messages in list</dt><dd id="mM"></dd><dt>Tokens this turn (est.)</dt><dd id="mI"></dd><dt>Tokens in total (est.)</dt><dd id="mS"></dd></dl></div>
 <div class="feed" id="feed" tabindex="0" aria-label="Messages in the conversation"></div>
 <div class="ctl"><button class="go" id="next" type="button">Next step</button><button id="prev" type="button">Back</button><button id="again" type="button">Restart</button><span id="say" aria-live="polite"></span></div></div></template>
-<script type="application/json" id="index">{{INDEX}}</script><script type="application/json" id="trace">{{TRACE}}</script>
+<script type="application/json" id="index">{{INDEX}}</script><script type="application/json" id="plates">{{PLATES}}</script><script type="application/json" id="trace">{{TRACE}}</script>
 <script>{{JS}}</script></body></html>
