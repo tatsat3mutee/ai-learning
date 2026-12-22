@@ -15,7 +15,7 @@ You can write notes under any section, mark chapters read, and use **Refresh** f
 
 ## Build
 
-`source/` holds everything. Run `pip install markdown pygments && python source/build_site.py`, then copy `source/site/` over the top level. Chapter code is run during the build and its real output is printed in the page.
+`source/` holds everything. Run `pip install markdown pygments && mkdir -p source/site/ch && python source/build_site.py`, then copy `source/site/` over the top level. Chapter code is run during the build and its real output is printed in the page.
 
 ## Credits
 
