@@ -1,0 +1,139 @@
+<p>A model with 8 billion weights needs about 15 GB at normal precision. Your laptop may not have that. Store each weight in 4 bits and it fits in roughly 4 GB, runs faster, and answers almost as well. This chapter explains how so much can be thrown away, and how to tell when too much was.</p>
+<p>Everything here runs on an ordinary CPU.</p>
+<h2 id="s-why-smaller-is-also-faster">Why smaller is also faster</h2>
+<p>To produce one token, the processor reads <strong>every weight</strong> from memory. On most machines, reading is the slow part and arithmetic is quick. So speed is roughly:</p>
+<blockquote>
+<p><strong>tokens per second ≈ memory speed ÷ size of the weights</strong></p>
+</blockquote>
+<p>A laptop that reads 50 GB per second can manage at most about 3 tokens per second with a 15 GB model, and about 12 with a 4.2 GB one. Same machine, same model, four times the speed, only because there is less to read. The real figure will be a bit lower than this ceiling.</p>
+<h2 id="s-the-idea-in-four-numbers">The idea in four numbers</h2>
+<p>Take the largest weight in a group, and let it be the largest small integer. Everything else is rounded to fit. Keep the integers and one <strong>scale</strong> to convert back.</p>
+<figure class="code"><figcaption>quantize.py: weights to small integers<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">quantize</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">bits</span><span class="p">,</span> <span class="n">group</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Store small integers plus one scale per group of numbers."""</span>
+    <span class="n">top</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">**</span> <span class="p">(</span><span class="n">bits</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>                       <span class="c1"># 127 for 8 bits, 7 for 4 bits</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">group</span><span class="p">)</span> <span class="k">if</span> <span class="n">group</span> <span class="k">else</span> <span class="n">w</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">scale</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">/</span> <span class="n">top</span>
+    <span class="n">scale</span><span class="p">[</span><span class="n">scale</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">x</span> <span class="o">/</span> <span class="n">scale</span><span class="p">),</span> <span class="o">-</span><span class="n">top</span><span class="p">,</span> <span class="n">top</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int8</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">q</span><span class="p">,</span> <span class="n">scale</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">restore</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">scale</span><span class="p">,</span> <span class="n">shape</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">q</span> <span class="o">*</span> <span class="n">scale</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">shape</span><span class="p">)</span>
+</pre></div>
+</figure>
+
+<figure class="out"><figcaption>$ python quant/quantize.py</figcaption><pre>weights  [ 0.42 -0.07  0.91 -0.63]
+stored   [ 3 -1  7 -5]  scale 0.130
+restored [ 0.39 -0.13  0.91 -0.65]
+
+relative error on 262,144 weights with 20 large ones
+   8 bits, one scale     error   9.7%     256 KB
+   8 bits, groups of 512 error   1.2%     257 KB
+   8 bits, groups of 32  error   0.6%     272 KB
+   4 bits, one scale     error  98.0%     128 KB
+   4 bits, groups of 512 error  18.3%     129 KB
+   4 bits, groups of 32  error  10.1%     144 KB
+
+             16-bit    8-bit    4-bit (groups of 32)
+    1.7B      3.2GB    1.6GB    0.9GB
+      8B     14.9GB    7.5GB    4.2GB
+     70B    130.4GB   65.2GB   36.7GB</pre></figure>
+
+<p>The first lines show the whole trick. <code>0.42</code> is stored as <code>3</code>, with a scale of <code>0.130</code>, and comes back as <code>0.39</code>. A small error on each weight, and because errors go both ways, much of it cancels when thousands are added together.</p>
+<h2 id="s-why-groups-matter">Why groups matter</h2>
+<p>Now the table. One scale for the whole matrix at 4 bits gives an error of 98%: the matrix is destroyed. The cause is a handful of large weights. The scale stretches to cover them, and every ordinary weight rounds to zero.</p>
+<p>Give each block of 32 weights its own scale and the error falls to 10%. A large weight now spoils only its own 31 neighbours. The cost is a few extra bytes per block, which is why "4-bit" files are really about 4.5 bits per weight.</p>
+<p>That is the central trade in every quantization format: <strong>smaller groups, better quality, slightly bigger file</strong>.</p>
+<h3 id="reading-the-names">Reading the names</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FP16, BF16</td>
+<td>16 bits, the usual starting point</td>
+</tr>
+<tr>
+<td>INT8, FP8</td>
+<td>8 bits, close to no loss on most tasks</td>
+</tr>
+<tr>
+<td>Q4_K_M (GGUF)</td>
+<td>About 4 to 5 bits in small groups, with the sensitive layers kept larger. The usual laptop choice</td>
+</tr>
+<tr>
+<td>Q2, Q3</td>
+<td>Under 4 bits. Damage often becomes noticeable</td>
+</tr>
+<tr>
+<td>AWQ, GPTQ</td>
+<td>4-bit methods for GPUs that use sample text to protect the weights that matter</td>
+</tr>
+</tbody>
+</table></div>
+<p>Better methods don't treat all weights equally. They run sample text through the model, see which weights carry large signals, and round those more carefully.</p>
+<h2 id="s-what-gets-worse-and-how-to-notice">What gets worse, and how to notice</h2>
+<p>Loss isn't spread evenly. Casual chat hardly changes. The first things to suffer are usually long chains of reasoning, exact arithmetic, rare facts, less common languages, and strict output formats.</p>
+<p>General benchmark averages hide that. So test on <strong>your</strong> task: run your eval set on the original and the small version with the same questions, and count what was fixed and what broke, as in the statistics chapter. If your set has Hindi cases, look at those separately.</p>
+<p><strong>A bigger model at 4 bits usually beats a smaller one at 16.</strong> If you have 5 GB to spend, an 8B model at 4 bits is normally a better use of it than a 2B model at full precision. Check on your task, but start there.</p>
+<h2 id="s-the-other-thing-in-memory">The other thing in memory</h2>
+<p>Weights aren't everything. While generating, the model also keeps a cache for each token of the conversation, covered in the KV cache chapter. On long conversations it can grow to gigabytes. If a model loads and then fails after several turns, that is usually why. Leave a couple of gigabytes free, or lower the context limit.</p>
+<h2 id="s-try-it-on-your-own-machine">Try it on your own machine</h2>
+<ol>
+<li>Install <a href="https://ollama.com">Ollama</a> or <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>.</li>
+<li>Pick a model whose 4-bit size is well under your free memory. The table in the output gives a guide: about 1 GB for a 1.7B model and 4 to 5 GB for an 8B.</li>
+<li>Run ten of your own questions. Note the tokens per second.</li>
+<li>Run the same ten on a larger or less compressed version. Compare answers, not impressions.</li>
+</ol>
+<p>I haven't run these downloads for this page, since there is no model access here. The arithmetic above is computed; your own measurements are the real result.</p>
+<h2 id="s-interview-questions">Interview questions</h2>
+<details><summary>Why does quantization speed up generation, even when the arithmetic is still done at higher precision?</summary><div class="ans"><p>Generating one token means reading all the weights, and that reading is the bottleneck, not the arithmetic. With 4-bit weights there is about a quarter as much to read. They are expanded just before use, which is cheap by comparison.</p></div></details>
+
+<details><summary>What is the difference between one scale per tensor and one per group?</summary><div class="ans"><p>With one scale, the largest weight sets the step size for all of them, so a few outliers wipe out the detail in the rest. With groups, each small block has its own scale and an outlier only hurts its neighbours. It costs a few extra bytes per block and makes 4 bits usable.</p></div></details>
+
+<details><summary>A 4-bit model passes your benchmark but users complain. Where do you look?</summary><div class="ans"><p>At what the benchmark doesn't cover. I'd compare the two versions on the same real questions, split by type: long reasoning, other languages, strict formats, long conversations. I'd also check it isn't something else that changed with the new file, such as the chat template or a shorter context limit, which is a common cause and has nothing to do with precision.</p></div></details>
+
+<h2 id="s-exercises">Exercises</h2>
+<details><summary>1. Your laptop has 16 GB of memory, about 9 GB free, and reads 60 GB per second. Can you run an 8B model at 8 bits? At 4 bits? How fast?</summary><div class="ans"><p>At 8 bits it needs 7.5 GB, which leaves too little for the cache and everything else: possible but tight, at most about 8 tokens per second. At 4 bits it needs 4.2 GB, which is comfortable, at most about 14 per second. Choose 4 bits.</p></div></details>
+
+<details><summary>2. In <code>quantize.py</code>, remove the twenty large weights and run it again. Which row changes most?</summary><div class="ans"><p>4 bits with one scale. Without outliers the single scale fits the data far better. Real models do have outliers, so the version with them is the honest test.</p></div></details>
+
+<h2 id="s-all-the-code">All the code</h2>
+<details class="file"><summary><code>quant/quantize.py</code></summary><figure class="code"><figcaption>quant/quantize.py<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="sd">"""Shrink weights to 8 and 4 bits, and see exactly what is lost."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">quantize</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">bits</span><span class="p">,</span> <span class="n">group</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Store small integers plus one scale per group of numbers."""</span>
+    <span class="n">top</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">**</span> <span class="p">(</span><span class="n">bits</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>                       <span class="c1"># 127 for 8 bits, 7 for 4 bits</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">group</span><span class="p">)</span> <span class="k">if</span> <span class="n">group</span> <span class="k">else</span> <span class="n">w</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">scale</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">/</span> <span class="n">top</span>
+    <span class="n">scale</span><span class="p">[</span><span class="n">scale</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">x</span> <span class="o">/</span> <span class="n">scale</span><span class="p">),</span> <span class="o">-</span><span class="n">top</span><span class="p">,</span> <span class="n">top</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int8</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">q</span><span class="p">,</span> <span class="n">scale</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">restore</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">scale</span><span class="p">,</span> <span class="n">shape</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">q</span> <span class="o">*</span> <span class="n">scale</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">shape</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">error</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">r</span><span class="p">):</span> <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">w</span> <span class="o">-</span> <span class="n">r</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">small</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.42</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.07</span><span class="p">,</span> <span class="mf">0.91</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.63</span><span class="p">])</span>
+    <span class="n">q</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">quantize</span><span class="p">(</span><span class="n">small</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"weights "</span><span class="p">,</span> <span class="n">small</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"stored  "</span><span class="p">,</span> <span class="n">q</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="sa">f</span><span class="s2">" scale </span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"restored"</span><span class="p">,</span> <span class="n">restore</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="p">(</span><span class="mi">512</span><span class="p">,</span> <span class="mi">512</span><span class="p">));</span> <span class="n">w</span><span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">512</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">512</span><span class="p">,</span> <span class="mi">20</span><span class="p">)]</span> <span class="o">*=</span> <span class="mi">25</span>   <span class="c1"># a few large weights</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">relative error on 262,144 weights with 20 large ones"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">bits</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="mi">512</span><span class="p">,</span> <span class="mi">32</span><span class="p">):</span>
+            <span class="n">q</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">quantize</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">bits</span><span class="p">,</span> <span class="n">group</span><span class="p">)</span>
+            <span class="n">size</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">size</span> <span class="o">*</span> <span class="n">bits</span> <span class="o">/</span> <span class="mi">8</span> <span class="o">+</span> <span class="n">s</span><span class="o">.</span><span class="n">size</span> <span class="o">*</span> <span class="mi">2</span>                    <span class="c1"># scales kept in 16 bits</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"   </span><span class="si">{</span><span class="n">bits</span><span class="si">}</span><span class="s2"> bits, </span><span class="si">{</span><span class="s1">'one scale'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="n">group</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="sa">f</span><span class="s1">'groups of </span><span class="si">{</span><span class="n">group</span><span class="si">}</span><span class="s1">'</span><span class="si">:</span><span class="s2">&lt;13</span><span class="si">}</span><span class="s2"> error </span><span class="si">{</span><span class="n">error</span><span class="p">(</span><span class="n">w</span><span class="p">,</span><span class="w"> </span><span class="n">restore</span><span class="p">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span><span class="si">:</span><span class="s2">&gt;6.1%</span><span class="si">}</span><span class="s2">   </span><span class="si">{</span><span class="n">size</span><span class="o">/</span><span class="mi">1024</span><span class="si">:</span><span class="s2">&gt;5.0f</span><span class="si">}</span><span class="s2"> KB"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">             16-bit    8-bit    4-bit (groups of 32)"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">params</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"1.7B"</span><span class="p">,</span> <span class="mf">1.7e9</span><span class="p">),</span> <span class="p">(</span><span class="s2">"8B"</span><span class="p">,</span> <span class="mf">8e9</span><span class="p">),</span> <span class="p">(</span><span class="s2">"70B"</span><span class="p">,</span> <span class="mf">70e9</span><span class="p">)]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"   </span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">&gt;5</span><span class="si">}</span><span class="s2">  "</span> <span class="o">+</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">params</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">8</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="o">**</span><span class="mi">30</span><span class="si">:</span><span class="s2">&gt;7.1f</span><span class="si">}</span><span class="s2">GB"</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">4</span> <span class="o">+</span> <span class="mi">16</span> <span class="o">/</span> <span class="mi">32</span><span class="p">)))</span>
+</pre></div>
+</figure></details>

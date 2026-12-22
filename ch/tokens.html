@@ -1,0 +1,227 @@
+<p>Models don't read letters or words. They read <strong>tokens</strong>: numbered pieces of text. Everything you pay for, every limit you hit, and a surprising number of odd mistakes come from that one step, so it is worth building once with your own hands.</p>
+<h2 id="s-why-not-letters-or-whole-words">Why not letters, or whole words?</h2>
+<p>Whole words fail on the first word nobody has seen: a new product name, a typo, a variable called <code>usr_idx2</code>. Single letters never fail, but a page becomes thousands of steps, and models slow down and lose the thread as sequences grow.</p>
+<p>Tokenizers take the middle road. Common words become one piece, rare words break into several, and nothing is ever unreadable, because in the worst case text falls apart into raw bytes.</p>
+<h2 id="s-build-a-tokenizer">Build a tokenizer</h2>
+<p>The usual method is <strong>byte-pair encoding</strong>. Start with bytes. Find the pair that appears side by side most often. Glue it into a new token. Repeat.</p>
+<figure class="code"><figcaption>bpe.py: learning the merges<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">merge</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">pair</span><span class="p">,</span> <span class="n">new_id</span><span class="p">):</span>
+    <span class="n">out</span><span class="p">,</span> <span class="n">i</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="n">ids</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">ids</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span> <span class="o">==</span> <span class="n">pair</span><span class="p">:</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">new_id</span><span class="p">);</span> <span class="n">i</span> <span class="o">+=</span> <span class="mi">2</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ids</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span> <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">merges</span><span class="p">):</span>
+    <span class="n">ids</span><span class="p">,</span> <span class="n">rules</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)),</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">new_id</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="mi">256</span> <span class="o">+</span> <span class="n">merges</span><span class="p">):</span>
+        <span class="n">pairs</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">ids</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">pairs</span><span class="p">:</span> <span class="k">break</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">pairs</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="p">(</span><span class="n">pairs</span><span class="p">[</span><span class="n">p</span><span class="p">],</span> <span class="n">p</span><span class="p">))</span>      <span class="c1"># most common pair, ties broken the same way each time</span>
+        <span class="n">ids</span><span class="p">,</span> <span class="n">rules</span><span class="p">[</span><span class="n">best</span><span class="p">]</span> <span class="o">=</span> <span class="n">merge</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">best</span><span class="p">,</span> <span class="n">new_id</span><span class="p">),</span> <span class="n">new_id</span>
+    <span class="k">return</span> <span class="n">rules</span>
+</pre></div>
+</figure>
+
+<p>To tokenize new text, replay the merges in the order they were learned. To go back, look each number up.</p>
+<figure class="code"><figcaption>bpe.py: text to numbers and back<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">encode</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">rules</span><span class="p">):</span>
+    <span class="n">ids</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">pair</span><span class="p">,</span> <span class="n">new_id</span> <span class="ow">in</span> <span class="n">rules</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>                      <span class="c1"># replay the merges in the order they were learned</span>
+        <span class="n">ids</span> <span class="o">=</span> <span class="n">merge</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">pair</span><span class="p">,</span> <span class="n">new_id</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ids</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">vocabulary</span><span class="p">(</span><span class="n">rules</span><span class="p">):</span>
+    <span class="n">vocab</span> <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">([</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">256</span><span class="p">)}</span>
+    <span class="k">for</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span> <span class="n">new_id</span> <span class="ow">in</span> <span class="n">rules</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">vocab</span><span class="p">[</span><span class="n">new_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">vocab</span><span class="p">[</span><span class="n">a</span><span class="p">]</span> <span class="o">+</span> <span class="n">vocab</span><span class="p">[</span><span class="n">b</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">vocab</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">decode</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">rules</span><span class="p">):</span>
+    <span class="n">vocab</span> <span class="o">=</span> <span class="n">vocabulary</span><span class="p">(</span><span class="n">rules</span><span class="p">)</span>
+    <span class="k">return</span> <span class="sa">b</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">vocab</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">ids</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"replace"</span><span class="p">)</span>
+</pre></div>
+</figure>
+
+<figure class="out"><figcaption>$ python tokens/bpe.py</figcaption><pre>first merges: [&#x27; t&#x27;, &#x27; th&#x27;, &#x27; the&#x27;, &#x27; a&#x27;, &#x27; ag&#x27;, &#x27; age&#x27;, &#x27; agen&#x27;, &#x27; agent&#x27;]
+longest pieces: [&#x27; an agent that&#x27;, &#x27; an agent tha&#x27;, &#x27; an agent th&#x27;, &#x27;s the result&#x27;]
+ 24 characters   24 bytes    6 tokens   the agent reads the file
+ 27 characters   27 bytes   22 tokens   the wizard bakes the quiche
+  5 characters    5 bytes    5 tokens   Agent
+  5 characters    5 bytes    5 tokens   12345
+ 20 characters   54 bytes   54 tokens   एजेंट फ़ाइल पढ़ता है</pre></figure>
+
+<p>Four things in that output explain a lot of real behaviour.</p>
+<p><strong>The first merges build <code>" agent"</code> letter by letter, with its leading space.</strong> Spaces belong to the front of tokens in most tokenizers. That is why a trailing space at the end of a prompt can give odd results: the model expects the space to arrive with the next word.</p>
+<p><strong>Text like the training text is cheap; unfamiliar text is expensive.</strong> The two English sentences are nearly the same length, but the second costs far more tokens. The same happens to your data if it is full of ids, codes or minified JSON.</p>
+<p><strong><code>Agent</code> and <code>agent</code> share nothing.</strong> To the tokenizer they are unrelated numbers. The model learns that they mean the same thing, but only from examples.</p>
+<p><strong>Hindi costs one token per byte here.</strong> Our tokenizer never saw Devanagari, and each character takes about three bytes. Production tokenizers do much better than this toy because they train on many languages, but the unevenness remains. If your users write in Indian languages, count tokens on real messages before you estimate cost.</p>
+<h3 id="mistakes-that-come-from-tokens">Mistakes that come from tokens</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>The reason</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Miscounts letters in a word</td>
+<td>It sees pieces, never the letters</td>
+<td>Use code for spelling and counting</td>
+</tr>
+<tr>
+<td>Slips on long arithmetic</td>
+<td>Digits are grouped unevenly</td>
+<td>Give it a calculator tool</td>
+</tr>
+<tr>
+<td>Cost is double the estimate</td>
+<td>Code, ids or another language</td>
+<td>Measure with the real tokenizer</td>
+</tr>
+<tr>
+<td>Cut off mid-sentence</td>
+<td>The output limit is in tokens, not words</td>
+<td>Raise the limit, or ask for less</td>
+</tr>
+</tbody>
+</table></div>
+<p>As a rough guide, English prose is about four characters per token. Use it for sketches only.</p>
+<h2 id="s-from-numbers-to-meaning-embeddings">From numbers to meaning: embeddings</h2>
+<p>Token 4,512 isn't "bigger" than token 97. The number is only a name. So the first thing a model does is swap each one for a list of numbers, a <strong>vector</strong>, that it learned during training. Similar words end up with similar vectors.</p>
+<p>How can that come from text alone? Because words used in the same company tend to mean similar things. You can watch it happen without any neural network: count which words appear next to each other, then compress the counts.</p>
+<figure class="code"><figcaption>embed.py: meaning from counting<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="n">words</span> <span class="o">=</span> <span class="n">CORPUS</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+<span class="n">vocab</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">words</span><span class="p">)</span> <span class="o">-</span> <span class="p">{</span><span class="s2">"the"</span><span class="p">,</span> <span class="s2">"."</span><span class="p">})</span>
+<span class="n">index</span> <span class="o">=</span> <span class="p">{</span><span class="n">w</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">vocab</span><span class="p">)}</span>
+<span class="n">content</span> <span class="o">=</span> <span class="p">[</span><span class="n">w</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">words</span> <span class="k">if</span> <span class="n">w</span> <span class="o">!=</span> <span class="s2">"the"</span><span class="p">]</span>              <span class="c1"># "the" is near everything, so it tells us nothing</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">vocab</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">vocab</span><span class="p">)))</span>
+<span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="n">content</span><span class="p">[</span><span class="mi">1</span><span class="p">:]):</span>
+    <span class="k">if</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">index</span> <span class="ow">and</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">index</span><span class="p">:</span>
+        <span class="n">counts</span><span class="p">[</span><span class="n">index</span><span class="p">[</span><span class="n">a</span><span class="p">],</span> <span class="n">index</span><span class="p">[</span><span class="n">b</span><span class="p">]]</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">counts</span><span class="p">[</span><span class="n">index</span><span class="p">[</span><span class="n">b</span><span class="p">],</span> <span class="n">index</span><span class="p">[</span><span class="n">a</span><span class="p">]]</span> <span class="o">+=</span> <span class="mi">1</span>
+
+<span class="n">expected</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">@</span> <span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">/</span> <span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="n">surprise</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">((</span><span class="n">counts</span> <span class="o">+</span> <span class="mf">0.1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">expected</span> <span class="o">+</span> <span class="mf">0.1</span><span class="p">))</span>    <span class="c1"># more often together than chance?</span>
+<span class="n">u</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">svd</span><span class="p">(</span><span class="n">surprise</span><span class="p">)</span>
+<span class="n">vectors</span> <span class="o">=</span> <span class="n">u</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">5</span><span class="p">]</span> <span class="o">*</span> <span class="n">s</span><span class="p">[:</span><span class="mi">5</span><span class="p">]</span>                              <span class="c1"># each word is now 5 numbers</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cosine</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">vectors</span><span class="p">[</span><span class="n">index</span><span class="p">[</span><span class="n">a</span><span class="p">]],</span> <span class="n">vectors</span><span class="p">[</span><span class="n">index</span><span class="p">[</span><span class="n">b</span><span class="p">]]</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">@</span> <span class="n">b</span> <span class="o">/</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>
+</pre></div>
+</figure>
+
+<figure class="out"><figcaption>$ python tokens/embed.py</figcaption><pre>   bank ~ lender    0.95
+   loan ~ credit    0.94
+ doctor ~ nurse     0.89
+   bank ~ doctor    0.31
+   loan ~ patient   0.05</pre></figure>
+
+<p>Nobody told the program that a bank and a lender are alike. It never saw them together either. It saw both <em>approve loans</em> and <em>reject credit</em>, and that was enough.</p>
+<p><strong>Cosine similarity</strong> measures the angle between two vectors: 1 means the same direction, 0 means unrelated. It ignores length, which is why it is the usual choice for text.</p>
+<p>Modern embedding models do this for whole passages, using a transformer in place of counts. The idea is unchanged: text goes in, a point comes out, and near means similar. Three warnings follow directly from how they learn:</p>
+<ul>
+<li><strong>Opposites sit close together.</strong> "Approved" and "rejected" appear in the same sentences. Similarity means <em>same topic</em>, not <em>same claim</em>.</li>
+<li><strong>Exact codes blur.</strong> <code>INV-1041</code> and <code>INV-1014</code> look nearly alike. Search for ids with keywords.</li>
+<li><strong>Vectors from two different models can't be compared.</strong> Change the model and you must re-embed everything.</li>
+</ul>
+<h2 id="s-interview-questions">Interview questions</h2>
+<details><summary>Why do language models use subword tokens?</summary><div class="ans"><p>Whole words can't handle new words and need a huge vocabulary. Characters handle everything but make sequences very long, and attention gets costly with length. Subwords keep common words as one token and split rare ones, so the vocabulary stays fixed, sequences stay short and nothing is unknown.</p></div></details>
+
+<details><summary>Why might the same request cost three times more in Hindi than in English?</summary><div class="ans"><p>Billing is per token. Tokenizers learn merges from their training text, which is mostly English, so English compresses well. Devanagari takes three bytes per character and has had fewer merges, so the same meaning becomes more tokens. I'd measure on real messages, compare models since their tokenizers differ, and keep fixed instructions in whichever language is cheaper if quality holds.</p></div></details>
+
+<details><summary>A similarity search returns &quot;loan rejected&quot; for &quot;loan approved&quot;. Is it broken?</summary><div class="ans"><p>No. The two are about the same topic and appear in the same contexts, so their vectors are close. Embeddings find candidates. Deciding whether one really answers the question needs a reranker or the model itself, reading both texts together.</p></div></details>
+
+<h2 id="s-exercises">Exercises</h2>
+<details><summary>1. Predict, then check: what happens to the token count of <code>&quot;the agent reads the file&quot;</code> if you train with 5 merges instead of 30?</summary><div class="ans"><p>It rises, because only part of the frequent words has been glued together. Change the number in <code>bpe.py</code> and see. Then try 200 merges: the count falls further, but the tokenizer has started to memorise whole phrases of its tiny training text, which is useless on anything else. That is overfitting, which the first part of the book covers.</p></div></details>
+
+<details><summary>2. Add the sentence &quot;the doctor approved the loan&quot; three times to the corpus in <code>embed.py</code>. Which similarity moves, and why?</summary><div class="ans"><p><code>bank ~ doctor</code> rises. The doctor now keeps the same company as the bank. Embeddings reflect the text they were trained on, including its mistakes and its bias.</p></div></details>
+
+<h2 id="s-all-the-code">All the code</h2>
+<details class="file"><summary><code>tokens/bpe.py</code></summary><figure class="code"><figcaption>tokens/bpe.py<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="sd">"""A byte-pair tokenizer from scratch."""</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">merge</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">pair</span><span class="p">,</span> <span class="n">new_id</span><span class="p">):</span>
+    <span class="n">out</span><span class="p">,</span> <span class="n">i</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="n">ids</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">ids</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span> <span class="o">==</span> <span class="n">pair</span><span class="p">:</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">new_id</span><span class="p">);</span> <span class="n">i</span> <span class="o">+=</span> <span class="mi">2</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ids</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span> <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">merges</span><span class="p">):</span>
+    <span class="n">ids</span><span class="p">,</span> <span class="n">rules</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)),</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">new_id</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="mi">256</span> <span class="o">+</span> <span class="n">merges</span><span class="p">):</span>
+        <span class="n">pairs</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">ids</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">pairs</span><span class="p">:</span> <span class="k">break</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">pairs</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="p">(</span><span class="n">pairs</span><span class="p">[</span><span class="n">p</span><span class="p">],</span> <span class="n">p</span><span class="p">))</span>      <span class="c1"># most common pair, ties broken the same way each time</span>
+        <span class="n">ids</span><span class="p">,</span> <span class="n">rules</span><span class="p">[</span><span class="n">best</span><span class="p">]</span> <span class="o">=</span> <span class="n">merge</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">best</span><span class="p">,</span> <span class="n">new_id</span><span class="p">),</span> <span class="n">new_id</span>
+    <span class="k">return</span> <span class="n">rules</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">encode</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">rules</span><span class="p">):</span>
+    <span class="n">ids</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">pair</span><span class="p">,</span> <span class="n">new_id</span> <span class="ow">in</span> <span class="n">rules</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>                      <span class="c1"># replay the merges in the order they were learned</span>
+        <span class="n">ids</span> <span class="o">=</span> <span class="n">merge</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">pair</span><span class="p">,</span> <span class="n">new_id</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ids</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">vocabulary</span><span class="p">(</span><span class="n">rules</span><span class="p">):</span>
+    <span class="n">vocab</span> <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">([</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">256</span><span class="p">)}</span>
+    <span class="k">for</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span> <span class="n">new_id</span> <span class="ow">in</span> <span class="n">rules</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">vocab</span><span class="p">[</span><span class="n">new_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">vocab</span><span class="p">[</span><span class="n">a</span><span class="p">]</span> <span class="o">+</span> <span class="n">vocab</span><span class="p">[</span><span class="n">b</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">vocab</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">decode</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">rules</span><span class="p">):</span>
+    <span class="n">vocab</span> <span class="o">=</span> <span class="n">vocabulary</span><span class="p">(</span><span class="n">rules</span><span class="p">)</span>
+    <span class="k">return</span> <span class="sa">b</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">vocab</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">ids</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"replace"</span><span class="p">)</span>
+
+<span class="n">TEXT</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"the agent reads the file and the agent edits the file. the test reads the result. "</span>
+        <span class="s2">"an agent that tests is an agent that learns. the tool returns the result to the agent. "</span><span class="p">)</span> <span class="o">*</span> <span class="mi">4</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">rules</span> <span class="o">=</span> <span class="n">train</span><span class="p">(</span><span class="n">TEXT</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+    <span class="n">vocab</span> <span class="o">=</span> <span class="n">vocabulary</span><span class="p">(</span><span class="n">rules</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"first merges:"</span><span class="p">,</span> <span class="p">[</span><span class="n">vocab</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="mi">264</span><span class="p">)])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"longest pieces:"</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">((</span><span class="n">v</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">vocab</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="mi">255</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">),</span> <span class="n">s</span><span class="p">))[:</span><span class="mi">4</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"the agent reads the file"</span><span class="p">,</span> <span class="s2">"the wizard bakes the quiche"</span><span class="p">,</span> <span class="s2">"Agent"</span><span class="p">,</span> <span class="s2">"12345"</span><span class="p">,</span> <span class="s2">"एजेंट फ़ाइल पढ़ता है"</span><span class="p">):</span>
+        <span class="n">ids</span> <span class="o">=</span> <span class="n">encode</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">rules</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">decode</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">rules</span><span class="p">)</span> <span class="o">==</span> <span class="n">s</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="si">:</span><span class="s2">&gt;3</span><span class="si">}</span><span class="s2"> characters  </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="si">:</span><span class="s2">&gt;3</span><span class="si">}</span><span class="s2"> bytes  </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span><span class="si">:</span><span class="s2">&gt;3</span><span class="si">}</span><span class="s2"> tokens   </span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</figure></details>
+
+<details class="file"><summary><code>tokens/embed.py</code></summary><figure class="code"><figcaption>tokens/embed.py<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="sd">"""Word vectors from nothing but counting which words appear near each other."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">CORPUS</span> <span class="o">=</span> <span class="s2">"""the bank approved the loan . the bank rejected the loan . the lender approved the credit</span>
+<span class="s2">the lender rejected the credit . the customer repaid the loan . the customer repaid the credit</span>
+<span class="s2">the doctor treated the patient . the nurse treated the patient . the doctor examined the patient</span>
+<span class="s2">the nurse examined the child . the doctor treated the child . the customer visited the bank</span>
+<span class="s2">the customer visited the lender . the patient visited the doctor . the child visited the nurse"""</span>
+
+<span class="n">words</span> <span class="o">=</span> <span class="n">CORPUS</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+<span class="n">vocab</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">words</span><span class="p">)</span> <span class="o">-</span> <span class="p">{</span><span class="s2">"the"</span><span class="p">,</span> <span class="s2">"."</span><span class="p">})</span>
+<span class="n">index</span> <span class="o">=</span> <span class="p">{</span><span class="n">w</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">vocab</span><span class="p">)}</span>
+<span class="n">content</span> <span class="o">=</span> <span class="p">[</span><span class="n">w</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">words</span> <span class="k">if</span> <span class="n">w</span> <span class="o">!=</span> <span class="s2">"the"</span><span class="p">]</span>              <span class="c1"># "the" is near everything, so it tells us nothing</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">vocab</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">vocab</span><span class="p">)))</span>
+<span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="n">content</span><span class="p">[</span><span class="mi">1</span><span class="p">:]):</span>
+    <span class="k">if</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">index</span> <span class="ow">and</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">index</span><span class="p">:</span>
+        <span class="n">counts</span><span class="p">[</span><span class="n">index</span><span class="p">[</span><span class="n">a</span><span class="p">],</span> <span class="n">index</span><span class="p">[</span><span class="n">b</span><span class="p">]]</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">counts</span><span class="p">[</span><span class="n">index</span><span class="p">[</span><span class="n">b</span><span class="p">],</span> <span class="n">index</span><span class="p">[</span><span class="n">a</span><span class="p">]]</span> <span class="o">+=</span> <span class="mi">1</span>
+
+<span class="n">expected</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">@</span> <span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">/</span> <span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="n">surprise</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">((</span><span class="n">counts</span> <span class="o">+</span> <span class="mf">0.1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">expected</span> <span class="o">+</span> <span class="mf">0.1</span><span class="p">))</span>    <span class="c1"># more often together than chance?</span>
+<span class="n">u</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">svd</span><span class="p">(</span><span class="n">surprise</span><span class="p">)</span>
+<span class="n">vectors</span> <span class="o">=</span> <span class="n">u</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">5</span><span class="p">]</span> <span class="o">*</span> <span class="n">s</span><span class="p">[:</span><span class="mi">5</span><span class="p">]</span>                              <span class="c1"># each word is now 5 numbers</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cosine</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">vectors</span><span class="p">[</span><span class="n">index</span><span class="p">[</span><span class="n">a</span><span class="p">]],</span> <span class="n">vectors</span><span class="p">[</span><span class="n">index</span><span class="p">[</span><span class="n">b</span><span class="p">]]</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">@</span> <span class="n">b</span> <span class="o">/</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"bank"</span><span class="p">,</span> <span class="s2">"lender"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"loan"</span><span class="p">,</span> <span class="s2">"credit"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"doctor"</span><span class="p">,</span> <span class="s2">"nurse"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"bank"</span><span class="p">,</span> <span class="s2">"doctor"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"loan"</span><span class="p">,</span> <span class="s2">"patient"</span><span class="p">)]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">a</span><span class="si">:</span><span class="s2">&gt;7</span><span class="si">}</span><span class="s2"> ~ </span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">&lt;8</span><span class="si">}{</span><span class="n">cosine</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="si">:</span><span class="s2">&gt;6.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</figure></details>

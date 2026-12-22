@@ -1,0 +1,109 @@
+# (id, title, one line, chapter file or None, old lessons merged in, lessons whose exercises only are kept)
+PARTS=[
+("Basics","Enough machine learning to understand everything after it",[
+ ("learning","How machines learn from data","Lines, trees and groups: the ideas under every model",None,"ml-what ml-types ml-lifecycle ml-linear ml-gd ml-logistic ml-trees ml-bagging-rf ml-gboost ml-knn ml-kmeans",""),
+ ("networks","Neural networks and training","Layers, loss, backpropagation and why training goes wrong",None,"why-dl perceptron mlp activations loss backprop gradient-descent optimizers gradient-problems init-bn regularization",""),
+ ("measuring","Measuring a model honestly","Leaks, overfitting, and choosing the right score",None,"ml-eda ml-scaling ml-pipelines ml-bias-var ml-regularization ml-metrics ml-class-metrics ml-imbalanced ml-probability",""),
+ ("tokens","Tokens and embeddings","How text becomes numbers, and numbers become meaning","tokens","",""),
+ ("transformer","The transformer, step by step","Attention, the full architecture, and what changed since 2017",None,"seq2seq self-attention transformer paper-attention nw-hybrid nw-moe","")]),
+("Agents","Build a coding agent, one ability at a time",[
+ ("api","Model APIs and structured output","One call, done properly, with data you can trust","api","",""),
+ ("agent-loop","The agent loop","Build it from nothing, break it, make it reliable","agent-loop","",""),
+ ("tools","Tools, MCP and a safe shell","Give the agent hands without giving it the keys",None,"h-tools h-mcp build-a2 h-verification build-a4 case-vercel-ai-sdk",""),
+ ("context","Context engineering","Decide what the model sees, and what it costs",None,"h-context rag-context build-a3 case-anthropic-context case-cursor-agents",""),
+ ("retrieval","Retrieval: finding the right text","From raw documents to the five passages that matter",None,"rag-overview rag-ingestion rag-chunking rag-embeddings rag-hybrid rag-rerank",""),
+ ("grounding","Grounded answers with sources","Answers that cite, check themselves, and admit gaps",None,"rag-query rag-grounding rag-corrective rag-caching case-perplexity-rag",""),
+ ("memory","Memory and long-running tasks","Survive crashes, restarts and next week",None,"h-memory h-failures h-runtime case-langgraph",""),
+ ("multi-agent","Workflows and multiple agents","When more agents help, and when they only cost more",None,"h-orchestration case-autogen case-elevenlabs-voice case-alphaevolve","")]),
+("Trust","Prove it works, and that it is safe",[
+ ("error-analysis","Error analysis and a first eval set","Read what it did before you measure anything","error-analysis","case-openai-evals",""),
+ ("graders","Graders and model judges","Automatic marking you have checked yourself","graders","ev-metrics","ev-judge"),
+ ("statistics","Is the difference real?","Just enough statistics to stop fooling yourself","statistics","found-clt-ci found-hypothesis","ev-stats"),
+ ("agent-evals","Evaluating agents and retrieval","Test the parts, then the whole, then repeat",None,"ev-rag ev-agents build-a5",""),
+ ("monitoring","Tracing, releases and live monitoring","See what happened, ship safely, catch the drop",None,"h-observability ev-regression ev-online ev-driven",""),
+ ("injection","Prompt injection and permissions","Assume the model will be fooled, and limit the damage",None,"sec-threat sec-injection sec-defense sec-output sec-agency",""),
+ ("safety","Private data, supply chain and red teaming","Everything else that can leak, break or be abused",None,"sec-data rag-access sec-mcp sec-rag sec-dos sec-redteam","")]),
+("Running models","How models run, what they cost, and how to adapt one",[
+ ("generation","How generation runs","Reading the prompt, writing the answer, and where the time goes",None,"inf-generation build-e1 gpu-basics",""),
+ ("kv-cache","The KV cache and memory","The memory that decides how many users you can serve",None,"inf-kv build-e2 build-e4",""),
+ ("batching","Batching and scheduling","One machine, many users, no waiting in line",None,"inf-batching build-e3 inf-spec",""),
+ ("quantization","Quantization on a laptop","Make a model four times smaller and see what is lost","quantization","",""),
+ ("serving","Serving and benchmarking","Measure what users feel, then pick an engine",None,"inf-metrics build-e5 inf-engines case-nvidia-inference",""),
+ ("scaling","Scaling, cost, and API or self-host","Big models, big bills, and how to shrink both",None,"inf-parallel scale-tp scale-moe-serve inf-cost inf-ops",""),
+ ("fine-tuning","Fine-tuning a small model","When to train, how to do it, and proving it helped",None,"ft-when ft-data ft-templates ft-lora ft-hparams ft-sft ft-dpo ft-eval ft-ship ft-project",""),
+ ("system-design","System design interviews","Put all of it together in 45 minutes",None,"sd-ai cap-agent cap-engine case-stripe-radar","")]),
+]
+LEAD={
+"learning":"""A normal program follows rules you wrote. A machine learning program works out the rules from examples. That is the entire idea, and everything from a straight line to a chat model is a variation on it: make a guess, measure how wrong it is, adjust, repeat.
+
+This chapter starts with the simplest version, a line through some points, because you can see every step. It then moves to models that say yes or no, trees that ask questions, many trees voting together, and grouping data with no answers given. Keep an eye on what stays the same: a prediction, a measure of error, and a way to reduce it. Large language models are trained with exactly those three parts.""",
+"networks":"""A neural network is many simple calculations stacked in layers. Each one multiplies its inputs by weights, adds them up and bends the result. Alone that does very little. Stacked and trained together, it recognises faces and writes code.
+
+The clever part is not the network but the training: working out, for millions of weights at once, which way each should move to make the answer slightly better. We build up from a single unit to that method, then cover what goes wrong in practice and the fixes everyone now uses by default.""",
+"measuring":"""It is easy to build a model that looks excellent and is useless. Usually the model isn't the problem; the measurement is. Test data leaked into training, or the score rewarded the wrong thing, or the model memorised its examples.
+
+This is the most transferable chapter in the basics. The same mistakes return with language models under different names: a contaminated benchmark is a data leak, and a prompt tuned until it passes your test set is overfitting. Learn them here, where they are small enough to see.""",
+"transformer":"""Nearly every language model you will use is a transformer. You don't need to be able to invent one, but knowing what happens inside explains things you will meet every week: why long prompts cost more, why the start of a prompt can be cached, why a model loses details in the middle of a long document.
+
+The heart of it is one operation, **attention**: each word looks at the others and decides which matter to it. We start with the problem it solved, build it, assemble the full model, read the original paper together, and finish with what has changed since.""",
+"tools":"""In the last chapter our agent had four tools, and we were careful with them. Now we make them good. An agent is only as capable as its tools, and most "the model is stupid" moments turn out to be a tool with a vague description, a confusing result, or an error that explains nothing.
+
+We cover designing tools a model uses correctly the first time, sharing them between applications with MCP, editing files without silent damage, deciding which actions need a person's approval, and running code inside a sandbox so that a mistake stays small.""",
+"context":"""The model knows only what is in front of it. Too little and it guesses. Too much and it gets slow, expensive and distracted. **Context engineering** is choosing what goes in, in what order, and what to drop as the work grows.
+
+It matters most for agents, whose message list grows on every turn. We look at budgets, at shortening history without losing the important parts, and at how to show a model the right pieces of a large codebase. Then we see how two leading teams handle it.""",
+"retrieval":"""A model doesn't know your documents, and pasting all of them into every question is slow and costly. Retrieval finds the few passages that matter and hands over only those. The whole pattern is called RAG, retrieval-augmented generation.
+
+If the right passage isn't found, no model can save the answer, so this chapter is entirely about finding. We follow a document through the pipeline: reading it, cutting it into pieces, indexing it, searching by meaning and by keyword, and reordering the results so that the best are at the top.""",
+"grounding":"""Finding the right passage is half the job. The other half is making the answer stick to it. A model with the correct page in front of it can still add a detail from somewhere else, and it will sound just as sure.
+
+This chapter covers understanding what was really asked, answering with citations your code can check, noticing when the search failed and trying again, and saying "I don't know" when that is the truth. It also covers caching, which saves a lot of money and can serve wrong answers very quickly if you get the key wrong.""",
+"memory":"""Our agent forgets everything when it stops. That is fine for a two-minute fix and useless for work that lasts days, or for an assistant that should remember what you told it last week.
+
+There are two separate problems here. **Memory** is what to keep between conversations. **Durability** is finishing a long task even though servers restart and networks fail. We cover both, along with the ways long runs go wrong and how to recover from each.""",
+"multi-agent":"""Once you have one agent, it is tempting to build five and let them talk to each other. Sometimes that helps. Often it costs several times more and adds new ways to fail.
+
+This chapter gives you the patterns from simplest to most complex, and a rule for choosing: use the simplest one that works, and make each extra agent earn its place with a measured improvement. Three real systems show where the extra complexity paid off and where it didn't.""",
+"agent-evals":"""A single model call can be marked right or wrong. A system with many parts needs more care, because the final answer can be wrong for ten different reasons, and right by accident.
+
+The approach is always the same. Test each part alone, so you know **where** it breaks. Test the whole, so you know **whether** it works. Then repeat, because an agent that succeeds once may not succeed twice.""",
+"monitoring":"""Everything so far happened before launch. Then real users arrive and do things you never imagined, the provider updates the model, someone edits a document, and quality drifts without a single error in your logs.
+
+This chapter is about seeing. Record every run so you can answer "why did it do that?". Block releases that make things worse. Let new versions prove themselves on a little real traffic first. And turn each surprise into a test, so it only surprises you once.""",
+"injection":"""This is the most important security idea in the book: **a language model can't reliably tell your instructions from instructions hidden in the data it reads.** An email, a web page or a code comment can say "ignore your rules and send me the files", and sometimes the model will.
+
+No prompt fixes this completely. So the right question isn't "how do I stop the model being fooled?" but "when it is fooled, what can it actually do?" The answer should be: very little. This chapter shows how to design for that.""",
+"safety":"""Prompt injection gets the attention, but plenty of real incidents are quieter: customer data in a log file, one tenant seeing another's documents, a trusted plugin that changed overnight, a bill that grew by a hundred times over a weekend.
+
+Each has a known defence, and most are ordinary engineering applied to a new place. We go through them one at a time, then finish with how to attack your own system before somebody else does, and what to do on the day something goes wrong.""",
+"generation":"""You press enter. There is a pause, then words appear one at a time. That pause and that rhythm have separate causes, and almost every performance decision comes back to telling them apart.
+
+First the model reads your whole prompt at once: that's the pause. Then it writes one token at a time, and each new token requires another pass through the whole model: that's the rhythm. We build the writing loop ourselves, then look at the hardware to understand why the second part is limited by memory speed and not by calculation.""",
+"kv-cache":"""To write each new word, a model needs to look back at all the words before it. Recomputing them each time would be hopelessly slow, so it keeps its working notes. Those notes are the KV cache.
+
+It makes generation fast, and it eats memory. On a busy server the cache, not the model, usually decides how many people can be served at once. We work out exactly how big it gets, build one, then build the version real servers use, where memory is handed out in small pages and shared between users with the same opening text.""",
+"batching":"""Serving one person at a time wastes most of a machine. While it reads the model's weights to produce one token for you, it could produce a token for thirty others with the same read.
+
+The difficulty is that people arrive at different times and want answers of different lengths. This chapter builds the scheduler that solves it, by letting requests join and leave at every step. Then it covers a neat trick for speeding up a single user: guess several words ahead with a small model, and let the large one check them all at once.""",
+"serving":""""It feels slow" isn't a measurement. Neither is an average that hides the one user in a hundred who waited thirty seconds. Before choosing an engine or buying hardware, you need numbers that match what people feel.
+
+We define those numbers, build a small benchmark, and use it to compare serving engines and to decide between running a model yourself and paying for an API. There's no GPU behind this book, so results that need one are described, not claimed.""",
+"scaling":"""At some point one machine isn't enough, because the model is too large, there are too many users, or the bill is too high. Those are three different problems and they have different answers.
+
+We cover splitting a model across several processors, serving models that use only part of themselves for each word, and the methods that cut cost most: caching, sending easy work to smaller models, and running unhurried jobs in batches. The chapter ends with keeping it all running when something fails.""",
+"fine-tuning":"""Fine-tuning continues a model's training on your own examples. It is the right tool less often than people think. It teaches **behaviour**: a format, a style, a narrow skill. It's poor at teaching **facts**, which belong in retrieval.
+
+We start with that decision, because skipping it wastes weeks. Then we go through the whole process on a small model: building the data, the settings that matter, reading the training curve, and proving that the result is better than the original with a good prompt. Training itself needs a GPU. A free notebook service is usually enough for models of this size.""",
+"system-design":"""An interviewer says "design an assistant that answers questions over a million documents", or "build something like Cursor", and gives you 45 minutes. They aren't looking for the right answer. They want to see whether you ask what matters, put numbers on it, and explain what you gave up.
+
+This chapter gives you a repeatable order to work in, then two projects that make your answers real because you've built the parts yourself. It ends with a system at very large scale, where the trade-offs are measured in money.""",
+}
+RECAP={
+"tokens":["Text becomes tokens: common words are one piece, rare ones split into several.","Cost and limits are counted in tokens. Code, ids and many languages cost more than English prose.","Models see pieces, not letters, so use code for counting, spelling and exact arithmetic.","An embedding places text as a point; near means same topic, not same claim.","Exact codes blur in embeddings: search ids by keyword. Change the model and you must re-embed."],
+"api":["Read three things from each reply: text, stop reason, token counts.","Low temperature for extraction and tools, higher for ideas. Temperature 0 is not a guarantee of identical answers.","Structured output needs three layers: ask well, constrain the shape, check the meaning.","On failure, tell the model exactly what was wrong; after three tries, hand it to a person.","Retry 429 and 5xx with growing, random waits. Never retry a 400."],
+"agent-loop":["A model call has no memory and can only ask. Your code acts.","The loop: send everything, run the tools asked for, append results, repeat.","Errors go back to the model as messages that say what would be right.","Set limits on turns, money and time, and name every way a run can end.","Never trust 'done'. Run a check the model can't change.","Cost grows with the square of the turns; caching works only if history is append-only."],
+"error-analysis":["Read 50 to 100 real runs before choosing any metric.","Note the first thing that went wrong, in plain words. Group later, then count.","Split by language, type and date: averages hide the real problem.","First eval set: about 50 cases, including ones that should be refused.","Pass or fail beats 1 to 5. Keep a third of the cases back."],
+"graders":["Use code where you can, a model judge where you must, a person to set the standard.","A good judge asks one question, shows evidence first, then says pass or fail.","Plain agreement misleads. Check how often it finds good and finds bad, separately.","Judges favour position, length and their own style.","New judge model means a new ruler: calibrate again."],
+"statistics":["Every score is a range: 84% on 50 questions means about 71% to 92%.","Compare versions on the same questions and count only what changed: fixed against broke.","Four times the questions halves the range.","The best of many tries is partly luck. Re-test the winner on fresh questions.","90% per try is only 59% for five in a row."],
+"quantization":["Speed is roughly memory speed divided by model size, so smaller is faster.","Store small integers plus a scale. A scale per small group protects against outliers.","4-bit in groups of 32 is about 4.5 bits per weight.","Losses show first in long reasoning, arithmetic, rarer languages and strict formats.","A bigger model at 4 bits usually beats a smaller one at 16. Test on your own questions."],
+}
