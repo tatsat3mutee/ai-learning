@@ -27,7 +27,7 @@ Whether real hardware could get below that threshold was an open question for de
 *(Checked in December 2026. This section will age fastest.)*
 
 - **Machines** have around 100 to 150 qubits, from IBM, Google and others, and anyone can use some of them over the internet.
-- **Logical qubits** are being demonstrated in small numbers. In July 2026, IBM and the University of Chicago reported a calculation on 70 qubits that could *detect* errors. Detecting means throwing away bad runs, not yet repairing them. In December 2026, Google Quantum AI also reported demonstrating magic state cultivation with a 40× error reduction and delivering an on-premises quantum system to MIT for scientific research.
+- **Logical qubits** are being demonstrated in small numbers. In July 2026, IBM and the University of Chicago reported a calculation on 70 qubits that could *detect* errors. Detecting means throwing away bad runs, not yet repairing them. Google's 2026 review reports magic state cultivation, a way to prepare the special states that some gates need, with [40 times fewer errors](https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/). It also says it sold MIT access to an on-premises quantum computer.
 - **"Quantum advantage"** has been claimed several times, for tasks chosen because they're hard for ordinary computers. Each time, others look for a faster ordinary method, and sometimes find one. Useful advantage, on a problem somebody would pay for, isn't settled.
 - **The plan:** IBM is aiming for a machine with 200 logical qubits in 2029. Useful chemistry and breaking encryption need more than that. Plans have slipped before.
 

@@ -120,28 +120,29 @@ grover(root,win){const S={};let s,pz=5,n,ask;const k=kit(root,`<div class="lv">$
  ci(root,win){const S={};
   const wilson=(k,n)=>{const z=1.96,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,m=z*Math.sqrt((p*(1-p)+z*z/(4*n))/n)/d;return[Math.max(0,c-m),Math.min(1,c+m)]};
   const signP=(f,b)=>{const n=f+b;if(!n)return 1;const k=Math.min(f,b);let s=0,c=1;for(let i=0;i<=k;i++){if(i)c=c*(n-i+1)/i;s+=c}return Math.min(1,2*s/2**n)};
-  const k=kit(root,`<div class="lv">${SV(360,180,'<g></g>','95% confidence intervals for version A and version B')}</div><div class="lc">${slide('n','Cases in the eval set',20,400,10,50)}${slide('k','Passes on version A',0,400,1,36)}${slide('f','Only B passed (fixed)',0,40,1,6)}${slide('b','Only A passed (broke)',0,40,1,2)}<div class="nums"></div><p class="lr" aria-live="polite"></p></div>`,S,id=>{if(id==='n'){S.k=Math.min(S.k,S.n);const el=k.q('[data-r=k]');el.max=S.n;el.value=S.k}draw()});
-  k.q('[data-r=k]').max=50;
-  const draw=()=>{const n=S.n,ka=Math.min(S.k,n),kb=Math.max(0,Math.min(n,ka+S.f-S.b)),[la,ha]=wilson(ka,n),[lb,hb]=wilson(kb,n),pv=signP(S.f,S.b),x=v=>24+v*316;
+  const k=kit(root,`<div class="lv">${SV(360,180,'<g></g>','95% confidence intervals for version A and version B')}</div><div class="lc">${slide('n','Cases in the eval set',20,400,10,50)}${slide('k','Passes on version A',0,400,1,36)}${slide('f','Only B passed (fixed)',0,40,1,6)}${slide('b','Only A passed (broke)',0,40,1,2)}<div class="nums"></div><p class="lr" aria-live="polite"></p></div>`,S,()=>{fit();draw()});
+  /* B can only fix a case A failed, and only break one A passed. */
+  const fit=()=>{const lim=(id,m)=>{S[id]=Math.min(S[id],m);const el=k.q(`[data-r=${id}]`);el.max=m;el.value=S[id]};lim('k',S.n);lim('f',Math.min(40,S.n-S.k));lim('b',Math.min(40,S.k))};
+  const draw=()=>{const n=S.n,ka=S.k,kb=ka+S.f-S.b,[la,ha]=wilson(ka,n),[lb,hb]=wilson(kb,n),pv=signP(S.f,S.b),x=v=>24+v*316;
    k.put('n',n);k.put('k',`${ka} (${pc(ka/n)})`);k.put('f',S.f);k.put('b',S.b);
    let s='<path class="ax" d="M24 148H340"/>';[0,.25,.5,.75,1].forEach(t=>s+=`<path class="ax" d="M${x(t)} 148V154"/><text class="lt" x="${x(t)}" y="170" text-anchor="middle">${pc(t)}</text>`);
    [['Version A',56,la,ha,ka/n,'dim'],['Version B',106,lb,hb,kb/n,'ok2']].forEach(([nm,y,lo,hi,p,cls])=>{s+=`<text class="lt b" x="24" y="${y-16}">${nm}: ${pc(p)} (${pc(lo)}–${pc(hi)})</text><path class="${cls==='dim'?'fl1 on':'ln'}" style="stroke-width:6;stroke-linecap:round" d="M${x(lo)} ${y}H${x(hi)}"/><circle class="pt" cx="${x(p)}" cy="${y}" r="6"/>`});
    k.q('g').innerHTML=s;
    k.q('.nums').innerHTML=`<div><b>${pc(ha-la)}</b>A interval width</div><div><b>${S.f+S.b}</b>disagreements</div><div><b>${pv<.001?'<0.001':pv.toFixed(3)}</b>paired p-value</div>`;
    k.q('.lr').innerHTML=pv<.05?`<b>Real difference</b> (p = ${pv<.001?'<0.001':pv.toFixed(3)}). Counting only the ${S.f+S.b} changed cases ignores the ties and sharpens the test.`:`Could easily be noise (p = ${pv.toFixed(3)}). Even when bars look different, few disagreements leave room for luck.`;
-   if(pv<.05&&S.b===0&&S.f>=6&&S.f<=10)win(`With ${S.f} fixed and 0 broken, the exact coin-flip test already gives p = ${pv.toFixed(3)} — you only need to count the questions where A and B disagreed.`)};draw()},
+   if(pv<.05&&S.b===0&&S.f>=6&&S.f<=10)win(`With ${S.f} fixed and 0 broken, the exact coin-flip test already gives p = ${pv.toFixed(3)}. You only need to count the questions where A and B disagreed.`)};fit();draw()},
  judge(root,win){const S={};
-  const k=kit(root,`<div class="lv">${SV(360,185,'<g></g>','True pass rate vs what the model judge reports')}</div><div class="lc">${slide('base','True pass rate',10,95,5,70)}${slide('tpr','Judge catches real passes (TPR)',40,100,2,94)}${slide('tnr','Judge catches real failures (TNR)',20,100,2,78)}<div class="nums"></div><p class="lr" aria-live="polite"></p></div>`,S,()=>draw());
+  const k=kit(root,`<div class="lv">${SV(360,196,'<g></g>','True pass rate vs what the model judge reports')}</div><div class="lc">${slide('base','True pass rate',10,95,5,70)}${slide('tpr','Judge catches real passes (TPR)',40,100,2,94)}${slide('tnr','Judge catches real failures (TNR)',20,100,2,78)}<div class="nums"></div><p class="lr" aria-live="polite"></p></div>`,S,()=>draw());
   const draw=()=>{const r=S.base/100,tpr=S.tpr/100,tnr=S.tnr/100,tp=r*tpr,fn=r*(1-tpr),tn=(1-r)*tnr,fp=(1-r)*(1-tnr),rep=tp+fp;
    k.put('base',S.base+'%');k.put('tpr',S.tpr+'%');k.put('tnr',S.tnr+'%');
    const bx=v=>Math.max(0,Math.min(312,v*312));
    let s=`<text class="lt b" x="24" y="28">True system (${pc(r)} pass)</text><rect class="ok2" x="24" y="38" width="${bx(r)}" height="28" rx="4"/><rect class="bad" x="${24+bx(r)}" y="38" width="${bx(1-r)}" height="28" rx="4"/>`;
    s+=`<text class="lt b" x="24" y="102">What the judge reports (${pc(rep)} pass)</text><rect class="ok2" x="24" y="112" width="${bx(tp)}" height="28" rx="4"/><rect class="dim" x="${24+bx(tp)}" y="112" width="${bx(fp)}" height="28" rx="4"/><rect class="bad" x="${24+bx(tp+fp)}" y="112" width="${bx(tn)}" height="28" rx="4"/><rect class="missd" x="${24+bx(tp+fp+tn)}" y="112" width="${bx(fn)}" height="28" rx="4"/>`;
-   s+=`<text class="lt" x="24" y="166">Green: true pass · Grey: fake pass · Red: caught fail · Outline: missed pass</text>`;
+   s+=`<text class="lt" x="24" y="164">Green: real pass. Grey: failure it let through.</text><text class="lt" x="24" y="184">Red: failure it caught. Outline: pass it missed.</text>`;
    k.q('g').innerHTML=s;
    const gap=rep-r;
    k.q('.nums').innerHTML=`<div><b>${pc(rep)}</b>reported pass rate</div><div><b>${(gap>=0?'+':'')+Math.round(gap*100)} pts</b>bias vs truth</div><div><b>${pc(fp/(fp+tn||1))}</b>failures missed</div>`;
-   k.q('.lr').innerHTML=Math.abs(gap)<.04?'Close to the truth — now drop TNR (lenient judge) and watch the score jump without fixing the app.':gap>.1?`<b>The judge flatters your system by +${Math.round(gap*100)} points.</b> Plain agreement can hide a judge that rarely says “fail”.`:`The judge is stricter than reality (${Math.round(gap*100)} points). Calibrate TPR and TNR separately on hand-labelled runs.`;
+   k.q('.lr').innerHTML=Math.abs(gap)<.04?'Close to the truth. Now lower TNR (a lenient judge) and watch the score jump without fixing the app.':gap>0?`<b>The judge flatters your system by +${Math.round(gap*100)} points.</b> Plain agreement can hide a judge that rarely says “fail”.`:`The judge is stricter than reality (${Math.round(-gap*100)} points too low). Calibrate TPR and TNR separately on hand-labelled runs.`;
    if(S.base===70&&rep>=.85&&tnr<.6)win('A lenient judge reports 85%+ on a 70% system by letting most failures slip through as false passes. Always check TPR and TNR separately.')};draw()},
 };
 /* A lab with its frame: title, challenge, the lab itself, and the message when the challenge is met. */

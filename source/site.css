@@ -232,7 +232,7 @@ body{font-family:var(--fu)}.chip,.mini,.tgb,.seg2 button,.btn,.aa{font-family:va
 .p4{--pa:light-dark(#8a6748,#d9b892);--f:light-dark(#f1e7dc,#2f2a3f);--fi:light-dark(#1f2a44,#eceefb);--h:#8a6748;--s:light-dark(#f8f2ea,#3a344c);--ho:#fff}
 /* Aurora: three soft lights that drift slowly behind the opening. Still when the reader prefers less motion. */
 .aur{position:relative;overflow:hidden;background:light-dark(#f3f7fe,#14162b);isolation:isolate}
-.sky{position:absolute;inset:-30% -10%;z-index:-1;filter:blur(58px);opacity:light-dark(.8,.55)}
+.sky{position:absolute;inset:-30% -10%;z-index:-1;filter:blur(58px);opacity:.8}
 .qplan{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0 6px}
 .qcard{border:1.5px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--panel)}
 .qcard em{display:inline-block;font:700 12.5px/1 var(--fu);letter-spacing:.04em;text-transform:uppercase;color:var(--ac);background:var(--acb);padding:5px 8px;border-radius:6px;margin-bottom:8px;font-style:normal}

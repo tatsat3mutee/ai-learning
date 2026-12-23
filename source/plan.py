@@ -220,7 +220,7 @@ LIFE={
 # Missing topics, most important first. Each will become a full chapter.
 COMING=[
 ("Voice, vision and native multimodal","Building with real-time duplex speech, video and images: turn-taking, latency budgets, unified multimodal embeddings (e.g. EmbeddingGemma 2), and reading documents as images."),
-("AI governance and the EU AI Act","What the EU AI Act deadlines (Aug 2026 GPAI/transparency, Dec 2026 marking, Dec 2027 high-risk Annex III, Aug 2028 regulated products) ask of a team that ships AI, with Data Cards and Model Cards."),
+("AI governance and the EU AI Act","What the EU AI Act deadlines (general-purpose models since August 2025, transparency from August 2026, marking of AI content by December 2026, high-risk uses from December 2027 and regulated products from August 2028) ask of a team that ships AI, with Data Cards and Model Cards."),
 ("Post-training and RLVR","Reinforcement learning with verifiable rewards, test-time compute, synthetic environments, and preventing reward hacking."),
 ("AI, MCP and Agent gateways","Platform engineering and FinOps: routing, fallbacks, virtual keys, central MCP auth, A2A tracing, and open-weight licence trade-offs."),
 ("Ontologies and knowledge graphs","When vector RAG isn't enough: structured company knowledge, schemas, graph traversal, and SHACL-style guardrails."),
