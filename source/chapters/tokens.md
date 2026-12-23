@@ -6,6 +6,8 @@ Whole words fail on the first word nobody has seen: a new product name, a typo, 
 
 Tokenizers take the middle road. Common words become one piece, rare words break into several, and nothing is ever unreadable, because in the worst case text falls apart into raw bytes.
 
+@fig bpe_merges Each step glues the most frequent neighbouring pair into one new token. Common words end up as one piece.
+
 ## Build a tokenizer
 
 The usual method is **byte-pair encoding**. Start with bytes. Find the pair that appears side by side most often. Glue it into a new token. Repeat.
@@ -42,6 +44,8 @@ As a rough guide, English prose is about four characters per token. Use it for s
 ## From numbers to meaning: embeddings
 
 Token 4,512 isn't "bigger" than token 97. The number is only a name. So the first thing a model does is swap each one for a list of numbers, a **vector**, that it learned during training. Similar words end up with similar vectors.
+
+@fig embed_space Embeddings put text with the same topic close together. Exact codes and ids blur, which is why ids are searched by keyword.
 
 How can that come from text alone? Because words used in the same company tend to mean similar things. You can watch it happen without any neural network: count which words appear next to each other, then compress the counts.
 

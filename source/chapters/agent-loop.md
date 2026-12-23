@@ -21,6 +21,8 @@ Put the two together and you get the loop:
 3. Otherwise run each requested tool.
 4. Append the request and the results to the messages. Go back to step 1.
 
+@fig loop_static The loop in one picture. Every exit is decided by your code, not by the model.
+
 The player at the top of this page walks through a real run of the finished agent. Step through it once before reading on, and watch two things: the list only ever grows, and the whole list is sent again on every turn.
 
 ### Is this an agent or a workflow?
@@ -192,6 +194,8 @@ Compare the first line with version 1. This model asked for two things in one re
 ## What a run costs
 
 Every turn resends everything. So the cost of a run is not turns × price. It grows with the **square** of the number of turns.
+
+@fig growth_bars The whole list is sent on every turn, so a run of 2n turns costs about four times a run of n.
 
 Say the fixed part (instructions, tool descriptions, task) is F tokens and each turn adds A. Turn 1 sends F, turn 2 sends F + A, turn 3 sends F + 2A. Over n turns:
 

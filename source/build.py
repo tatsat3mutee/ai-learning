@@ -45,6 +45,9 @@ def build(name, code):
             for f in line.split()[1:] or ('types_.py','scripted.py','demo_repo.py','show.py','loop_v1.py','break_v1.py','tools.py','loop.py','run_good.py','break_v2.py','cost.py','chat_api.py','use_real_model.py','exercises.py'):
                 c=re.sub(r'^# (end)?region.*\n?','',(code/f).read_text(),flags=re.M).strip()
                 (emit if detbuf is not None and False else buf.append)(stash(f'<details class="file"><summary><code>{f}</code></summary><figure class="code"><figcaption>{f}<button class="cp" type="button">Copy</button></figcaption>{highlight(c,PythonLexer(),HtmlFormatter())}</figure></details>'))
+        elif line.startswith('@fig '):
+            import figures; _,nm,*cp=line.split(' ',2)
+            emit(stash(f'<figure class="fig">{figures.F[nm]}<figcaption>{html.escape(cp[0]) if cp else ""}</figcaption></figure>'))
         elif line.startswith('@widget '): emit(stash(f'<div data-w="{line[8:]}"></div>'))
         else: emit(line); plain.append(line)
     close(); body=flush(buf)

@@ -6,6 +6,8 @@ Everything here runs on an ordinary CPU.
 
 To produce one token, the processor reads **every weight** from memory. On most machines, reading is the slow part and arithmetic is quick. So speed is roughly:
 
+@fig bandwidth Generation reads every weight for every token, so speed is roughly memory speed divided by model size.
+
 > **tokens per second ≈ memory speed ÷ size of the weights**
 
 A laptop that reads 50 GB per second can manage at most about 3 tokens per second with a 15 GB model, and about 12 with a 4.2 GB one. Same machine, same model, four times the speed, only because there is less to read. The real figure will be a bit lower than this ceiling.
@@ -13,6 +15,8 @@ A laptop that reads 50 GB per second can manage at most about 3 tokens per secon
 ## The idea in four numbers
 
 Take the largest weight in a group, and let it be the largest small integer. Everything else is rounded to fit. Keep the integers and one **scale** to convert back.
+
+@fig quant_scale Each group shares one scale. A weight is rebuilt as integer times scale, which is close but not exact.
 
 @code quant/quantize.py#quant quantize.py: weights to small integers
 

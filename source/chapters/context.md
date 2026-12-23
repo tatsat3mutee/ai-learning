@@ -25,6 +25,8 @@ That has a practical consequence for how you test. A model that answers well wit
 
 Before cutting anything, measure. Here is a typical coding session, simulated: a task about an invoice total, 24 turns of reading files, searching, editing and running tests.
 
+@fig window_mix Tool results are almost the whole context. That is where to save tokens.
+
 @code context/session.py#lines:1-30 session.py: a simulated session
 
 @code context/window.py#window window.py: where the tokens go
@@ -45,6 +47,8 @@ The simplest useful policy: decide on a budget, and when the conversation is ove
 - **The task.** Agents that lose the original request drift.
 - **The most recent few turns.** They are what the model is working on now.
 - **The model's own reasoning.** It is small, and it explains why the agent did what it did.
+
+@fig stubbing Old results shrink to stubs; the rules, the task and the last three turns stay whole.
 
 A shrunk result becomes a **stub**: one line saying what it was, how big it was, and that the tool can be called again. That last part matters. Nothing is lost for good, because files can be read again. The model just has to ask.
 
@@ -76,6 +80,8 @@ Two warnings from practice. First, a summary written by a model can drop the one
 
 Most providers offer **prompt caching**: if the start of your request is identical to a recent request, that part is billed at a fraction of the price. The exact prices differ by provider and change over time; the example numbers below use $3 per million input tokens, cached reads at 10% of that, and cache writes at 125%.
 
+@fig cache_prefix Caching works when each request starts exactly like the last one. Compaction breaks that once, then caching resumes.
+
 Caching only works when the earlier prompt is an exact prefix of the new one. That is why the agent loop chapter insisted on an **append-only** message list. Compaction breaks the prefix once, at the moment it happens. Editing old messages on every turn breaks it every turn.
 
 @code context/compact.py#cache compact.py: cost with and without a cache hit
@@ -101,6 +107,8 @@ Anthropic describes the first as **just-in-time** context: rather than loading e
 ### Build a repo map
 
 [Aider](https://aider.chat/2023/10/22/repomap.html) popularised the repo map: parse every source file, list its classes and functions with their signatures, rank files by how the code connects, and include as many as fit in a token budget (one thousand tokens by default). It uses tree-sitter so it works across many languages. We use Python's own parser, which is enough to see every moving part.
+
+@fig repomap_graph A small slice of this book's own code as a graph. Files many others depend on, and files that match the task, rank highest.
 
 First, pull out what each file defines and which names it uses:
 

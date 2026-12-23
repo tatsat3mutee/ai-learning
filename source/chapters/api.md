@@ -8,6 +8,8 @@ A request has a model name, a list of messages, and settings. The messages have 
 - **user**: what the person said, or the data to work on.
 - **assistant**: earlier replies. You send them back, because the model remembers nothing.
 
+@fig api_call Every call is self-contained: the full history goes in, one reply comes out.
+
 A reply has text, a **stop reason**, and a token count. Read all three. The stop reason tells you whether the answer is finished or was cut off at the limit, and treating a cut-off answer as complete is one of the commonest silent bugs. Log the token counts from day one; you will want them the first time a bill surprises you.
 
 ## Settings that change the answer
@@ -33,6 +35,8 @@ Change one of the two, not both. Some newer reasoning models fix these settings 
 ## Getting data your program can trust
 
 Free text is fine for people. Programs need fields. The naive approach, "reply in JSON" and then `json.loads`, works in the demo and fails in week two.
+
+@fig structured_layers No single layer is enough. Asking clearly, constraining the shape and checking the meaning together give data you can trust.
 
 There are three layers, and you want all of them:
 
@@ -67,6 +71,8 @@ The first reply was chatty and cut off. The second had perfect JSON and an inval
 | Timeout | Carefully | You may pay twice; the first may have finished |
 | 400, bad request | No | It will fail again. Fix it |
 | 401, 403 | No | Key or permission. Alert someone |
+
+@fig retry_rules Retry what the server caused; fix what you caused.
 
 The randomness matters. If a thousand clients all wait exactly two seconds, they all return together and knock the service over again.
 

@@ -16,6 +16,8 @@ We build five things on top of the previous chapter's code:
 
 The model never sees your function. It sees three things: a name, a description and a schema for the arguments. Everything it knows about when to call the tool, what to pass and what will come back has to fit in those three. Think of writing them as writing the instructions for a capable new colleague who can't ask you questions.
 
+@fig tool_contract The model only sees the left side. Everything on the right is yours to get right.
+
 Good definitions have the same handful of properties:
 
 - **A name that is a verb and a noun**, in one consistent style: `read_file`, `run_tests`, `search_code`. Two tools whose names differ only by a synonym (`get_file`, `fetch_file`) make the model guess.
@@ -78,6 +80,8 @@ There are four common ways:
 
 Here is why line numbers are dangerous. The model reads a file and plans to change line 4. Before the edit arrives, something else adds one line at the top. Line 4 is now a different line.
 
+@fig stale_line The same change, made two ways, after someone added a line at the top.
+
 @code toolbox/edits.py#stale edits.py: editing by line number
 
 Search and replace has the opposite property: if the file has changed, the old text isn't found and the edit fails with a message. Our version adds three more protections:
@@ -101,6 +105,8 @@ On a real project, put the agent's work on its own git branch and commit after e
 ## Who decides what runs
 
 So far each tool did one narrow thing. Coding agents also want a shell, because a shell can do anything: install a package, run a build, search with `grep`. That is also exactly why it is dangerous.
+
+@fig permission_flow The order matters: deny rules are checked before anything is offered to a person.
 
 Sort every action by what happens if it goes wrong:
 
@@ -132,6 +138,8 @@ Real tools follow the same shape. OpenAI's Codex has [three sandbox modes](https
 
 A policy decides whether a command runs. A sandbox limits the damage when a command that was allowed turns out to be bad: a test that loops forever, a script that eats memory, a build that writes 50 GB of logs, or code that reads your environment and finds an API key.
 
+@fig sandbox_layers Each layer catches what the one outside it missed. Our code builds the inner four; the outer one needs a container.
+
 Our sandbox does five things, all with Python's standard library:
 
 1. **Works on a copy** of the project, so deleted or broken files can be thrown away.
@@ -161,6 +169,8 @@ Use our version to understand the moving parts and to protect against accidents.
 ## Sharing tools with MCP
 
 Every application that wants tools ends up writing the same adapters: one for GitHub, one for the database, one for the ticket system. With ten applications and ten services that is a hundred adapters. The **Model Context Protocol** (MCP) turns it into twenty: each service writes one MCP server, each application writes one MCP client, and any client can use any server.
+
+@fig mcp_sequence Three requests do almost all the work: initialize, tools/list and tools/call.
 
 MCP is smaller than it sounds. It is JSON-RPC 2.0, a standard way to send requests and replies as JSON. For local servers, the [stdio transport](https://modelcontextprotocol.io/specification/latest/basic/transports) works like this: the client starts the server as a child process, sends one JSON message per line on its standard input, and reads replies from its standard output. Logs go to standard error so they never mix with messages. For the tool part, three requests do almost all the work:
 
