@@ -5,7 +5,7 @@ PARTS=[
  ("networks","Neural networks and training","Layers, loss, backpropagation and why training goes wrong",None,"why-dl perceptron mlp activations loss backprop gradient-descent optimizers gradient-problems init-bn regularization",""),
  ("measuring","Measuring a model honestly","Leaks, overfitting, and choosing the right score",None,"ml-eda ml-scaling ml-bias-var ml-regularization ml-metrics ml-class-metrics ml-imbalanced ml-probability",""),
  ("tokens","Tokens and embeddings","How text becomes numbers, and numbers become meaning","tokens","",""),
- ("transformer","The transformer, step by step","Attention, the full architecture, and what changed since 2017",None,"seq2seq self-attention transformer paper-attention nw-hybrid nw-moe","")]),
+ ("transformer","The transformer, step by step","How a model looks back through your text to find what matters","transformer","","")]),
 ("Agents","Build a coding agent, one ability at a time",[
  ("api","Model APIs and structured output","One call, done properly, with data you can trust","api","",""),
  ("agent-loop","The agent loop","Build it from nothing, break it, make it reliable","agent-loop","",""),
@@ -99,6 +99,7 @@ We start with that decision, because skipping it wastes weeks. Then we go throug
 This chapter gives you a repeatable order to work in, then two projects that make your answers real because you've built the parts yourself. It ends with a system at very large scale, where the trade-offs are measured in money.""",
 }
 RECAP={
+"transformer":["Attention is an average whose weights are chosen by the question.","Query: what I'm looking for. Key: how I can be found. Value: what I hand over.","Layers build on each other: two looks in a row solve what one can't.","The mask hides the future, dividing by the root of the length keeps learning steady, and positions give order.","A block is attention (words exchange information) plus feed-forward (each word on its own). A model is a stack of blocks.","Work grows with the square of the text length. Unchanged beginnings can be cached."],
 "context":["The model sees only its context. The smallest set of tokens that holds what the next step needs usually beats more.","Measure first: tool results are most of the window, and the whole list is sent on every turn.","Shrink the oldest tool results to stubs; never drop the rules, the task or the recent turns.","Compact long sessions into a handover note with fixed headings, and test that it keeps the facts.","Append normally and shrink rarely, so the prompt cache keeps hitting.","Give the agent a repo map, then let it search and read just in time. Notes and sub-agents keep long tasks small."],
 "tools":["The model sees only a name, a description and a schema. Write them for a colleague who can't ask, and lint them like code.","Errors say what would have worked; long results come in pages; every result is as small as it can be.","Edit by exact match, exactly once, and check syntax before writing. Line numbers go stale silently.","Your code decides allow, ask or deny from the whole command line, before it runs. Never ask the model if its command is safe.","A sandbox limits damage: a copy, a clean environment, limits on CPU, memory, files and output. Use containers for untrusted code.","MCP is JSON-RPC on a pipe: initialize, tools/list, tools/call. Treat each server as a dependency with a shell."],
 "tokens":["Text becomes tokens: common words are one piece, rare ones split into several.","Cost and limits are counted in tokens. Code, ids and many languages cost more than English prose.","Models see pieces, not letters, so use code for counting, spelling and exact arithmetic.","An embedding places text as a point; near means same topic, not same claim.","Exact codes blur in embeddings: search ids by keyword. Change the model and you must re-embed."],
@@ -116,7 +117,7 @@ META={
 "networks":(1,["learning"],["Follow numbers through a small network, layer by layer","Explain what backpropagation computes and why it is fast","Spot vanishing gradients and overfitting, and name the usual fix for each"]),
 "measuring":(1,["learning"],["Split data so the test set really is unseen","Pick the right score for a task: accuracy, precision, recall or error","Tell overfitting from underfitting by reading two curves"]),
 "tokens":(1,[],["Build a working tokenizer and see why some text costs more","Predict where token-based models make odd mistakes","Explain what an embedding is, and when keyword search beats it"]),
-"transformer":(2,["networks","tokens"],["Explain attention in one sentence, then in a small worked example","Trace a token through a full transformer layer","Explain why long prompts cost more and why prompt caching works"]),
+"transformer":(2,["networks","tokens"],["Work out one attention step by hand","Say what every part of a transformer block is for","Explain why long prompts cost more and why prompt caching works"]),
 "api":(1,["tokens"],["Make a model call and read the stop reason and token counts","Choose sampling settings for extraction, tools and ideas","Get structured data you can trust, and retry failures safely"]),
 "agent-loop":(2,["api"],["Build an agent loop from nothing in about 60 lines","Make it stop for the right reason, within a budget","Check the agent's own claim that it is done"]),
 "tools":(2,["agent-loop"],["Design a tool a model uses correctly the first time","Share tools between apps with MCP","Decide which actions need a person's approval, and sandbox the rest"]),
@@ -157,7 +158,7 @@ LIFE={
 "networks":("lasts","Backpropagation, loss and optimisers are stable. Default optimiser and initialisation choices shift slowly."),
 "measuring":("lasts","Leakage, overfitting and choosing the right score are timeless, and they come back as eval problems."),
 "tokens":("lasts","How tokenizers work is stable. Exact token counts and prices per token change with every model."),
-"transformer":("yearly","Attention itself is stable. The newer variants in the last two sections (hybrid attention, mixture of experts) are still moving."),
+"transformer":("yearly","Attention itself is stable. The table of newer variants near the end is what will date."),
 "api":("yearly","The ideas (stop reasons, structured output, retries) last. Field names and which settings a model accepts change; reasoning models ignore some sampling settings."),
 "agent-loop":("lasts","The loop, budgets and checking the agent's claims are the core of every agent framework. Provider message formats change."),
 "tools":("yearly","Tool design, exact-match edits, permissions and sandboxing last. MCP is now the shared standard, but its spec gains features every few months."),

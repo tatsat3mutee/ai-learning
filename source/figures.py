@@ -306,3 +306,82 @@ def swap_test():
          ar(95, 64, 180, 96), ar(305, 64, 220, 96), box(130, 96, 140, 34, "c1", "A wins: both agree", r=6),
          t(200, 152, "If the two orders disagree, call it a tie. Order bias cancels out.", "tm")]
     return svg(400, 160, b, "Ask in both orders and keep only verdicts that agree")
+
+# ---------- transformer ----------
+TW = ["key", "red", "door", "blue", "cup", "green", "door"]
+@fig
+def tf_vectors():
+    b = [t(10, 14, "Each word is looked up in a table, then its place is added", "tb", "start")]
+    import random; r = random.Random(3)
+    for i, w in enumerate(["door", "blue", "cup"]):
+        y = 26 + i * 44; b.append(box(10, y, 58, 30, "bx", w)); b.append(ar(68, y + 15, 88, y + 15))
+        for k in range(6): b.append(f'<rect x="{92 + k * 17}" y="{y + 3}" width="15" height="24" class="fill1" opacity="{r.uniform(.12, .85):.2f}"/>')
+        b.append(t(206, y + 20, "+", "tb"))
+        for k in range(6): b.append(f'<rect x="{218 + k * 17}" y="{y + 3}" width="15" height="24" class="fill2" opacity="{r.uniform(.12, .85):.2f}"/>')
+        b.append(t(334, y + 14, f"place {i + 3}", "tm", "start"))
+    b += [t(142, 166, "what the word is", "tm"), t(268, 166, "where it stands", "tm")]
+    return svg(400, 174, b, "Words become vectors and a position vector is added")
+@fig
+def tf_average():
+    b = []
+    for col, (x0, lab, ws) in enumerate([(10, "Average: every word counts the same", [1/7] * 7), (10, "Attention: the question picks what counts", [0, .03, 0, .92, 0, .06, 0])]):
+        y = 14 + col * 92; b.append(t(10, y, lab, "tb", "start"))
+        for i, (w, a) in enumerate(zip(TW, ws)):
+            x = 10 + i * 55; h = max(a * 44, .8)
+            b.append(f'<rect x="{x + 8}" y="{y + 54 - h:.1f}" width="32" height="{h:.1f}" class="{"fill1" if a > .5 else "fill2"}" opacity="{1 if a > .5 else .55}"/>')
+            b.append(t(x + 24, y + 68, w, "t"))
+    return svg(400, 182, b, "Averaging spreads weight evenly; attention concentrates it on the useful word")
+@fig
+def tf_qkv():
+    b = [box(8, 58, 84, 48, "c1", "door", "query  0, 2")]
+    for i, (w, k, s_, a) in enumerate([("red", "2, 0", 0, "5%"), ("blue", "0, 2", 4, "77%"), ("green", "1, 1", 2, "19%")]):
+        y = 26 + i * 48
+        b += [box(150, y, 84, 36, "c1" if i == 1 else "bx", w, f"key  {k}"), ar(92, 82, 150, y + 18),
+              t(262, y + 22, str(s_), "tb"), t(312, y + 22, a, "tb"), box(344, y + 4, 48, 28, "c3" if i == 1 else "bx", w, tcls="t")]
+    b += [t(192, 14, "keys", "tm"), t(262, 14, "score", "tm"), t(312, 14, "share", "tm"), t(368, 14, "value", "tm"),
+          t(200, 184, "score = multiply matching numbers and add: 0×0 + 2×2 = 4", "tm")]
+    return svg(400, 192, b, "One attention step: query meets keys, scores become shares, shares mix the values")
+@fig
+def tf_two():
+    b = []
+    def row(y, arcs, lab, up):
+        o = [t(10, y - 52, lab, "tb", "start")]
+        for i, w in enumerate(TW): o.append(box(8 + i * 55, y, 50, 26, "c1" if any(i in (a, c) for a, c, _ in arcs) else "bx", w, r=5, tcls="t"))
+        for a, c, w in arcs:
+            x1, x2 = 33 + a * 55, 33 + c * 55; h = 16 + abs(a - c) * 9
+            o.append(f'<path d="M{x1} {y - 2} C{x1} {y - h} {x2} {y - h} {x2} {y - 2}" class="s1" style="stroke-width:{w}"/>')
+        return o
+    b += row(66, [(1, 0, 4), (3, 2, 4.2), (5, 4, 4)], "Layer 1: each colour finds out whose colour it is", 0)
+    b += row(166, [(6, 3, 5)], "Layer 2: the question finds the colour that belongs to a door", 0)
+    b.append(t(200, 212, "Shares from the trained model: 89%, 92%, 85% above; 92% below", "tm"))
+    return svg(400, 220, b, "Layer one ties colours to things; layer two looks up the answer")
+@fig
+def tf_mask():
+    A = [[1], [.89, .11], [.5, .3, .2], [.04, .01, .92, .03], [.2, .3, .1, .3, .1], [.01, .01, .01, .01, .85, .11], [.15, .2, .1, .2, .1, .15, .1]]
+    b = [t(118, 12, "looks at", "tm")]
+    for i, w in enumerate(TW):
+        b += [t(74, 40 + i * 24, w, "t", "end"), t(94 + i * 40, 26, w, "tm")]
+        for j in range(7):
+            x, y = 76 + j * 40, 30 + i * 24 - 6 + 2
+            if j <= i: b.append(f'<rect x="{x}" y="{y}" width="37" height="21" class="c1"/>')
+            else: b.append(f'<rect x="{x}" y="{y}" width="37" height="21" class="g"/>')
+    b.append(t(200, 212, "Solid: allowed. Dashed: the future, hidden while learning and writing.", "tm"))
+    return svg(400, 220, b, "The mask lets each word see only itself and earlier words")
+@fig
+def tf_block():
+    b = [ar(120, 226, 120, 206), box(50, 180, 140, 26, "bx", "steady the numbers", tcls="t"), ar(120, 180, 120, 166), box(50, 132, 140, 34, "c1", "Attention", "look at other words"),
+         ar(120, 132, 120, 118), box(50, 92, 140, 26, "bx", "steady the numbers", tcls="t"), ar(120, 92, 120, 78), box(50, 44, 140, 34, "c3", "Feed-forward", "think about one word"), ar(120, 44, 120, 16),
+         path("M120 218 H24 V126 H116", "art"), path("M120 122 H24 V30 H116", "art"),
+         t(212, 60, "Works on each word separately.", "t", "start"), t(212, 76, "Most of the weights live here.", "tm", "start"),
+         t(212, 146, "The only place words exchange", "t", "start"), t(212, 162, "information.", "t", "start"),
+         t(212, 206, "Blue side path: the input is added", "t", "start"), t(212, 222, "back, so nothing is lost.", "t", "start"), t(120, 12, "to the next block", "tm")]
+    return svg(400, 238, b, "One transformer block: attention, then feed-forward, each added to its input")
+@fig
+def tf_whole():
+    st = [("text", "key red door", "bx"), ("tokens", "numbers", "bx"), ("vectors", "+ places", "c2"), ("block × 32", "look, think", "c1"), ("scores", "one per word", "c3")]
+    b = []
+    for i, (a, s_, c) in enumerate(st):
+        x = 6 + i * 79; b.append(box(x, 14, 72, 46, c, a, s_)); 
+        if i < 4: b.append(ar(x + 72, 37, x + 79, 37))
+    b += [path("M358 60 V88 H42 V62", "art"), t(200, 82, "pick a word, add it to the text, run again", "t"), t(200, 108, "One trip round the loop writes one token", "tm")]
+    return svg(400, 116, b, "The whole model: text to tokens to vectors, through blocks, to a score for every word")

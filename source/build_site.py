@@ -41,11 +41,14 @@ def short(p):
     return o
 def lesson(i):
     t=L[i];f=lambda s:fix(s,i); o=[f'<h2 id="{i}">{title(t)}</h2><p class="tag">{f(t["tag"])}</p>']
-    o+=[f'<p>{f(p)}</p>' if '<pre' not in p else f(p) for p in t['ex']]
-    if t['use']: u=t['use'];o.append(f'<blockquote><p><b>In practice.</b> {f(u["s"])} <b>What is used:</b> {f(u["what"])} <b>Why:</b> {f(u["why"])}'+(f' <a href="{esc(u["link"][1])}" target="_blank" rel="noopener">{esc(u["link"][0])}</a>' if u.get('link') else '')+'</p></blockquote>')
+    ex=sorted(t['ex'],key=lambda p:not strip(p).startswith('Example'))      # the concrete case comes first
+    o+=[f'<p>{f(p)}</p>' if '<pre' not in p else f(p) for p in ex]
+    def use():
+      if t['use']: u=t['use'];o.append(f'<blockquote><p><b>In practice.</b> {f(u["s"])} <b>What is used:</b> {f(u["what"])} <b>Why:</b> {f(u["why"])}'+(f' <a href="{esc(u["link"][1])}" target="_blank" rel="noopener">{esc(u["link"][0])}</a>' if u.get('link') else '')+'</p></blockquote>')
     for a,b in(('fig','cap'),('fig2','cap2')):
         if t[a]: o.append(f'<figure class="fig">{t[a]}<figcaption>{f(t[b])}</figcaption></figure>')
-    if t['points']: o.append('<ul>'+''.join(f'<li>{f(p)}</li>' for p in t['points'])+'</ul>')
+    use()
+    if t['points']: o.append('<h3>Worth remembering</h3><ul>'+''.join(f'<li>{f(p)}</li>' for p in t['points'])+'</ul>')
     if t['formulas']: o.append('<dl class="fm">'+''.join(f'<dt>{a}</dt><dd>{esc(b)}</dd>' for a,b in t['formulas'])+'</dl>')
     o+=[exercise(e,i) for e in t['exs']]
     return ''.join(o)
@@ -59,7 +62,8 @@ for part,pline,cs in PARTS:
             base=R/'code/agent_loop' if cid=='agent-loop' else R/'code'
             h,_,toc=B.build(f,base)
             h=re.sub(r'<h2 id="([^"]+)">',r'<h2 id="s-\1">',h); recap=[[None,x] for x in RECAP[cid]]
-        else: h=''.join(f'<p>{x}</p>' for x in B.markdown.markdown(LEAD[cid]).replace('<p>','').split('</p>') if x.strip())
+        else:
+            h,_,_t=B.build('open/'+cid,R/'code'); h=re.sub(r'<h2 id="([^"]+)">',r'<h2 id="s-\1">',h)
         if cid=='agent-loop': h='<div data-w="player"></div>'+h
         own=''.join(lesson(i) for i in ids)
         extra=''.join(exercise(e,i) for i in exonly.split() for e in L[i]['exs'])
