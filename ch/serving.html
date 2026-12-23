@@ -236,6 +236,8 @@ estimated gain, batch 1 BF16 -&gt; batch 128 FP8: 83x tokens/s
 
 <p>Compare the first row with the last one: 206 tokens per second becomes 17,029, which is 83 times more. About a factor of 2 comes from 8 bits. <strong>About 40 come from serving 128 people instead of one.</strong></p>
 <p>So when you read such a claim, ask: compared with what, for how many people, and how fast for each of them? In the last row each person gets 133 tokens per second, <em>fewer</em> than the 206 in the first. That's still far faster than anyone reads, so it's an excellent trade. But "83 times faster" is a statement about the bill, not about anyone's wait.</p>
+<h3 id="beyond-a-single-engine-gateways">Beyond a single engine: gateways</h3>
+<p>Once you run more than one model or provider, teams usually place a thin <strong>gateway layer</strong> in front of the engines: an <strong>LLM gateway</strong> (one OpenAI-compatible API with routing, fallbacks, virtual keys and logs across cloud and self-hosted models such as Gemma 4, Qwen, DeepSeek or Llama), an <strong>MCP gateway</strong> (central auth, budgets and access control for tools), and an <strong>Agent gateway</strong> (discovery, policy checks and end-to-end tracing for A2A agents). Keeping those policies outside your prompts lets you swap models without rewriting every app.</p>
 <h2 id="s-interview-questions">Interview questions</h2>
 <details><summary>Which metrics would you track for an LLM service?</summary><div class="ans"><p>Time to first token and time per token as p50, p95 and p99, end-to-end time for agent work, queue length, cache memory use, errors, tokens per second and cost. And goodput: the share of requests that met the target.</p></div></details>
 

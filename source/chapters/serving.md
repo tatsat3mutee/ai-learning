@@ -83,6 +83,10 @@ Compare the first row with the last one: 206 tokens per second becomes 17,029, w
 
 So when you read such a claim, ask: compared with what, for how many people, and how fast for each of them? In the last row each person gets 133 tokens per second, *fewer* than the 206 in the first. That's still far faster than anyone reads, so it's an excellent trade. But "83 times faster" is a statement about the bill, not about anyone's wait.
 
+### Beyond a single engine: gateways
+
+Once you run more than one model or provider, teams usually place a thin **gateway layer** in front of the engines: an **LLM gateway** (one OpenAI-compatible API with routing, fallbacks, virtual keys and logs across cloud and self-hosted models such as Gemma 4, Qwen, DeepSeek or Llama), an **MCP gateway** (central auth, budgets and access control for tools), and an **Agent gateway** (discovery, policy checks and end-to-end tracing for A2A agents). Keeping those policies outside your prompts lets you swap models without rewriting every app.
+
 ## Interview questions
 
 ??? Which metrics would you track for an LLM service?

@@ -46,6 +46,8 @@ chance an agent passes every one of k tries: 80% -&gt; 33% at k=5, 90% -&gt; 59%
 <li>B <strong>fixed 7 and broke 1</strong>. Nearly every change was for the better. The p-value is 0.07: if the versions were truly equal, a split this uneven would turn up about 7 times in 100. Suggestive, not settled.</li>
 <li>B <strong>fixed 16 and broke 10</strong>. The same six-point gain, but it's churn. A split like that happens by luck a third of the time.</li>
 </ul>
+<div data-w="ci"></div>
+
 <p>Same headline, very different evidence. So always report how many were fixed and how many were broken, and <strong>read the broken ones</strong>. If one of them is "leaked another customer's address", the average no longer matters.</p>
 <h3 id="what-a-p-value-is-not">What a p-value is not</h3>
 <p>It isn't the chance that B is better. It answers a narrower question: <em>if there were no difference, how often would we see one this large?</em> Under 0.05 is a convention, not a law. For a harmless wording change, 0.10 may be plenty. For something you can't undo, ask for more.</p>

@@ -143,5 +143,6 @@ Look out for the arrows nobody owns, such as a calendar invitation that ends up 
 
 - Simon Willison, [Prompt injection, explained](https://www.youtube.com/watch?v=FgxwCaL6UTA) (video): a 2023 talk by the person who named it, [with a transcript](https://simonwillison.net/2023/May/2/prompt-injection-explained/)
 - Simon Willison, [The lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/): the three abilities, with many real cases
+- Google DeepMind, [Bringing real-time security oversight to AI agents](https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/) (December 2026): hybrid execution-time defense that keeps most checks in deterministic code, invokes AI selectively, and tracks data provenance within a session
 - Debenedetti and others, [Defeating prompt injections by design](https://arxiv.org/abs/2503.18813) (2025): separating the reader from the doer, taken seriously
 - OWASP, [Top 10 for LLM applications](https://genai.owasp.org/llm-top-10/): the wider checklist

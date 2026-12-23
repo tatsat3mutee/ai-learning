@@ -246,5 +246,6 @@ Change `r.sample(..., 3)` to 4 in `data.py` and `LEN` to 9 in `model.py`. The ch
 
 - Jay Alammar, [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/): the classic picture-by-picture version
 - Georgia Tech, [Transformer Explainer](https://poloclub.github.io/transformer-explainer/): GPT-2 running live in your browser
+- Google DeepMind, [AI Research Foundations](https://github.com/google-deepmind/ai-foundations): free eight-course curriculum with hands-on labs from n-grams to transformers, fine-tuning, alignment and acceleration
 - Andrej Karpathy, [Let's build GPT from scratch](https://www.youtube.com/watch?v=kCc8FmEb1nY) (video): the same build in PyTorch, on Shakespeare
 - Vaswani and others, [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (2017): the original paper, readable now that you know the parts

@@ -1,11 +1,11 @@
 # AI Engineering Notebook
 
-One path to follow, from “what is a model?” to agents you can trust in production, plus a quantum starter. 37 chapters and 16 interactive labs, built and maintained by [Tatsat Pandey](https://tatsatpandey.com).
+One path to follow, from “what is a model?” to agents you can trust in production, plus a quantum starter. 37 chapters and 18 interactive labs, built and maintained by [Tatsat Pandey](https://tatsatpandey.com).
 
 **Read it:** https://tatsat3mutee.github.io/ai-learning/
 
 - **The path**: follow the line from chapter 1, or start where it fits you.
-- **Playground**: train a small network, fool an assistant, fit a model on a card, build a quantum circuit.
+- **Playground**: train a small network, fool an assistant, calibrate a model judge, check whether an eval gain is real, fit a model on a card, build a quantum circuit.
 - **Change it and run it**: edit many of the chapter programs and run them in the browser. Nothing to install.
 - **Send a path**: pick chapters and copy one link for your team. No sign-up; progress stays on each person's device.
 
@@ -19,13 +19,13 @@ One path to follow, from “what is a model?” to agents you can trust in produ
 
 You can write notes under any section, mark chapters read, and use **Refresh** for short recaps with your own notes. On this site, notes stay in your browser; **My notes** can copy a backup to another one.
 
-## Build
+## Build & verify
 
-`source/` holds everything. Run `pip install markdown pygments && mkdir -p source/site/ch && python source/build_site.py`, then copy `source/site/` over the top level. Chapter code is run during the build and its real output is printed in the page.
+`source/` holds everything. Run `pip install markdown pygments numpy scikit-learn qiskit && mkdir -p source/site/ch && python source/build_site.py`, then copy `source/site/` over the top level. Chapter code is run during the build and its real output is printed in the page. GitHub Actions (`.github/workflows/ci.yml`) runs all Python test suites and verifies the build on every push and pull request.
 
 ## Credits
 
-Several sections are adapted from [AI Engineering from Scratch](https://github.com/rohitg00/ai-engineering-from-scratch) (MIT licence); each links to its source.
+Several sections are adapted from [AI Engineering from Scratch](https://github.com/rohitg00/ai-engineering-from-scratch) (MIT licence); each links to its source. Companion fundamentals also link to [Google DeepMind: AI Research Foundations](https://github.com/google-deepmind/ai-foundations).
 
 ## Change something
 

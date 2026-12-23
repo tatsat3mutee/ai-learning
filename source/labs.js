@@ -10,6 +10,8 @@ const LABS=[
  ['player','Step through an agent run','Find the moment where the agent believes it is finished and the loop checks.','agent-loop','Agents'],
  ['search','Two ways to search','Find a question where plain words fail and the added customer words work.','retrieval','Agents'],
  ['trifecta','Protect a fooled assistant','Keep it useful (it reads mail and sees files) and stop the theft.','injection','Agents'],
+ ['ci','Is the gain real?','Test two versions on the same cases. Find how few disagreements still give p < 0.05.','statistics','Trust'],
+ ['judge','Calibrate a model judge','Make the judge report an 85% pass rate (or higher) when the real system is only at 70%.','graders','Trust'],
  ['seats','Fill the empty seats','Make the difference between the two as large as you can.','batching','Running models'],
  ['memfit','Will it fit?','Serve 40 people at once on one 24 GB card.','kv-cache','Running models'],
  ['qubit','Move a qubit','Make 0 come up about 85% of the time.','qubits','Quantum'],
@@ -115,6 +117,32 @@ grover(root,win){const S={};let s,pz=5,n,ask;const k=kit(root,`<div class="lv">$
  k.q('svg').addEventListener('click',e=>{const d=e.target.closest('[data-d]');if(d){pz=+d.dataset.d;init();draw()}});
  const draw=()=>{const m=s.reduce((a,b)=>a+b)/8,y=v=>92-v*78;let h=`<path class="ax" d="M10 92H350"/>`;s.forEach((v,i)=>{const x=14+i*42;h+=`<g data-d="${i}" class="door1"><rect x="${x}" y="4" width="38" height="192" fill="transparent"/><rect class="${v<0?'nbar':i===pz?'pbar':'gbar'}" x="${x+6}" y="${Math.min(92,y(v))}" width="26" height="${Math.max(1,Math.abs(v)*78)}" rx="2"/><text class="lt ${i===pz?'b':''}" x="${x+19}" y="190" text-anchor="middle">${i===pz?'★ '+i:i}</text></g>`});h+=`<path class="avg" d="M10 ${y(m)}H350"/><text class="lt" x="350" y="${y(m)-5}" text-anchor="end">average</text>`;k.q('g').innerHTML=h;const p=s[pz]**2;k.q('[data-b=next]').textContent=ask?'Next: mirror at the average':'Next: ask';
   k.q('.lr').innerHTML=ask?`The question turned the sign of the right door. The chances haven’t changed: still <b>${pc(p)}</b>.`:`After ${n} round${n===1?'':'s'}, the right door has a <b>${pc(p)}</b> chance.${high&&p<.5?' You went too far.':''}`;if(p>.9&&!ask)high=true;if(high&&p<.5&&!ask)win('Two rounds were right, and more made it worse. A quantum search has to know when to stop.')};init();draw()},
+ ci(root,win){const S={};
+  const wilson=(k,n)=>{const z=1.96,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,m=z*Math.sqrt((p*(1-p)+z*z/(4*n))/n)/d;return[Math.max(0,c-m),Math.min(1,c+m)]};
+  const signP=(f,b)=>{const n=f+b;if(!n)return 1;const k=Math.min(f,b);let s=0,c=1;for(let i=0;i<=k;i++){if(i)c=c*(n-i+1)/i;s+=c}return Math.min(1,2*s/2**n)};
+  const k=kit(root,`<div class="lv">${SV(360,180,'<g></g>','95% confidence intervals for version A and version B')}</div><div class="lc">${slide('n','Cases in the eval set',20,400,10,50)}${slide('k','Passes on version A',0,400,1,36)}${slide('f','Only B passed (fixed)',0,40,1,6)}${slide('b','Only A passed (broke)',0,40,1,2)}<div class="nums"></div><p class="lr" aria-live="polite"></p></div>`,S,id=>{if(id==='n'){S.k=Math.min(S.k,S.n);const el=k.q('[data-r=k]');el.max=S.n;el.value=S.k}draw()});
+  k.q('[data-r=k]').max=50;
+  const draw=()=>{const n=S.n,ka=Math.min(S.k,n),kb=Math.max(0,Math.min(n,ka+S.f-S.b)),[la,ha]=wilson(ka,n),[lb,hb]=wilson(kb,n),pv=signP(S.f,S.b),x=v=>24+v*316;
+   k.put('n',n);k.put('k',`${ka} (${pc(ka/n)})`);k.put('f',S.f);k.put('b',S.b);
+   let s='<path class="ax" d="M24 148H340"/>';[0,.25,.5,.75,1].forEach(t=>s+=`<path class="ax" d="M${x(t)} 148V154"/><text class="lt" x="${x(t)}" y="170" text-anchor="middle">${pc(t)}</text>`);
+   [['Version A',56,la,ha,ka/n,'dim'],['Version B',106,lb,hb,kb/n,'ok2']].forEach(([nm,y,lo,hi,p,cls])=>{s+=`<text class="lt b" x="24" y="${y-16}">${nm}: ${pc(p)} (${pc(lo)}–${pc(hi)})</text><path class="${cls==='dim'?'fl1 on':'ln'}" style="stroke-width:6;stroke-linecap:round" d="M${x(lo)} ${y}H${x(hi)}"/><circle class="pt" cx="${x(p)}" cy="${y}" r="6"/>`});
+   k.q('g').innerHTML=s;
+   k.q('.nums').innerHTML=`<div><b>${pc(ha-la)}</b>A interval width</div><div><b>${S.f+S.b}</b>disagreements</div><div><b>${pv<.001?'<0.001':pv.toFixed(3)}</b>paired p-value</div>`;
+   k.q('.lr').innerHTML=pv<.05?`<b>Real difference</b> (p = ${pv<.001?'<0.001':pv.toFixed(3)}). Counting only the ${S.f+S.b} changed cases ignores the ties and sharpens the test.`:`Could easily be noise (p = ${pv.toFixed(3)}). Even when bars look different, few disagreements leave room for luck.`;
+   if(pv<.05&&S.b===0&&S.f>=6&&S.f<=10)win(`With ${S.f} fixed and 0 broken, the exact coin-flip test already gives p = ${pv.toFixed(3)} — you only need to count the questions where A and B disagreed.`)};draw()},
+ judge(root,win){const S={};
+  const k=kit(root,`<div class="lv">${SV(360,185,'<g></g>','True pass rate vs what the model judge reports')}</div><div class="lc">${slide('base','True pass rate',10,95,5,70)}${slide('tpr','Judge catches real passes (TPR)',40,100,2,94)}${slide('tnr','Judge catches real failures (TNR)',20,100,2,78)}<div class="nums"></div><p class="lr" aria-live="polite"></p></div>`,S,()=>draw());
+  const draw=()=>{const r=S.base/100,tpr=S.tpr/100,tnr=S.tnr/100,tp=r*tpr,fn=r*(1-tpr),tn=(1-r)*tnr,fp=(1-r)*(1-tnr),rep=tp+fp;
+   k.put('base',S.base+'%');k.put('tpr',S.tpr+'%');k.put('tnr',S.tnr+'%');
+   const bx=v=>Math.max(0,Math.min(312,v*312));
+   let s=`<text class="lt b" x="24" y="28">True system (${pc(r)} pass)</text><rect class="ok2" x="24" y="38" width="${bx(r)}" height="28" rx="4"/><rect class="bad" x="${24+bx(r)}" y="38" width="${bx(1-r)}" height="28" rx="4"/>`;
+   s+=`<text class="lt b" x="24" y="102">What the judge reports (${pc(rep)} pass)</text><rect class="ok2" x="24" y="112" width="${bx(tp)}" height="28" rx="4"/><rect class="dim" x="${24+bx(tp)}" y="112" width="${bx(fp)}" height="28" rx="4"/><rect class="bad" x="${24+bx(tp+fp)}" y="112" width="${bx(tn)}" height="28" rx="4"/><rect class="missd" x="${24+bx(tp+fp+tn)}" y="112" width="${bx(fn)}" height="28" rx="4"/>`;
+   s+=`<text class="lt" x="24" y="166">Green: true pass · Grey: fake pass · Red: caught fail · Outline: missed pass</text>`;
+   k.q('g').innerHTML=s;
+   const gap=rep-r;
+   k.q('.nums').innerHTML=`<div><b>${pc(rep)}</b>reported pass rate</div><div><b>${(gap>=0?'+':'')+Math.round(gap*100)} pts</b>bias vs truth</div><div><b>${pc(fp/(fp+tn||1))}</b>failures missed</div>`;
+   k.q('.lr').innerHTML=Math.abs(gap)<.04?'Close to the truth — now drop TNR (lenient judge) and watch the score jump without fixing the app.':gap>.1?`<b>The judge flatters your system by +${Math.round(gap*100)} points.</b> Plain agreement can hide a judge that rarely says “fail”.`:`The judge is stricter than reality (${Math.round(gap*100)} points). Calibrate TPR and TNR separately on hand-labelled runs.`;
+   if(S.base===70&&rep>=.85&&tnr<.6)win('A lenient judge reports 85%+ on a 70% system by letting most failures slip through as false passes. Always check TPR and TNR separately.')};draw()},
 };
 /* A lab with its frame: title, challenge, the lab itself, and the message when the challenge is met. */
 const labFrame=(id,link)=>{const l=LB[id],c=by[l.ch];return`<section class="lab p${c?c.pi:0}" data-lab="${id}"><header><h3>${E(l.t)}</h3><p><b>Try this:</b> ${E(l.goal)}</p></header><div class="lbody"></div><p class="won" aria-live="polite" hidden></p>${link&&c?`<p class="lk"><a href="#${c.id}">Learn why in chapter ${c.n===undefined?'':c.n}: ${E(c.t)}</a></p>`:''}</section>`};

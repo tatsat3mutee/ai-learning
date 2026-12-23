@@ -459,7 +459,7 @@ B. The model repeats itself
   call list_files()
    ok  README.md  (+2 lines)
   call run_tests()
-   ok  FAIL  (+14 lines)
+   ok  FAIL  (+13 lines)
 model  One test fails. I&#x27;ll read the code and the test.
   call read_file(path=&#x27;pricing.py&#x27;)
    ok    1  def total(prices, discount_percent=0):  (+3 lines)
@@ -474,7 +474,7 @@ model  Now I&#x27;ll check the fix.
 model  Fixed. The discount is now a percentage of the subtotal, and both tests pass.
 STOP   done
 
-5 turns, 12 messages, about $0.0123</pre></figure>
+5 turns, 12 messages, about $0.0121</pre></figure>
 
 <p>Compare the first line with version 1. This model asked for two things in one reply, so the job took five turns with six tool calls instead of one call per turn. Fewer turns means less resending, which leads to the subject people most often underestimate.</p>
 <h2 id="s-what-a-run-costs">What a run costs</h2>
@@ -590,7 +590,7 @@ model  I&#x27;ll look at the project and run its tests.
   call list_files()
    ok  README.md  (+2 lines)
   call run_tests()
-   ok  FAIL  (+14 lines)
+   ok  FAIL  (+13 lines)
 model  One test fails. I&#x27;ll read the code and the test.
   call read_file(path=&#x27;pricing.py&#x27;)
    ok    1  def total(prices, discount_percent=0):  (+3 lines)
