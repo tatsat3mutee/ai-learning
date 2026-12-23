@@ -176,7 +176,7 @@ def stubbing():
             if row == 1 and c == "c3": w, c = 8, "g"
             b.append(box(x, y, w - 2, 40, c, lab, r=3, tcls="tm")); x += w
     b += [t(390, 14, "about 21k tokens", "tm", "end"), t(390, 98, "about 7k tokens", "tm", "end"),
-          t(200, 176, "Keep: rules, task, last 3 turns (green). Stubs say what was removed and how to get it back.", "tm")]
+          t(200, 176, "Kept whole: rules, task and the last 3 turns (blue). Stubs say what was removed and how to get it back.", "tm")]
     return svg(400, 184, b, "Shrinking old tool results to stubs keeps the rules, the task and recent turns")
 @fig
 def cache_prefix():
