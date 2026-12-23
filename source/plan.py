@@ -165,8 +165,17 @@ DOORS=[
 ("pro","I already build AI apps","Start with what most teams skip: testing, security and serving.","error-analysis","error-analysis graders statistics agent-evals monitoring injection safety reasoning a2a computer-use coding-tools generation kv-cache batching quantization serving scaling fine-tuning system-design"),
 ]
 
-# The two-year plan: eight quarters, about five hours a week. Each quarter ends with something you build.
-PLAN=[]
+# The two-year plan (2027–2028): eight quarters, about five hours a week. Each quarter ends with something you build.
+PLAN=[
+ ("Q1 2027","Foundations & modern models","learning networks measuring tokens transformer api reasoning","Build a tiny transformer in Python and one structured-output CLI using a real model API."),
+ ("Q2 2027","Your first reliable agent","agent-loop tools context coding-tools","Ship a sandboxed coding agent with budgets, exact-match edits and an independent test check."),
+ ("Q3 2027","Retrieval, grounding & memory","retrieval grounding memory","Build a hybrid-search Q&A assistant with verified citations, abstention and crash-safe checkpoints."),
+ ("Q4 2027","Eval discipline & statistics","error-analysis graders statistics","Label 50 real traces, calibrate a pass/fail judge against yourself, and publish confidence intervals."),
+ ("Q1 2028","Production trust & security","agent-evals monitoring injection safety","Add OpenTelemetry tracing, release gates, canary checks and a deterministic permission wall."),
+ ("Q2 2028","Multi-agent, protocols & screens","multi-agent a2a computer-use","Design an A2A-ready workflow with clear contracts and measure whether extra agents beat one."),
+ ("Q3 2028","Inference, cost & adaptation","generation kv-cache batching quantization serving scaling fine-tuning","Load-test a quantized open model (e.g. Gemma 4), build a cost model, and prove whether fine-tuning beats prompting."),
+ ("Q4 2028","System design & frontiers","system-design qubits circuits entanglement quantum-search quantum-today","Write two end-to-end AI system design specs and complete a post-quantum encryption inventory."),
+]
 
 # How long each chapter stays true. "lasts": fundamentals; "yearly": practice moves, recheck once a year; "fast": names products or numbers that change within months.
 LIFE={
@@ -210,8 +219,12 @@ LIFE={
 }
 # Missing topics, most important first. Each will become a full chapter.
 COMING=[
-("Voice and images","Building with speech and pictures: turn-taking, delays, and reading documents as images."),
-("Laws and rules","What the EU AI Act and similar rules ask of a team that ships AI, in plain words."),
+("Voice, vision and native multimodal","Building with real-time duplex speech, video and images: turn-taking, latency budgets, unified multimodal embeddings (e.g. EmbeddingGemma 2), and reading documents as images."),
+("AI governance and the EU AI Act","What the EU AI Act deadlines (general-purpose models since August 2025, transparency from August 2026, marking of AI content by December 2026, high-risk uses from December 2027 and regulated products from August 2028) ask of a team that ships AI, with Data Cards and Model Cards."),
+("Post-training and RLVR","Reinforcement learning with verifiable rewards, test-time compute, synthetic environments, and preventing reward hacking."),
+("AI, MCP and Agent gateways","Platform engineering and FinOps: routing, fallbacks, virtual keys, central MCP auth, A2A tracing, and open-weight licence trade-offs."),
+("Ontologies and knowledge graphs","When vector RAG isn't enough: structured company knowledge, schemas, graph traversal, and SHACL-style guardrails."),
+("Frontiers: world models, verification and science","A short side line parallel to Quantum: interactive world models (Genie), formal code verification (AlphaProof Code), and AI for science (AlphaFold, WeatherNext, AlphaEvolve)."),
 ]
 
 # lessons that no longer have their own section, so old links and notes still find their chapter

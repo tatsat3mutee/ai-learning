@@ -52,24 +52,21 @@ def lesson(i):
     if t['formulas']: o.append('<dl class="fm">'+''.join(f'<dt>{a}</dt><dd>{esc(b)}</dd>' for a,b in t['formulas'])+'</dl>')
     o+=[exercise(e,i) for e in t['exs']]
     return ''.join(o)
-FILES={'tokens':'tokens/bpe.py tokens/embed.py'}
 index=[];search=[];tot=0;ncode=0
 for part,pline,cs in PARTS:
     P={'t':part,'l':pline,'c':[]};index.append(P)
     for cid,ct,line,f,ids,exonly in cs:
         ids=ids.split();recap=[];h='';prompt=''
-        if f:
-            base=R/'code/agent_loop' if cid=='agent-loop' else R/'code'
-            h,_,toc=B.build(f,base)
-            h=re.sub(r'<h2 id="([^"]+)">',r'<h2 id="s-\1">',h); 
-            short_list=re.search(r'^## In short\n\n((?:- .*\n)+)',(R/f'chapters/{f}.md').read_text(),re.M)
-            recap=[[None,x] for x in RECAP.get(cid) or [re.sub(r'[*`]','',x[2:]) for x in short_list[1].strip().split('\n')]]
-            used=dict.fromkeys(re.findall(r'^@(?:old2?|work) (\S+)',(R/f'chapters/{f}.md').read_text(),re.M)); credit={}
-            for i in used:
-                for a,u in L[i]['src']: credit[u]=a
-            if credit: h+='<p class="credit">Some diagrams and exercises here are adapted from AI Engineering from Scratch (MIT licence): '+', '.join(f'<a href="{esc(u)}" target="_blank" rel="noopener">{esc(a)}</a>' for u,a in credit.items())+'.</p>'
-        else:
-            h,_,_t=B.build('open/'+cid,R/'code'); h=re.sub(r'<h2 id="([^"]+)">',r'<h2 id="s-\1">',h)
+        assert f, f'Missing chapter file for {cid}'
+        base=R/'code/agent_loop' if cid=='agent-loop' else R/'code'
+        h,_,toc=B.build(f,base)
+        h=re.sub(r'<h2 id="([^"]+)">',r'<h2 id="s-\1">',h); 
+        short_list=re.search(r'^## In short\n\n((?:- .*\n)+)',(R/f'chapters/{f}.md').read_text(),re.M)
+        recap=[[None,x] for x in RECAP.get(cid) or [re.sub(r'[*`]','',x[2:]) for x in short_list[1].strip().split('\n')]]
+        used=dict.fromkeys(re.findall(r'^@(?:old2?|work) (\S+)',(R/f'chapters/{f}.md').read_text(),re.M)); credit={}
+        for i in used:
+            for a,u in L[i]['src']: credit[u]=a
+        if credit: h+='<p class="credit">Some diagrams and exercises here are adapted from AI Engineering from Scratch (MIT licence): '+', '.join(f'<a href="{esc(u)}" target="_blank" rel="noopener">{esc(a)}</a>' for u,a in credit.items())+'.</p>'
         if cid=='agent-loop': h='<div data-w="player"></div>'+h
         own=''.join(lesson(i) for i in ids)
         extra=''.join(exercise(e,i) for i in exonly.split() for e in L[i]['exs'])
@@ -80,7 +77,7 @@ for part,pline,cs in PARTS:
         for i in ids:
             t=L[i];first=[short(strip(fix(p,i))) for p in t['points'][:3]]
             recap.append([i,title(t),strip(t['tag']),[x for x in first if len(x)<330],[[strip(a),b] for a,b in t['formulas'][:3]]])
-        qs=[(a,fix(b,i)) for i in ids for a,b in t_q] if False else [(a,fix(b,i)) for i in ids for a,b in L[i]['q']]
+        qs=[(a,fix(b,i)) for i in ids for a,b in L[i]['q']]
         if qs: h+='<h2 id="check">Check yourself</h2><p>Answer in your head first, then open.</p>'+''.join(f'<details><summary>{a}</summary><div class="ans"><p>{b}</p></div></details>' for a,b in qs)
         seen=set();ls=[]
         for i in ids:
@@ -119,7 +116,7 @@ for d in sorted({p.split('/')[0] for p in CAN}):
 js=(R/'site.js').read_text().replace('/*VIEWS*/',(R/'views.js').read_text()).replace('/*LABS*/',(R/'labs.js').read_text())
 trace=subprocess.run([sys.executable,'-B','trace.py'],cwd=R,capture_output=True,text=True,check=True).stdout.strip()
 s=lambda o:json.dumps(o,ensure_ascii=False).replace('</','<\\/')
-page=(R/'shell.html').read_text().replace('{{CSS}}',css).replace('{{PLATES}}',s({c[0]:plates.plate(c[0]) for p in PARTS for c in p[2]})).replace('{{INDEX}}',s({'videos':VID,'units':UNITS,'codes':CODES,'parts':index,'oldsec':{k:[v,title(L[k])] for k,v in OLDSEC.items()},'doors':[dict(zip(('id','t','l','start','route'),(d[0],d[1],d[2],d[3],d[4].split()))) for d in DOORS],'plan':[],'coming':COMING})).replace('{{TRACE}}',trace.replace('</','<\\/')).replace('{{COST}}',(R/'widgets/cost.html').read_text()).replace('{{JS}}',js)
+page=(R/'shell.html').read_text().replace('{{CSS}}',css).replace('{{PLATES}}',s({c[0]:plates.plate(c[0]) for p in PARTS for c in p[2]})).replace('{{INDEX}}',s({'videos':VID,'units':UNITS,'codes':CODES,'parts':index,'oldsec':{k:[v,title(L[k])] for k,v in OLDSEC.items()},'doors':[dict(zip(('id','t','l','start','route'),(d[0],d[1],d[2],d[3],d[4].split()))) for d in DOORS],'plan':[{'q':q,'t':t,'ids':ids.split(),'b':b} for q,t,ids,b in PLAN],'coming':COMING})).replace('{{TRACE}}',trace.replace('</','<\\/')).replace('{{COST}}',(R/'widgets/cost.html').read_text()).replace('{{JS}}',js)
 (R/'site/index.html').write_text(page)
 n=0
 for P in index:

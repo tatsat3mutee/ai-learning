@@ -129,8 +129,8 @@ top-p=0.8 kept=4 p(the)=0.424 sampled the/cat/dog = 4249/2562/1951
 </pre></div>
 </figure>
 
-<figure class="out" data-run="gen/together.py"><figcaption>$ python gen/together.py</figcaption><pre>64 words one by one:   678 ms
-64 words at once:       62 ms   (11 times faster)
+<figure class="out" data-run="gen/together.py"><figcaption>$ python gen/together.py</figcaption><pre>64 words one by one:   561 ms
+64 words at once:       82 ms   (7 times faster)
 the same multiplications, the same answers: True</pre></figure>
 
 <p>The same multiplications and the same answers, many times faster. Where did the time go in the slow version? <strong>Fetching.</strong> The table doesn't fit into the small, fast memory next to the processor, so it must be fetched from main memory for <em>every</em> word. All at once, it's fetched once and used 64 times.</p>

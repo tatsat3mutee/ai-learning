@@ -23,6 +23,8 @@ The second block of the output has two cases with identical scores, 80 against 8
 - B **fixed 7 and broke 1**. Nearly every change was for the better. The p-value is 0.07: if the versions were truly equal, a split this uneven would turn up about 7 times in 100. Suggestive, not settled.
 - B **fixed 16 and broke 10**. The same six-point gain, but it's churn. A split like that happens by luck a third of the time.
 
+@widget ci
+
 Same headline, very different evidence. So always report how many were fixed and how many were broken, and **read the broken ones**. If one of them is "leaked another customer's address", the average no longer matters.
 
 ### What a p-value is not

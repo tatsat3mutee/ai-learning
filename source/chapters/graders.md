@@ -103,6 +103,8 @@ When the judge and the person disagree, read the case. Often the *person* was in
 
 Once you know the error rates you can work backwards. If the judge reports 80% on new data, the likely true rate here is 77%. The formula is in `corrected`. The gap grows as real quality falls, exactly when you most need the truth: at a reported 70%, the real figure is nearer 61%.
 
+@widget judge
+
 This only holds while the new data resembles what you checked on. Re-check about 50 cases whenever you change the judge's prompt, its model, or the product. A new judge model is a new ruler, and scores from two rulers can't be compared.
 
 ## Combine checks into one verdict

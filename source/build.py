@@ -34,7 +34,7 @@ def build(name, code):
     def close():
         nonlocal detbuf
         if detbuf is not None:
-            h=stash(f'<details><summary>{html.escape(title).replace("`","") if False else re.sub(r"`([^`]+)`",r"<code>\1</code>",html.escape(title))}</summary><div class="ans">{md(chr(10).join(detbuf))}</div></details>'); detbuf=None; buf.append(h)
+            h=stash(f'<details><summary>{re.sub(r"`([^`]+)`",r"<code>\1</code>",html.escape(title))}</summary><div class="ans">{md(chr(10).join(detbuf))}</div></details>'); detbuf=None; buf.append(h)
     for line in src.splitlines():
         if line.startswith('??? '):
             close(); title=line[4:]; detbuf=[]; plain.append('**'+title+'**\n'); continue

@@ -141,4 +141,5 @@ If the answer is "it shows an error", that's a decision too. Make it on purpose.
 
 - Stanford CS336, [Parallelism](https://www.youtube.com/watch?v=SzpOcwdIL0Y) (video): the spring 2026 lecture on splitting training across machines
 - Hugging Face, [The ultra-scale playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): splitting models in every direction, with measurements
+- Google, [2026 AI research breakthroughs](https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/) (December 2026): specialized eighth-generation TPUs split by workload — training (`TPU 8t`), inference (`TPU 8i`), massive-context density (`TPU 8i Max`), and confidential compute (`TPU 8tx`)
 - DeepSeek, [DeepSeek-V3 technical report](https://arxiv.org/abs/2412.19437) (2024): a very large mixture of experts, described openly

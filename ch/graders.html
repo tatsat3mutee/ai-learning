@@ -178,6 +178,8 @@ judge reports   likely true pass rate
 <p>When the judge and the person disagree, read the case. Often the <em>person</em> was inconsistent, and the real fix is a clearer rule. That conversation about what counts as good is worth as much as the judge. Keep some of the labelled cases back, as with the eval set, so you can confirm you didn't just tune the prompt to the cases you checked.</p>
 <h3 id="correct-for-what-it-misses">Correct for what it misses</h3>
 <p>Once you know the error rates you can work backwards. If the judge reports 80% on new data, the likely true rate here is 77%. The formula is in <code>corrected</code>. The gap grows as real quality falls, exactly when you most need the truth: at a reported 70%, the real figure is nearer 61%.</p>
+<div data-w="judge"></div>
+
 <p>This only holds while the new data resembles what you checked on. Re-check about 50 cases whenever you change the judge's prompt, its model, or the product. A new judge model is a new ruler, and scores from two rulers can't be compared.</p>
 <h2 id="s-combine-checks-into-one-verdict">Combine checks into one verdict</h2>
 <p>A real case usually needs several checks: the reply is in the user's language, cites a real source, doesn't promise a refund it didn't issue, and is judged faithful to the source. Keep each check's result, and decide how they combine before you look at any numbers:</p>
