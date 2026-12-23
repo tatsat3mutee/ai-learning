@@ -1,9 +1,9 @@
 # (id, title, one line, chapter file or None, old lessons merged in, lessons whose exercises only are kept)
 PARTS=[
 ("Basics","Enough machine learning to understand everything after it",[
- ("learning","How machines learn from data","Lines, trees and groups: the ideas under every model",None,"ml-what ml-types ml-lifecycle ml-linear ml-gd ml-logistic ml-trees ml-bagging-rf ml-gboost ml-knn ml-kmeans",""),
+ ("learning","How machines learn from data","Lines and trees: the ideas under every model",None,"ml-what ml-types ml-linear ml-gd ml-logistic ml-trees ml-bagging-rf ml-gboost",""),
  ("networks","Neural networks and training","Layers, loss, backpropagation and why training goes wrong",None,"why-dl perceptron mlp activations loss backprop gradient-descent optimizers gradient-problems init-bn regularization",""),
- ("measuring","Measuring a model honestly","Leaks, overfitting, and choosing the right score",None,"ml-eda ml-scaling ml-pipelines ml-bias-var ml-regularization ml-metrics ml-class-metrics ml-imbalanced ml-probability",""),
+ ("measuring","Measuring a model honestly","Leaks, overfitting, and choosing the right score",None,"ml-eda ml-scaling ml-bias-var ml-regularization ml-metrics ml-class-metrics ml-imbalanced ml-probability",""),
  ("tokens","Tokens and embeddings","How text becomes numbers, and numbers become meaning","tokens","",""),
  ("transformer","The transformer, step by step","Attention, the full architecture, and what changed since 2017",None,"seq2seq self-attention transformer paper-attention nw-hybrid nw-moe","")]),
 ("Agents","Build a coding agent, one ability at a time",[
@@ -14,7 +14,7 @@ PARTS=[
  ("retrieval","Retrieval: finding the right text","From raw documents to the five passages that matter",None,"rag-overview rag-ingestion rag-chunking rag-embeddings rag-hybrid rag-rerank",""),
  ("grounding","Grounded answers with sources","Answers that cite, check themselves, and admit gaps",None,"rag-query rag-grounding rag-corrective rag-caching case-perplexity-rag",""),
  ("memory","Memory and long-running tasks","Survive crashes, restarts and next week",None,"h-memory h-failures h-runtime case-langgraph",""),
- ("multi-agent","Workflows and multiple agents","When more agents help, and when they only cost more",None,"h-orchestration case-autogen case-elevenlabs-voice case-alphaevolve","")]),
+ ("multi-agent","Workflows and multiple agents","When more agents help, and when they only cost more",None,"h-orchestration case-elevenlabs-voice case-alphaevolve","")]),
 ("Trust","Prove it works, and that it is safe",[
  ("error-analysis","Error analysis and a first eval set","Read what it did before you measure anything","error-analysis","case-openai-evals",""),
  ("graders","Graders and model judges","Automatic marking you have checked yourself","graders","ev-metrics","ev-judge"),
@@ -36,7 +36,7 @@ PARTS=[
 LEAD={
 "learning":"""A normal program follows rules you wrote. A machine learning program works out the rules from examples. That is the entire idea, and everything from a straight line to a chat model is a variation on it: make a guess, measure how wrong it is, adjust, repeat.
 
-This chapter starts with the simplest version, a line through some points, because you can see every step. It then moves to models that say yes or no, trees that ask questions, many trees voting together, and grouping data with no answers given. Keep an eye on what stays the same: a prediction, a measure of error, and a way to reduce it. Large language models are trained with exactly those three parts.""",
+This chapter starts with the simplest version, a line through some points, because you can see every step. It then moves to models that say yes or no, trees that ask questions, and many trees voting together. Keep an eye on what stays the same: a prediction, a measure of error, and a way to reduce it. Large language models are trained with exactly those three parts.""",
 "networks":"""A neural network is many simple calculations stacked in layers. Each one multiplies its inputs by weights, adds them up and bends the result. Alone that does very little. Stacked and trained together, it recognises faces and writes code.
 
 The clever part is not the network but the training: working out, for millions of weights at once, which way each should move to make the answer slightly better. We build up from a single unit to that method, then cover what goes wrong in practice and the fixes everyone now uses by default.""",
@@ -143,20 +143,50 @@ META={
 }
 # Where to start. Each door is an ordered route; chapters left out stay available.
 DOORS=[
-("plan","Two years to senior AI engineer","The whole book in eight quarters, about five hours a week, with something to build every quarter.","tokens","tokens api agent-loop tools learning context retrieval grounding memory networks error-analysis graders statistics agent-evals measuring monitoring injection safety transformer generation kv-cache batching quantization serving scaling fine-tuning multi-agent system-design"),
 ("new","I'm new to AI","Start from how models learn. No maths beyond school level.","learning","learning networks measuring tokens transformer api agent-loop tools context retrieval grounding memory error-analysis graders statistics injection generation quantization agent-evals monitoring safety multi-agent kv-cache batching serving scaling fine-tuning system-design"),
 ("dev","I code, but haven't built with AI","Skip the theory for now. Start with tokens and a first model call.","tokens","tokens api agent-loop tools context retrieval grounding error-analysis graders statistics injection memory agent-evals monitoring safety generation quantization multi-agent kv-cache batching serving scaling fine-tuning system-design"),
 ("pro","I already build AI apps","Start with what most teams skip: testing, security and serving.","error-analysis","error-analysis graders statistics agent-evals monitoring injection safety generation kv-cache batching quantization serving scaling fine-tuning system-design"),
 ]
 
 # The two-year plan: eight quarters, about five hours a week. Each quarter ends with something you build.
-PLAN=[
-("Months 1-3","Build your first real agent","tokens api agent-loop tools learning","A coding agent that fixes a failing test in one of your own repos, with a permission policy and a sandbox."),
-("Months 4-6","Give it knowledge and memory","context retrieval grounding memory networks","An assistant over your own notes or docs that answers with citations your code checks."),
-("Months 7-9","Prove it works","error-analysis graders statistics agent-evals measuring","An eval suite for both projects: 50+ cases, a calibrated judge, and scores with ranges."),
-("Months 10-12","Make it safe to ship","monitoring injection safety","Tracing, a release gate that blocks regressions, and a red-team report on your own agent."),
-("Months 13-15","Understand how models run","transformer generation kv-cache batching quantization","Run a small model on your laptop CPU and measure speed and quality at 16, 8 and 4 bits."),
-("Months 16-18","Serve, scale and adapt","serving scaling fine-tuning","Fine-tune a small model in a free GPU notebook and prove it beats a good prompt on your eval set."),
-("Months 19-21","Put it all together","multi-agent system-design","The capstone: a mini Cursor with a repo map, safe edits, tests and an eval suite, written up."),
-("Months 22-24","Revise and interview","","Refresh every chapter, run three timed system design mocks, and polish the projects you will talk about."),
+PLAN=[]
+
+# How long each chapter stays true. "lasts": fundamentals; "yearly": practice moves, recheck once a year; "fast": names products or numbers that change within months.
+LIFE={
+"learning":("lasts","The maths has not changed in decades. Less central to AI engineering than it was, so read it once and move on."),
+"networks":("lasts","Backpropagation, loss and optimisers are stable. Default optimiser and initialisation choices shift slowly."),
+"measuring":("lasts","Leakage, overfitting and choosing the right score are timeless, and they come back as eval problems."),
+"tokens":("lasts","How tokenizers work is stable. Exact token counts and prices per token change with every model."),
+"transformer":("yearly","Attention itself is stable. The newer variants in the last two sections (hybrid attention, mixture of experts) are still moving."),
+"api":("yearly","The ideas (stop reasons, structured output, retries) last. Field names and which settings a model accepts change; reasoning models ignore some sampling settings."),
+"agent-loop":("lasts","The loop, budgets and checking the agent's claims are the core of every agent framework. Provider message formats change."),
+"tools":("yearly","Tool design, exact-match edits, permissions and sandboxing last. MCP is now the shared standard, but its spec gains features every few months."),
+"context":("lasts","Budgets, compaction and caching matter more as agents run longer. Window sizes and cache prices change."),
+"retrieval":("yearly","Hybrid search and reranking last. The default is shifting from 'embed everything' towards agentic search that greps and reads, especially for code."),
+"grounding":("lasts","Citations, faithfulness checks and saying 'I don't know' are durable product requirements."),
+"memory":("yearly","Durable execution and recovery last. Memory products and framework APIs are changing fast."),
+"multi-agent":("fast","Patterns last, but the case studies and frameworks named here change quickly. Agent-to-agent protocols are new."),
+"error-analysis":("lasts","Reading traces before choosing metrics is the most durable skill in the book."),
+"graders":("lasts","Judge design and calibration last. Which model makes a good judge changes with each release."),
+"statistics":("lasts","Confidence intervals and paired tests never go out of date."),
+"agent-evals":("yearly","Testing parts and wholes lasts. Benchmarks named here get replaced, and scores now depend on how much compute the agent may spend."),
+"monitoring":("yearly","Tracing, release gates and canaries last. Tool names and trace formats are settling around OpenTelemetry."),
+"injection":("lasts","Models can't reliably separate instructions from data, and nothing on the horizon changes that. Design for it."),
+"safety":("yearly","The risks last; the list of attacks and defences grows every year."),
+"generation":("lasts","Prefill and decode, and why decode is memory-bound, are physics. GPU names and numbers change."),
+"kv-cache":("lasts","The memory maths is stable and still decides serving cost."),
+"batching":("lasts","Continuous batching and speculative decoding are standard. Scheduler details keep improving."),
+"quantization":("yearly","The idea lasts. Formats (4-bit variants, FP8, FP4) and tools change often."),
+"serving":("fast","Latency metrics last. Engine names and the vendor stack section change within months."),
+"scaling":("yearly","Parallelism and cost levers last. Hardware and prices move fast."),
+"fine-tuning":("yearly","When to fine-tune and how to evaluate it last. Libraries, recipes and preference methods change often."),
+"system-design":("lasts","The interview method lasts. Refresh the numbers you quote each year."),
+}
+# Missing topics, most important first. Each will become a full chapter.
+COMING=[
+("Reasoning models and thinking budgets","Models that think before answering change how you prompt, what you pay and how you evaluate: capability is now a curve over compute, not one score."),
+("Agentic search: when to skip the vector database","Coding agents increasingly grep, list and read instead of embedding everything. Folded into the retrieval rewrite."),
+("Computer and browser agents","Agents that click and type on screens. Early in companies, but growing; reliable today only for narrow, reversible tasks."),
+("Agents talking to agents: A2A","MCP connects agents to tools; A2A connects agents to each other. Both now sit in one open foundation."),
+("Working with AI coding tools","Using Claude Code, Codex and similar tools well: specs, reviews, tests and keeping the learning yours."),
 ]
