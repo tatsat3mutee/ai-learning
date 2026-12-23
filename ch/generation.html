@@ -129,8 +129,8 @@ top-p=0.8 kept=4 p(the)=0.424 sampled the/cat/dog = 4249/2562/1951
 </pre></div>
 </figure>
 
-<figure class="out" data-run="gen/together.py"><figcaption>$ python gen/together.py</figcaption><pre>64 words one by one:   679 ms
-64 words at once:       79 ms   (9 times faster)
+<figure class="out" data-run="gen/together.py"><figcaption>$ python gen/together.py</figcaption><pre>64 words one by one:   678 ms
+64 words at once:       62 ms   (11 times faster)
 the same multiplications, the same answers: True</pre></figure>
 
 <p>The same multiplications and the same answers, many times faster. Where did the time go in the slow version? <strong>Fetching.</strong> The table doesn't fit into the small, fast memory next to the processor, so it must be fetched from main memory for <em>every</em> word. All at once, it's fetched once and used 64 times.</p>
@@ -270,6 +270,7 @@ data-centre GPU (3,350 GB/s)                          209              684      
 
 <h3 id="learn-it-another-way">Learn it another way</h3>
 <ul>
+<li>Mark Moyou, <a href="https://www.youtube.com/watch?v=9tvJ_GYJA-o">Mastering LLM inference optimization</a> (video): from theory to cost, useful for all of this part</li>
 <li>Kipply, <a href="https://kipp.ly/transformer-inference-arithmetic/">Transformer inference arithmetic</a>: the same estimates, taken much further</li>
 <li>Horace He, <a href="https://horace.io/brrr_intro.html">Making deep learning go brrrr</a>: why chips wait for memory</li>
 </ul><p class="credit">Some diagrams and exercises here are adapted from AI Engineering from Scratch (MIT licence): <a href="https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/phases/10-llms-from-scratch/12-inference-optimization/docs/en.md" target="_blank" rel="noopener">Inference optimization</a>.</p>

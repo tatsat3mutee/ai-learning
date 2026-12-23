@@ -113,6 +113,7 @@ Usually one, sometimes none. Now you can read such articles in two minutes.
 
 ### Learn it another way
 
+- Qiskit, [Global Summer School 2026](https://www.youtube.com/playlist?list=PLcYB0kKPI4a8) (videos): a full lecture series that starts from the fundamentals
 - IBM, [Quantum learning](https://quantum.cloud.ibm.com/learning/en): all courses, free
 - Help Net Security, [NIST's countdown to retire old encryption](https://www.helpnetsecurity.com/2026/10/28/nist-post-quantum-cryptography-migration-roadmap/) (October 2026)
 - Scott Aaronson, [Shtetl-Optimized](https://scottaaronson.blog/): a researcher who takes both the hype and the dismissals apart

@@ -184,5 +184,6 @@ A closed question box, a new rule outside of it, and an open box. It looks exact
 
 ### Learn it another way
 
+- Andrej Karpathy, [Deep dive into LLMs like ChatGPT](https://www.youtube.com/watch?v=7xTGNNLPyMI) (video, 3½ hours): how the model behind the API was made, for a general audience. Watch it in parts.
 - Anthropic, [Prompt engineering overview](https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview): most of it holds for any model
 - OpenAI, [Reasoning best practices](https://developers.openai.com/api/docs/guides/reasoning-best-practices): how prompts differ for models that think

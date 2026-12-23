@@ -171,5 +171,6 @@ Ten is enough to find the biggest problem, and it takes an hour. This is the mos
 
 ### Learn it another way
 
+- Lance Martin, freeCodeCamp, [Learn RAG from scratch](https://www.youtube.com/watch?v=sVcwVQRHIc8) (video): a full course in Python
 - Anthropic, [Contextual retrieval](https://www.anthropic.com/news/contextual-retrieval): adding context to each chunk, with measurements
 - [Introduction to Information Retrieval](https://nlp.stanford.edu/IR-book/) by Manning and others (free book): the background for BM25 and evaluation

@@ -157,6 +157,7 @@ Look at which calls need thought. Often it's the plan at the start and the check
 
 ### Learn it another way
 
+- Stanford CME295, [LLM reasoning](https://www.youtube.com/watch?v=k5Fh-UgTuCo) (video): a full university lecture on the subject
 - OpenAI, [Reasoning models](https://developers.openai.com/api/docs/guides/reasoning.md): effort levels, limits and prompting advice
 - Anthropic, [Thinking](https://platform.claude.com/docs/en/build-with-claude/thinking): the same for Claude, including tools and caching
 - Wei and others, [Chain-of-thought prompting](https://arxiv.org/abs/2201.11903) (2022): where writing out the steps became popular

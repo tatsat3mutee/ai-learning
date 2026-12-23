@@ -137,6 +137,7 @@ The second question is the useful one. Everything on the card will be asked for 
 
 ### Learn it another way
 
+- Google, [Build a multi-agent system: A2A and Agent Registry](https://www.youtube.com/watch?v=-MME36Ft9Gc) (video): agents finding each other, with code
 - [A2A specification](https://a2a-protocol.org/latest/specification/): the full protocol
 - Agentic AI Foundation, [A2A v1.0: a builder's guide](https://aaif.io/blog/a2a-v1-0-a-builder-s-guide-part-1-discovery-tasks-and-clients): with the official SDK
 - [The message definitions](https://raw.githubusercontent.com/a2aproject/A2A/main/specification/a2a.proto): short, and the final word when guides disagree

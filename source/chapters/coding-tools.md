@@ -157,6 +157,7 @@ This is the slowest way to finish the feature and the fastest way to become some
 
 ### Learn it another way
 
+- Cal Rueb, Anthropic, [Claude Code best practices](https://www.youtube.com/watch?v=gv0WHhKelSE) (video): a talk from May 2025. The habits last longer than the commands.
 - Anthropic, [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices): most of it applies to any coding agent
 - METR, [Early-2025 AI and experienced developers](https://arxiv.org/abs/2507.09089) and the [2026 update](https://metr.org/blog/2026-02-24-uplift-update/)
 - InfoQ, [AI assistance and skill formation](https://infoq.com/news/2026/02/ai-coding-skill-formation/): a summary of the learning study

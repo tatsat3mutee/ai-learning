@@ -120,5 +120,6 @@ The first lines of the prompt: a date, a user name, a random id, or tools listed
 
 ### Learn it another way
 
+- Mark Moyou, [Mastering LLM inference optimization](https://www.youtube.com/watch?v=9tvJ_GYJA-o) (video): has a section on the KV cache
 - Kwon and others, [Efficient memory management for large language model serving with PagedAttention](https://arxiv.org/abs/2309.06180) (2023): the vLLM paper
 - Ainslie and others, [GQA](https://arxiv.org/abs/2305.13245) (2023): grouped-query attention

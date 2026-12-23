@@ -141,5 +141,6 @@ These are the most revealing tests you can write. Expect at least one confident 
 
 ### Learn it another way
 
+- Stanford CME295, [the lecture that covers retrieval](https://www.youtube.com/watch?v=h-7S6HNq0Vg) (video): November 2025
 - Yan and others, [Corrective Retrieval Augmented Generation](https://arxiv.org/abs/2401.15884) (2024): judging the search and trying again
 - Anthropic, [Citations](https://docs.claude.com/en/docs/build-with-claude/citations): citations built into an API, so that quotes always match the source

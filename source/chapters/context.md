@@ -193,6 +193,10 @@ When a job needs a lot of reading to produce a small answer, such as finding whe
 
 @files context/session.py context/window.py context/assemble.py context/compact.py context/repomap.py context/exercises.py context/test_context.py
 
+### Learn it another way
+
+- Lance Martin of LangChain, with Manus, [Context engineering for AI agents](https://www.youtube.com/watch?v=6_BcCthVvb8) (video): how two teams do it in production
+
 ### Sources
 
 - Anthropic, [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)

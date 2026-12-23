@@ -107,5 +107,6 @@ Exactly the same as without the sign. Marking an answer isn't the same as findin
 
 ### Learn it another way
 
+- John Watrous, IBM Qiskit, [Quantum circuits](https://www.youtube.com/watch?v=30U2DTfIrOU) (video): the proper lesson. It uses some linear algebra.
 - [Quirk](https://algassert.com/quirk): a circuit simulator you can drag gates into, much larger than ours
 - [IBM Quantum Composer](https://quantum.cloud.ibm.com/composer): the same idea, and it can send your circuit to a real machine

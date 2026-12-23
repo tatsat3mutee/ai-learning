@@ -179,5 +179,6 @@ Much smaller. With fewer random columns there are fewer lucky matches to pick fr
 
 ### Learn it another way
 
+- Josh Starmer, [ROC and AUC, clearly explained](https://www.youtube.com/watch?v=4jRBRDbJemM) (video): what happens as you move the line, one step at a time
 - scikit-learn, [Common pitfalls](https://scikit-learn.org/stable/common_pitfalls.html): leaks, with code for each
 - Google, [Rules of Machine Learning](https://developers.google.com/machine-learning/guides/rules-of-ml): practical advice on starting simple and measuring well

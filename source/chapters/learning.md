@@ -179,5 +179,5 @@ The slope jumps from 0.43 to 5.7, and the line becomes useless for the other fou
 
 ### Learn it another way
 
-- Josh Starmer, [StatQuest](https://www.youtube.com/@statquest) (video): short, patient explanations of trees, forests and boosting
+- Josh Starmer, [Gradient descent, step by step](https://www.youtube.com/watch?v=sDv4f4s2SB8) (video): fitting a line, one small step at a time. His [channel](https://www.youtube.com/@statquest) has trees, forests and boosting too.
 - [scikit-learn user guide](https://scikit-learn.org/stable/user_guide.html): the standard library, with an example for everything here

@@ -96,5 +96,6 @@ Always, at any angle. That's the part that a pair of gloves can also do. The dif
 
 ### Learn it another way
 
+- John Watrous, IBM Qiskit, [Entanglement in action](https://www.youtube.com/watch?v=GSsElSQgMbU) (video): teleportation, and the game from this chapter
 - Nobel Prize, [The 2022 prize in physics](https://www.nobelprize.org/prizes/physics/2022/popular-information/): the experiments, told for everyone
 - Matuschak and Nielsen, [Quantum Country](https://quantum.country/): a careful text that helps you remember what you read

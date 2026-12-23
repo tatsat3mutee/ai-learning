@@ -207,4 +207,8 @@ There is no answer to check. Most people find that two or three patterns cover n
 - Fix what a prompt or code change can fix. Write checks for what keeps happening or would be serious.
 - Build a tagged eval set of about 50 cases, with refusals and awkward cases, a stable held-back third and no leaks. Keep it alive.
 
+### Learn it another way
+
+- Hamel Husain, [Evals, error analysis and better prompts](https://www.youtube.com/watch?v=PgzOBNse2EA) (video): the same method, shown on a product
+
 @files evals/traces.py evals/review.py evals/error_analysis.py evals/evalset.py evals/exercises_ea.py evals/test_evals.py

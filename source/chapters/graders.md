@@ -179,4 +179,8 @@ Split it. "Does the reply answer the question that was asked?" "Does every state
 - Compare the judge with people on 100 to 200 cases. Look at how many bad answers it finds, not at agreement. Correct its reports, and re-check when anything changes.
 - Know what each metric counts: recall@k for retrieval, nDCG for ranking, pass@k when you can pick, pass^k when every run must work.
 
+### Learn it another way
+
+- Stanford CME295, [LLM evaluation](https://www.youtube.com/watch?v=8fNP4N46RRo) (video): a full lecture, with model judges
+
 @files evals/code_graders.py evals/judge_prompt.py evals/judge.py evals/metrics.py evals/exercises_gr.py

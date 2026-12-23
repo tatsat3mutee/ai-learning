@@ -265,6 +265,10 @@ Its tool descriptions go into your prompt and can contain instructions. It runs 
 
 @files toolbox/base.py toolbox/lint.py toolbox/results.py toolbox/edits.py toolbox/policy.py toolbox/sandbox.py toolbox/mcp_server.py toolbox/mcp_client.py toolbox/exercises.py toolbox/test_toolbox.py
 
+### Learn it another way
+
+- Mahesh Murag, Anthropic, [Building agents with Model Context Protocol](https://www.youtube.com/watch?v=kQmXtrmQ5Zg) (video): the full workshop. It is from early 2025, so check details against the current specification.
+
 ### Sources
 
 - Anthropic, [Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents) and [Seeing like an agent](https://www.claude.com/blog/seeing-like-an-agent)

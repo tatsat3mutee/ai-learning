@@ -370,6 +370,10 @@ Put these files in one folder. The chapter shows them in pieces; here they are w
 
 @files
 
+### Learn it another way
+
+- Barry Zhang, Anthropic, [How we build effective agents](https://www.youtube.com/watch?v=D7_ipDqhtwk) (video): a conference talk with the same advice as the first source below
+
 ### Sources
 
 - Anthropic, [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents): workflows versus agents, stopping conditions, and feedback from the environment.

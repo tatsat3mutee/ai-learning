@@ -71,4 +71,9 @@ On 50 tasks, 45 passes gives a range of about 79% to 96%. And if a user needs it
 ??? 2. B fixed 9 questions and broke 0. Work out the p-value by hand.
 If there were no difference, each change would be a coin flip. Nine heads in a row has probability 1 in 512. Doubled, because it could have gone either way, that is 2 ÷ 512 = 0.004. Strong evidence, from only nine changed questions.
 
+### Learn it another way
+
+- Josh Starmer, [Confidence intervals, clearly explained](https://www.youtube.com/watch?v=TqOeMYtOc1w) (video): built by resampling, as in this chapter
+- Josh Starmer, [Using bootstrapping to calculate p-values](https://www.youtube.com/watch?v=N4ZQQqyIf6k) (video): the next step, with no formulas
+
 @files evals/stats.py

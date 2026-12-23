@@ -136,5 +136,6 @@ Those three lines are often the most valuable part of a test, and nobody writes 
 
 ### Learn it another way
 
+- Hamel Husain and Shreya Shankar, [How to build AI evals in 2026](https://www.youtube.com/watch?v=J7N9FMouSKg) (video): a walkthrough on real production data
 - Anthropic, [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents): end states, graders and repeated trials
 - Yao and others, [τ-bench](https://arxiv.org/abs/2406.12045) (2024): where the "every time" measure comes from

@@ -151,6 +151,7 @@ The earliest one whose mistakes spread and whose result code can check. An early
 
 ### Learn it another way
 
+- Stanford CME295, [AI agents](https://www.youtube.com/watch?v=nU2a2lm6vDE) (video): the November 2026 lecture
 - Anthropic, [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents): these patterns, with advice to start simple
 - Anthropic, [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system): where helpers paid off, and what they cost
 - Cognition, [Don't build multi-agents](https://cognition.ai/blog/dont-build-multi-agents): the case against, which is worth reading next to it. Their later post, [What's actually working](https://cognition.ai/blog/multi-agents-working), settles on helpers that think while one agent writes

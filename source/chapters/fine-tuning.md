@@ -169,6 +169,7 @@ Which prompt did the original get? Was the test set kept apart, by document? How
 
 ### Learn it another way
 
+- Mark Hennings, [LoRA and QLoRA explained in depth](https://www.youtube.com/watch?v=t1caDsMzWBk) (video): how they work, and what the settings do
 - Hu and others, [LoRA](https://arxiv.org/abs/2106.09685) (2021): the original paper
 - Rafailov and others, [Direct Preference Optimization](https://arxiv.org/abs/2305.18290) (2023)
 - Hugging Face, [TRL documentation](https://huggingface.co/docs/trl): the library most people use for all three methods

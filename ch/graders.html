@@ -274,6 +274,10 @@ A code model passes 3 of 10 samples on a task:
 <li>Compare the judge with people on 100 to 200 cases. Look at how many bad answers it finds, not at agreement. Correct its reports, and re-check when anything changes.</li>
 <li>Know what each metric counts: recall@k for retrieval, nDCG for ranking, pass@k when you can pick, pass^k when every run must work.</li>
 </ul>
+<h3 id="learn-it-another-way">Learn it another way</h3>
+<ul>
+<li>Stanford CME295, <a href="https://www.youtube.com/watch?v=8fNP4N46RRo">LLM evaluation</a> (video): a full lecture, with model judges</li>
+</ul>
 <h2 id="s-all-the-code">All the code</h2>
 <details class="file"><summary><code>evals/code_graders.py</code></summary><figure class="code"><figcaption>evals/code_graders.py<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="sd">"""Graders written in code: fast, free, and exactly as strict as you wrote them."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">re</span>

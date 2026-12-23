@@ -139,5 +139,6 @@ If the answer is "it shows an error", that's a decision too. Make it on purpose.
 
 ### Learn it another way
 
+- Stanford CS336, [Parallelism](https://www.youtube.com/watch?v=SzpOcwdIL0Y) (video): the spring 2026 lecture on splitting training across machines
 - Hugging Face, [The ultra-scale playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook): splitting models in every direction, with measurements
 - DeepSeek, [DeepSeek-V3 technical report](https://arxiv.org/abs/2412.19437) (2024): a very large mixture of experts, described openly

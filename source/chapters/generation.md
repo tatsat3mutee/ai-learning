@@ -134,5 +134,6 @@ Expect the first word to get slower with the longer prompt, and the pace to chan
 
 ### Learn it another way
 
+- Mark Moyou, [Mastering LLM inference optimization](https://www.youtube.com/watch?v=9tvJ_GYJA-o) (video): from theory to cost, useful for all of this part
 - Kipply, [Transformer inference arithmetic](https://kipp.ly/transformer-inference-arithmetic/): the same estimates, taken much further
 - Horace He, [Making deep learning go brrrr](https://horace.io/brrr_intro.html): why chips wait for memory

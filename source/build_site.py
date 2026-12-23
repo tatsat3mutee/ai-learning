@@ -98,6 +98,14 @@ for part,pline,cs in PARTS:
         (R/f'site/ch/{cid}.html').write_text(h)
         lv,pre,obj=META[cid];P['c'].append({'id':cid,'t':ct,'l':line,'lv':lv,'pre':pre,'obj':obj,'life':LIFE[cid],'w':words,'r':runs,'full':bool(f),'s':toc,'recap':recap})
         for sid,body in re.findall(r'<h2 id="([^"]+)">(.*?)(?=<h2 id=|\Z)',prose,re.S): search.append([cid,sid,strip(body)])
+VID=[]
+for P in index:
+    for c in P['c']:
+        md=R/f"chapters/{c['id']}.md"
+        for l in (re.findall(r'^- .*\(videos?\b.*$',md.read_text(),re.M) if md.exists() else []):
+            m=re.match(r'- (.*?),? ?\[([^\]]+)\]\((https?://[^)]+)\).*?\(videos?[^)]*\)(?:: )?(.*)$',l)
+            assert m,l
+            VID.append([c['id'],m[2],m[3],m[1],re.sub(r'\[([^\]]+)\]\([^)]*\)',r'\1',m[4])])
 (R/'site/search.json').write_text(json.dumps(search,ensure_ascii=False))
 css=(R/'site.css').read_text()
 # data for the labs, and the programs people can change and run
@@ -111,7 +119,7 @@ for d in sorted({p.split('/')[0] for p in CAN}):
 js=(R/'site.js').read_text().replace('/*VIEWS*/',(R/'views.js').read_text()).replace('/*LABS*/',(R/'labs.js').read_text())
 trace=subprocess.run([sys.executable,'-B','trace.py'],cwd=R,capture_output=True,text=True,check=True).stdout.strip()
 s=lambda o:json.dumps(o,ensure_ascii=False).replace('</','<\\/')
-page=(R/'shell.html').read_text().replace('{{CSS}}',css).replace('{{PLATES}}',s({c[0]:plates.plate(c[0]) for p in PARTS for c in p[2]})).replace('{{INDEX}}',s({'units':UNITS,'codes':CODES,'parts':index,'oldsec':{k:[v,title(L[k])] for k,v in OLDSEC.items()},'doors':[dict(zip(('id','t','l','start','route'),(d[0],d[1],d[2],d[3],d[4].split()))) for d in DOORS],'plan':[],'coming':COMING})).replace('{{TRACE}}',trace.replace('</','<\\/')).replace('{{COST}}',(R/'widgets/cost.html').read_text()).replace('{{JS}}',js)
+page=(R/'shell.html').read_text().replace('{{CSS}}',css).replace('{{PLATES}}',s({c[0]:plates.plate(c[0]) for p in PARTS for c in p[2]})).replace('{{INDEX}}',s({'videos':VID,'units':UNITS,'codes':CODES,'parts':index,'oldsec':{k:[v,title(L[k])] for k,v in OLDSEC.items()},'doors':[dict(zip(('id','t','l','start','route'),(d[0],d[1],d[2],d[3],d[4].split()))) for d in DOORS],'plan':[],'coming':COMING})).replace('{{TRACE}}',trace.replace('</','<\\/')).replace('{{COST}}',(R/'widgets/cost.html').read_text()).replace('{{JS}}',js)
 (R/'site/index.html').write_text(page)
 n=0
 for P in index:
