@@ -107,3 +107,41 @@ RECAP={
 "statistics":["Every score is a range: 84% on 50 questions means about 71% to 92%.","Compare versions on the same questions and count only what changed: fixed against broke.","Four times the questions halves the range.","The best of many tries is partly luck. Re-test the winner on fresh questions.","90% per try is only 59% for five in a row."],
 "quantization":["Speed is roughly memory speed divided by model size, so smaller is faster.","Store small integers plus a scale. A scale per small group protects against outliers.","4-bit in groups of 32 is about 4.5 bits per weight.","Losses show first in long reasoning, arithmetic, rarer languages and strict formats.","A bigger model at 4 bits usually beats a smaller one at 16. Test on your own questions."],
 }
+
+# Learning layer: level (1 start here, 2 core, 3 deeper), chapters to read first, and what the reader can do afterwards.
+META={
+"learning":(1,[],["Explain how a model learns: guess, measure the error, adjust","Fit a straight line by hand and with gradient descent","Choose between linear models, trees and boosted trees for a table of data"]),
+"networks":(1,["learning"],["Follow numbers through a small network, layer by layer","Explain what backpropagation computes and why it is fast","Spot vanishing gradients and overfitting, and name the usual fix for each"]),
+"measuring":(1,["learning"],["Split data so the test set really is unseen","Pick the right score for a task: accuracy, precision, recall or error","Tell overfitting from underfitting by reading two curves"]),
+"tokens":(1,[],["Build a working tokenizer and see why some text costs more","Predict where token-based models make odd mistakes","Explain what an embedding is, and when keyword search beats it"]),
+"transformer":(2,["networks","tokens"],["Explain attention in one sentence, then in a small worked example","Trace a token through a full transformer layer","Explain why long prompts cost more and why prompt caching works"]),
+"api":(1,["tokens"],["Make a model call and read the stop reason and token counts","Choose sampling settings for extraction, tools and ideas","Get structured data you can trust, and retry failures safely"]),
+"agent-loop":(2,["api"],["Build an agent loop from nothing in about 60 lines","Make it stop for the right reason, within a budget","Check the agent's own claim that it is done"]),
+"tools":(2,["agent-loop"],["Design a tool a model uses correctly the first time","Share tools between apps with MCP","Decide which actions need a person's approval, and sandbox the rest"]),
+"context":(2,["agent-loop"],["Set a token budget and decide what fills it","Shorten a long history without losing what matters","Show a model the right files from a large codebase"]),
+"retrieval":(2,["tokens"],["Build a retrieval pipeline from raw documents to ranked passages","Choose chunk sizes and test the choice","Combine keyword and meaning search, then rerank"]),
+"grounding":(2,["retrieval","api"],["Answer with citations your code can check","Detect a failed search and try again","Cache answers without serving wrong ones"]),
+"memory":(2,["agent-loop","retrieval"],["Decide what an agent should remember between sessions","Make a long task survive crashes and restarts","Name the common ways long runs fail, and recover from each"]),
+"multi-agent":(3,["tools","memory"],["Pick the simplest workflow pattern that works","Tell when extra agents help and when they only cost more","Learn from three real systems that use several agents"]),
+"error-analysis":(2,["api"],["Read real runs and name what went wrong first","Turn notes into a ranked list of problems","Build a first eval set of about 50 cases"]),
+"graders":(2,["error-analysis"],["Choose between code checks, a model judge and a person","Write a judge prompt that gives pass or fail with evidence","Measure how often the judge agrees with people"]),
+"statistics":(2,["error-analysis"],["Put a range on any score","Compare two versions fairly on the same questions","Work out how many test cases you need"]),
+"agent-evals":(3,["graders","statistics","agent-loop","retrieval"],["Test retrieval and answers separately","Evaluate an agent's steps, not only its final answer","Run each case more than once and report reliability"]),
+"monitoring":(3,["agent-evals"],["Trace every run so you can answer 'why did it do that?'","Block a release that makes quality worse","Roll out a change to a small slice of real traffic first"]),
+"injection":(2,["tools"],["Explain why a model can't reliably tell instructions from data","Design so that a fooled model can do little harm","Stop data leaking out through links, images and tools"]),
+"safety":(3,["injection","retrieval"],["Keep secrets and personal data out of prompts and logs","Stop one customer's documents reaching another","Red-team your own system and plan the response to an incident"]),
+"generation":(2,["tokens"],["Explain the two phases: reading the prompt and writing the answer","Build the writing loop with sampling","Explain why writing speed is limited by memory, not maths"]),
+"kv-cache":(3,["generation"],["Calculate how much memory the cache needs","Build a cache by hand, then a paged one","Explain how shared prompt openings save memory"]),
+"batching":(3,["kv-cache"],["Explain why serving many users at once is cheaper","Build a scheduler that lets requests join and leave","Explain how speculative decoding speeds up one user"]),
+"quantization":(2,["generation"],["Shrink a model's weights to 8 and 4 bits and measure the error","Explain why groups protect accuracy","Decide when a bigger model at 4 bits beats a smaller one"]),
+"serving":(3,["batching"],["Measure what users feel: time to first token, speed and tail latency","Benchmark an engine honestly","Decide between an API and running the model yourself"]),
+"scaling":(3,["serving","quantization"],["Choose how to split a model across several GPUs","Cut cost with caching, routing and batch jobs","Keep a serving system running through failures"]),
+"fine-tuning":(3,["measuring","error-analysis"],["Decide whether fine-tuning or a better prompt is the answer","Build training data and read a loss curve","Prove the tuned model is better than the original"]),
+"system-design":(3,["grounding","agent-evals","serving"],["Work through an AI design question in a fixed order","Put numbers on cost, speed and quality","Explain your trade-offs as a senior engineer would"]),
+}
+# Where to start. Each door is an ordered route; chapters left out stay available.
+DOORS=[
+("new","I'm new to AI","Start from how models learn. No maths beyond school level.","learning","learning networks measuring tokens transformer api agent-loop tools context retrieval grounding memory error-analysis graders statistics injection generation quantization agent-evals monitoring safety multi-agent kv-cache batching serving scaling fine-tuning system-design"),
+("dev","I code, but haven't built with AI","Skip the theory for now. Start with tokens and a first model call.","tokens","tokens api agent-loop tools context retrieval grounding error-analysis graders statistics injection memory agent-evals monitoring safety generation quantization multi-agent kv-cache batching serving scaling fine-tuning system-design"),
+("pro","I already build AI apps","Start with what most teams skip: testing, security and serving.","error-analysis","error-analysis graders statistics agent-evals monitoring injection safety generation kv-cache batching quantization serving scaling fine-tuning system-design"),
+]

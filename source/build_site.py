@@ -86,13 +86,13 @@ for part,pline,cs in PARTS:
         prose=re.sub(r'<figure class="(?:code|out)">.*?</figure>|<svg.*?</svg>|<details class="file">.*?</details>','',h,flags=re.S)
         words=len(strip(prose).split());runs=h.count('class="out"');tot+=words;ncode+=runs
         (R/f'site/ch/{cid}.html').write_text(h)
-        P['c'].append({'id':cid,'t':ct,'l':line,'w':words,'r':runs,'full':bool(f),'s':toc,'recap':recap})
+        lv,pre,obj=META[cid];P['c'].append({'id':cid,'t':ct,'l':line,'lv':lv,'pre':pre,'obj':obj,'w':words,'r':runs,'full':bool(f),'s':toc,'recap':recap})
         for sid,body in re.findall(r'<h2 id="([^"]+)">(.*?)(?=<h2 id=|\Z)',prose,re.S): search.append([cid,sid,strip(body)])
 (R/'site/search.json').write_text(json.dumps(search,ensure_ascii=False))
 css=(R/'site.css').read_text();js=(R/'site.js').read_text()
 trace=subprocess.run([sys.executable,'-B','trace.py'],cwd=R,capture_output=True,text=True,check=True).stdout.strip()
 s=lambda o:json.dumps(o,ensure_ascii=False).replace('</','<\\/')
-page=(R/'shell.html').read_text().replace('{{CSS}}',css).replace('{{PLATES}}',s({c[0]:plates.plate(c[0]) for p in PARTS for c in p[2]})).replace('{{INDEX}}',s(index)).replace('{{TRACE}}',trace.replace('</','<\\/')).replace('{{COST}}',(R/'widgets/cost.html').read_text()).replace('{{JS}}',js)
+page=(R/'shell.html').read_text().replace('{{CSS}}',css).replace('{{PLATES}}',s({c[0]:plates.plate(c[0]) for p in PARTS for c in p[2]})).replace('{{INDEX}}',s({'parts':index,'doors':[dict(zip(('id','t','l','start','route'),(d[0],d[1],d[2],d[3],d[4].split()))) for d in DOORS]})).replace('{{TRACE}}',trace.replace('</','<\\/')).replace('{{COST}}',(R/'widgets/cost.html').read_text()).replace('{{JS}}',js)
 (R/'site/index.html').write_text(page)
 n=0
 for P in index:
