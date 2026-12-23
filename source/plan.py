@@ -16,8 +16,8 @@ PARTS=[
  ("memory","Memory and long-running tasks","Survive crashes, restarts and next week",None,"h-memory h-failures h-runtime case-langgraph",""),
  ("multi-agent","Workflows and multiple agents","When more agents help, and when they only cost more",None,"h-orchestration case-elevenlabs-voice case-alphaevolve","")]),
 ("Trust","Prove it works, and that it is safe",[
- ("error-analysis","Error analysis and a first eval set","Read what it did before you measure anything","error-analysis","case-openai-evals",""),
- ("graders","Graders and model judges","Automatic marking you have checked yourself","graders","ev-metrics","ev-judge"),
+ ("error-analysis","Error analysis and a first eval set","Read what it did before you measure anything","error-analysis","",""),
+ ("graders","Graders and model judges","Automatic marking you have checked yourself","graders","",""),
  ("statistics","Is the difference real?","Just enough statistics to stop fooling yourself","statistics","found-clt-ci found-hypothesis","ev-stats"),
  ("agent-evals","Evaluating agents and retrieval","Test the parts, then the whole, then repeat",None,"ev-rag ev-agents build-a5",""),
  ("monitoring","Tracing, releases and live monitoring","See what happened, ship safely, catch the drop",None,"h-observability ev-regression ev-online ev-driven",""),

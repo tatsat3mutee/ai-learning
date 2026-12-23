@@ -29,3 +29,20 @@ if __name__ == "__main__":
     for name, key in [("language", lambda r: r[1]), ("type and language", lambda r: r[0] + "/" + r[1])]:
         print("by", name)
         for k, (p, n) in sorted(pass_rate_by(RUNS, key).items()): print(f"   {k:<10} {p:>2}/{n:<2} = {p/n:.0%}")
+
+# region cascade
+# Each run's notes in the order things went wrong. Counting every symptom blames the answer;
+# counting only the first problem points at what to fix.
+CHAINS = ([["wrong document found", "answer wrong", "citation wrong"]] * 7 + [["old policy quoted", "answer wrong"]] * 5
+          + [["did not ask for order id", "answer wrong"]] * 4 + [["answer wrong"]] * 2 + [["too long"]] * 2)
+
+def count(chains, first_only):
+    c = Counter()
+    for ch in chains:
+        for note in (ch[:1] if first_only else ch): c[note] += 1
+    return c.most_common(4)
+# endregion
+
+if __name__ == "__main__":
+    print("\nCounting every symptom:     ", count(CHAINS, False))
+    print("Counting the first problem: ", count(CHAINS, True))

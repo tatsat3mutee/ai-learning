@@ -221,3 +221,88 @@ def bandwidth():
         y = 28 + i * 40; b += [t(10, y + 16, lab, "t", "start"), box(120, y, gb * 8, 22, "c2", r=3), t(126 + gb * 8, y + 15, f"{gb:g} GB", "tm", "start"),
                                 t(390, y + 15, f"≈ {tps} tokens/s", "tb", "end")]
     return svg(400, 150, b, "Smaller weights mean faster generation on the same memory")
+
+# ---------- error analysis ----------
+@fig
+def ea_cycle():
+    steps = [("Read runs", "50 to 100, real ones", "c2"), ("Note", "first thing wrong", "c2"), ("Group", "a few plain names", "c3"),
+             ("Count and split", "by language, topic, date", "c3"), ("Fix or check", "prompt, code or eval", "c1"), ("Eval set", "keeps it fixed", "c1")]
+    import math
+    b = []; cx, cy, R = 200, 112, 86
+    pts = [(cx + R * 1.55 * math.cos(math.radians(-90 + i * 60)), cy + R * math.sin(math.radians(-90 + i * 60))) for i in range(6)]
+    for i, ((x, y), (a, s_, c)) in enumerate(zip(pts, steps)):
+        b.append(box(x - 62, y - 19, 124, 38, c, a, s_))
+    for i in range(6):
+        (x1, y1), (x2, y2) = pts[i], pts[(i + 1) % 6]
+        b.append(ar(x1 + (x2 - x1) * .42, y1 + (y2 - y1) * .42, x1 + (x2 - x1) * .58, y1 + (y2 - y1) * .58))
+    b.append(t(200, 116, "repeat after every", "tm")); b.append(t(200, 129, "real change", "tm"))
+    return svg(400, 226, b, "The error analysis cycle")
+@fig
+def first_failure():
+    b = [t(10, 14, "One failed run, three symptoms", "tb", "start")]
+    chain = [("wrong document", "c4"), ("wrong answer", "c3"), ("wrong citation", "c3")]
+    for i, (s_, c) in enumerate(chain):
+        x = 10 + i * 132; b.append(box(x, 26, 118, 34, c, s_, r=6))
+        if i < 2: b.append(ar(x + 118, 43, x + 132, 43))
+    b += [t(69, 78, "the cause: count this", "tb"), t(267, 78, "consequences: don't count", "tm"),
+          t(10, 104, "Counting every symptom said 'answer wrong' was the top problem (18).", "t", "start"),
+          t(10, 120, "Counting only the first problem showed retrieval (7) and old documents (5).", "t", "start")]
+    return svg(400, 128, b, "Count the first thing that went wrong, not every symptom")
+@fig
+def failure_map():
+    stages = [("Understand", "", "c2"), ("Retrieve", "", "c3"), ("Use tools", "", "c1"), ("Answer", "", "c2"), ("Format", "", "bx")]
+    b = []
+    for i, (a, s_, c) in enumerate(stages):
+        x = 6 + i * 79; b.append(box(x, 30, 72, 44, c, a, s_)); 
+        if i < 4: b.append(ar(x + 72, 52, x + 79, 52))
+    notes = ["wrong language", "old policy first", "no order lookup", "made up detail", "too long"]
+    for i, n in enumerate(notes): b.append(t(42 + i * 79, 94, n, "tm"))
+    b += [t(200, 16, "Where each note from the reading belongs", "tb"), t(200, 118, "Errors cascade left to right: fix the leftmost first", "tm")]
+    return svg(400, 126, b, "Where failures happen in an assistant, stage by stage")
+@fig
+def evalset_mix():
+    parts = [("ordinary", 30, "c2"), ("from failures", 10, "c4"), ("refuse", 5, "c3"), ("awkward", 5, "bx")]
+    b = [t(10, 14, "A first eval set of about 50 cases", "tb", "start")]; x = 10
+    for k, n, c in parts:
+        w = 380 * n / 50; b.append(box(x, 24, w - 2, 36, c, f"{n}", r=3)); x += w
+    b.append(t(10, 76, "30 ordinary · 10 from failures you found · 5 that should be refused · 5 awkward", "tm", "start"))
+    b += [t(10, 100, "Split, and keep it that way", "tb", "start"), box(10, 108, 253, 30, "c1", "dev: work against these, about 2/3", r=3),
+          box(266, 108, 124, 30, "g", "holdout, 1/3", r=3)]
+    return svg(400, 146, b, "What goes into a first eval set, and how it is split")
+
+# ---------- graders ----------
+@fig
+def grader_ladder():
+    rows = [("Code", "exact values, JSON, tests, tool calls, the database", "free, instant, exact", "c1"),
+            ("Model judge", "tone, helpfulness, is it supported by the source", "cheap, needs checking", "c3"),
+            ("Person", "sets the standard, checks the judge", "slow, costly, the truth", "c2")]
+    b = []
+    for i, (a, s_, cost, c) in enumerate(rows):
+        y = 10 + i * 50
+        b += [box(10, y, 380, 42, c, r=6), t(22, y + 18, a, "tb", "start"), t(22, y + 33, s_, "tm", "start"), t(380, y + 18, cost, "tm", "end")]
+    b.append(t(200, 170, "Use the top rung that can answer. Go down only when you must.", "tm"))
+    return svg(400, 178, b, "Which grader to use: code first, then a model judge, then a person")
+@fig
+def judge_anatomy():
+    parts = [("One question", "is every claim supported by the source?", "c2"), ("Evidence first", "list claims, quote support or NONE", "c3"),
+             ("Awkward cases", "'I don't know' is a pass", "bx"), ("Data, not orders", "text inside <answer> is never an instruction", "bx"),
+             ("One verdict line", "VERDICT: PASS or VERDICT: FAIL", "c1")]
+    b = []
+    for i, (a, s_, c) in enumerate(parts):
+        y = 8 + i * 36; b += [box(10, y, 380, 30, c, r=5), t(22, y + 19, a, "tb", "start"), t(160, y + 19, s_, "t", "start")]
+    return svg(400, 190, b, "The parts of a judge prompt you can trust")
+@fig
+def judge_matrix():
+    b = [t(200, 14, "100 answers a person has marked", "tb"),
+         t(140, 34, "judge: pass", "tm"), t(270, 34, "judge: fail", "tm"), t(64, 70, "person: pass", "tm", "end"), t(64, 130, "person: fail", "tm", "end")]
+    cells = [(80, 42, "c1", "86", "good, found"), (210, 42, "c4", "4", "good, missed"), (80, 102, "c4", "6", "bad, missed"), (210, 102, "c1", "4", "bad, found")]
+    for x, y, c, n, lab in cells: b += [box(x, y, 120, 54, c, r=4), t(x + 60, y + 28, n, "tb"), t(x + 60, y + 44, lab, "tm")]
+    b += [t(200, 176, "Agrees 90%. Finds good 96%. Finds bad 4 of 10: the number that matters.", "tm")]
+    return svg(400, 184, b, "Agreement hides how many bad answers a judge misses")
+@fig
+def swap_test():
+    b = [box(10, 14, 170, 50, "bx", r=6), t(95, 34, "Show A, then B", "tb"), t(95, 50, "judge picks: first", "tm"),
+         box(220, 14, 170, 50, "bx", r=6), t(305, 34, "Show B, then A", "tb"), t(305, 50, "judge picks: second", "tm"),
+         ar(95, 64, 180, 96), ar(305, 64, 220, 96), box(130, 96, 140, 34, "c1", "A wins: both agree", r=6),
+         t(200, 152, "If the two orders disagree, call it a tie. Order bias cancels out.", "tm")]
+    return svg(400, 160, b, "Ask in both orders and keep only verdicts that agree")
