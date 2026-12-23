@@ -227,3 +227,4 @@ body{font-family:var(--fu)}.chip,.mini,.tgb,.seg2 button,.btn,.aa{font-family:va
 @media(max-width:700px){.les .stepnav{margin:36px 0 0;padding:0}.at{padding:14px 10px;margin:20px -6px}.at-f{grid-template-columns:minmax(0,1fr)}.at-c .tgb{margin-left:0}.stepnext b{font-size:20px}}
 
 .credit{font-size:.86rem;color:var(--mute,inherit);opacity:.85}
+@media(min-width:701px) and (max-width:900px){.bar1>div{gap:0 12px}.bar1 .home{font-size:0;margin-right:6px}.bar1 input{width:120px;min-width:0}}

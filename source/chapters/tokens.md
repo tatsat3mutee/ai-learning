@@ -1,4 +1,8 @@
-Models don't read letters or words. They read **tokens**: numbered pieces of text. Everything you pay for, every limit you hit, and a surprising number of odd mistakes come from that one step, so it is worth building once with your own hands.
+How many times does the letter **r** appear in "strawberry"? You looked at the letters and counted three. For years, strong language models got this wrong, while writing good code in the same conversation.
+
+They weren't being careless. They **never saw the letters**. To a model, that word may arrive as three numbers, such as `496 | 675 | 15717`, and none of them says which letters are inside.
+
+Those numbered pieces are called **tokens**. Everything you pay for, every limit you hit and many odd mistakes come from this one step. So let's build it.
 
 ## Why not letters, or whole words?
 
@@ -41,6 +45,38 @@ Four things in that output explain a lot of real behaviour.
 
 As a rough guide, English prose is about four characters per token. Use it for sketches only.
 
+## The same facts, a third of the tokens
+
+Our first tokenizer learned from four sentences. This one learns from 150,000 characters of Python's documentation, which is still tiny, but enough to behave like the real thing. Then we write the same 20 orders in three ways.
+
+@code tokens/formats.py#compare formats.py: one set of facts, three spellings
+
+@run tokens/formats.py
+
+The table needs less than a third of the tokens of the indented JSON. JSON repeats every field name 20 times, and the indentation costs extra. If you send lists of records to a model, this is one of the easiest savings there is. (Check that the model still reads it correctly. For a few nested records, JSON is clearer.)
+
+Look at the lower part too:
+
+- Common words are one piece. "Unbelievable" falls into seven.
+- An id is cut into almost single characters. A page of ids costs a fortune and means nothing to the model. Send short numbers instead, and translate them back in code.
+- Numbers break into digits here. Many real tokenizers group them in threes, so `1234567` may become `123|456|7`. The groups don't line up between two numbers, which is one reason long sums go wrong.
+
+### Tokens nobody typed
+
+Some tokens don't come from text at all. They mark where the system's instructions start, whose turn it is and where the answer ends. The API adds them for you. They cost a few tokens per message, and they matter when you run your own model: a wrong marker makes a good model behave strangely.
+
+## From tokens to money
+
+You can now estimate a bill before you build. Take a support assistant with 200,000 messages a month. The prices are examples.
+
+@code tokens/bill.py#bill bill.py: what the first estimate forgets
+
+@run tokens/bill.py
+
+The first estimate was $966 and the honest one $5,652. Nothing went wrong. The plan had simply forgotten the instructions, the history that's sent again with every message, and the languages customers write in.
+
+So before you promise a cost: take 50 real conversations, count them with the provider's own counter, and multiply. (Caching brings the repeated part down a lot. The API chapter shows by how much.)
+
 ## From numbers to meaning: embeddings
 
 Token 4,512 isn't "bigger" than token 97. The number is only a name. So the first thing a model does is swap each one for a list of numbers, a **vector**, that it learned during training. Similar words end up with similar vectors.
@@ -63,6 +99,24 @@ Modern embedding models do this for whole passages, using a transformer in place
 - **Exact codes blur.** `INV-1041` and `INV-1014` look nearly alike. Search for ids with keywords.
 - **Vectors from two different models can't be compared.** Change the model and you must re-embed everything.
 
+## Use it: sort messages without training anything
+
+Near means similar. That's already enough for something useful. Give three example messages for each folder, and put every new message where its nearest example is.
+
+@code tokens/sort.py#sort sort.py: nearest example wins
+
+@run tokens/sort.py
+
+No training, nine examples, and six of the eight normal messages land in the right folder. Now look at the ones that went wrong, because they teach more.
+
+- "Where is my shipment" went to *money*. *Shipment* sits near *invoice* and *payment*, since they appear in the same business texts.
+- "Please update my phone number" went to *delivery*. There was no example about changing details other than the email.
+- The last two **don't belong anywhere**, and were sorted anyway, one with a very high score of 0.94. A nearest example always exists.
+
+And look at the **lead**, the distance to the second-best folder. It's often tiny. A sensible rule is: sort only when both the score and the lead are high, and give the rest to a person or a larger model. Where to draw those lines? Measure on labelled messages, as in the measuring chapter.
+
+These are averaged word vectors, the simplest kind. A real embedding model would do better on the same nine examples. The three failures (near but wrong, no example, belongs nowhere) stay with you.
+
 ## Interview questions
 
 ??? Why do language models use subword tokens?
@@ -74,6 +128,12 @@ Billing is per token. Tokenizers learn merges from their training text, which is
 ??? A similarity search returns "loan rejected" for "loan approved". Is it broken?
 No. The two are about the same topic and appear in the same contexts, so their vectors are close. Embeddings find candidates. Deciding whether one really answers the question needs a reranker or the model itself, reading both texts together.
 
+??? How would you cut the token cost of a prompt without losing information?
+Measure which part is large. Then compact formats for tables, short ids, shorter instructions, fewer and better passages, and summaries of old turns. Put what never changes first so it can be cached. After each step I'd run the test set, because shorter isn't always clearer.
+
+??? When would you use embeddings for classification instead of a language model?
+When there are many messages, the folders are clear, and speed or cost matters. It's cheap and easy to correct by adding examples. I'd send uncertain ones, with a low score or a small lead, to a language model or a person.
+
 ## Exercises
 
 ??? 1. Predict, then check: what happens to the token count of `"the agent reads the file"` if you train with 5 merges instead of 30?
@@ -82,4 +142,24 @@ It rises, because only part of the frequent words has been glued together. Chang
 ??? 2. Add the sentence "the doctor approved the loan" three times to the corpus in `embed.py`. Which similarity moves, and why?
 `bank ~ doctor` rises. The doctor now keeps the same company as the bank. Embeddings reflect the text they were trained on, including its mistakes and its bias.
 
-@files tokens/bpe.py tokens/embed.py
+??? 3. "Where is my shipment" lands in the wrong folder. Add "track my shipment" as a delivery example. Fixed? Now try "where is my package".
+Neither fixes it. The first changes nothing in the result, because "shipment" still sits closest to the invoice example. The second even breaks two messages that were right before, since "where is my" pulls in unrelated questions. Guessing at examples is unreliable here, so test every one on *all* messages, and use a better embedding model when the simple one keeps failing.
+
+??? 4. Take a JSON payload you send to a model at work. Count its tokens, then write it as a table and count again.
+The more rows and the longer the field names, the more you save.
+
+## In short
+
+- Models read numbered pieces, not letters. That explains cost, limits and spelling mistakes.
+- Common text is cheap. Ids, code and many languages are expensive.
+- The same facts can cost three times more in another format.
+- Estimate with real conversations: instructions, history and language included.
+- Embeddings turn meaning into closeness: same topic, not same claim.
+- Something is always nearest. Decide when near isn't near enough.
+
+@files tokens/bpe.py tokens/formats.py tokens/bill.py tokens/embed.py tokens/sort.py
+
+### Learn it another way
+
+- Andrej Karpathy, [Let's build the GPT tokenizer](https://www.youtube.com/watch?v=zduSFxRajkE) (video): the full story, with all its odd corners
+- Jay Alammar, [The illustrated Word2vec](https://jalammar.github.io/illustrated-word2vec/): how meaning becomes numbers, in pictures

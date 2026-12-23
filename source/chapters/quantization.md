@@ -1,6 +1,8 @@
-A model with 8 billion weights needs about 15 GB at normal precision. Your laptop may not have that. Store each weight in 4 bits and it fits in roughly 4 GB, runs faster, and answers almost as well. This chapter explains how so much can be thrown away, and how to tell when too much was.
+You want to run a model with 8 billion weights on your laptop. It needs about 15 GB, and you have 11 GB free. It doesn't fit.
 
-Everything here runs on an ordinary CPU.
+What if you rounded every number in it? Not `0.4217` but "about 0.4". You'd throw away three quarters of the file. Would anything still work?
+
+Surprisingly, almost everything does. The model shrinks to roughly 4 GB, runs **faster**, and answers nearly as well. This is called **quantization**. In this chapter you'll do it by hand, then shrink a model that works until it breaks. No GPU needed.
 
 ## Why smaller is also faster
 
@@ -32,6 +34,26 @@ Give each block of 32 weights its own scale and the error falls to 10%. A large 
 
 That is the central trade in every quantization format: **smaller groups, better quality, slightly bigger file**.
 
+## Shrink a real model until it breaks
+
+An error of 10% in the weights sounds bad. But nobody cares about weights. We care about **answers**. So let's take the small transformer from the transformer chapter, the one that finds the colour of the door, round its weights harder and harder, and test it on 2,000 new puzzles.
+
+@code quant/real.py#shrink real.py: round, then test
+
+@run quant/real.py
+
+Three things to see.
+
+**For a long time nothing happens.** At 8, 6 and even 4 bits it still answers every puzzle correctly, although every weight in it is slightly wrong. The model has room to spare.
+
+**Then it falls off a cliff.** From 3 bits to 2, with one scale per table, it drops from 96% to 23%, which is worse than guessing among the three colours. There was no gentle warning in between. That's why "it was fine at 4 bits" says nothing about 3.
+
+**Small groups move the cliff.** With one scale per 8 weights, 2 bits still gives 84%.
+
+The lower part shrinks only one piece at a time. The word table is the most sensitive here. In larger models it's often the first and last layers, and good formats keep those at higher precision.
+
+Be careful with one conclusion: this model is tiny and its job is easy. A large model on hard work has less room to spare. The *shape* of the result, flat and then a cliff, is what to remember.
+
 ### Reading the names
 
 | Name | Meaning |
@@ -56,6 +78,14 @@ General benchmark averages hide that. So test on **your** task: run your eval se
 
 Weights aren't everything. While generating, the model also keeps a cache for each token of the conversation, covered in the KV cache chapter. On long conversations it can grow to gigabytes. If a model loads and then fails after several turns, that is usually why. Leave a couple of gigabytes free, or lower the context limit.
 
+Here's the whole sum for a laptop, weights and notes together:
+
+@code quant/fit.py#fit fit.py: will it fit, and how fast?
+
+@run quant/fit.py
+
+The 14B model at 4 bits fits with 1.4 GB left, which a longer conversation would use up. The 8B model at 4 bits is the comfortable choice. And notice that the 3B model at 16 bits is *slower* than the 8B at 4 bits, and larger too. Bits matter as much as the number of weights.
+
 ## Try it on your own machine
 
 1. Install [Ollama](https://ollama.com) or [llama.cpp](https://github.com/ggml-org/llama.cpp).
@@ -64,6 +94,13 @@ Weights aren't everything. While generating, the model also keeps a cache for ea
 4. Run the same ten on a larger or less compressed version. Compare answers, not impressions.
 
 I haven't run these downloads for this page, since there is no model access here. The arithmetic above is computed; your own measurements are the real result.
+
+## When not to
+
+- **You train or fine-tune.** Small steps in learning get lost in the rounding. Keep the learning part at 16 bits. QLoRA does this: the frozen model in 4 bits, the small trained part in 16.
+- **The model is already tiny.** A 1B model has less room to spare, and you save little.
+- **Mistakes are expensive and you haven't tested.** Try 8 bits first: half the size, and usually no measurable loss.
+- **You could use an API.** If the machine isn't the problem, don't make the model smaller for its own sake.
 
 ## Interview questions
 
@@ -76,6 +113,12 @@ With one scale, the largest weight sets the step size for all of them, so a few 
 ??? A 4-bit model passes your benchmark but users complain. Where do you look?
 At what the benchmark doesn't cover. I'd compare the two versions on the same real questions, split by type: long reasoning, other languages, strict formats, long conversations. I'd also check it isn't something else that changed with the new file, such as the chat template or a shorter context limit, which is a common cause and has nothing to do with precision.
 
+??? Your boss wants 3 bits because 4 worked fine. What do you say?
+Quality doesn't fall in a straight line. It's flat and then drops suddenly, and where it drops depends on the model and the task. I'd test 3 bits on our own cases, by type, before deciding, and point out that 3 bits saves only another gigabyte on an 8B model.
+
+??? How do you choose between an 8B model at 8 bits and a 14B model at 4 bits?
+They're about the same size, so speed is similar. I'd test both on our cases. The larger model at 4 bits usually wins on knowledge and reasoning; 8 bits is safer for strict formats and rare languages. Then I'd check what's left for the KV cache.
+
 ## Exercises
 
 ??? 1. Your laptop has 16 GB of memory, about 9 GB free, and reads 60 GB per second. Can you run an 8B model at 8 bits? At 4 bits? How fast?
@@ -84,4 +127,24 @@ At 8 bits it needs 7.5 GB, which leaves too little for the cache and everything 
 ??? 2. In `quantize.py`, remove the twenty large weights and run it again. Which row changes most?
 4 bits with one scale. Without outliers the single scale fits the data far better. Real models do have outliers, so the version with them is the honest test.
 
-@files quant/quantize.py
+??? 3. In `real.py`, try 2 bits with one scale per 4 weights. Better or worse than 84%? What did you pay?
+Not better: 81% here, which is close enough to 84% to be chance. And you paid a lot for it: with one 16-bit scale per 4 weights, the scales take twice the space of the weights themselves. Always compare the real file size.
+
+??? 4. In `fit.py`, enter your own laptop: memory, what's in use, and memory speed. What's the largest model you could run?
+Search for your model's memory bandwidth. Many ordinary laptops reach 50 to 100 GB per second, and some with shared memory several hundred.
+
+## In short
+
+- Store small whole numbers and a scale. Most of the information survives.
+- Less to read means faster writing. Smaller is quicker.
+- Small groups protect against a few large weights.
+- Quality stays flat, then falls suddenly. Test on your own cases, not on averages.
+- Count the weights *and* the notes before you download.
+- Start at 4 bits on a laptop, and 8 on a server.
+
+@files quant/quantize.py quant/real.py quant/fit.py
+
+### Learn it another way
+
+- Maarten Grootendorst, [A visual guide to quantization](https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-quantization): the methods in pictures
+- Dettmers and others, [QLoRA](https://arxiv.org/abs/2305.14314) (2023): training on top of a 4-bit model

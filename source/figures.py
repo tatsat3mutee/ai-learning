@@ -18,6 +18,55 @@ def path(d, cls="ar"): return f'<path d="{d}" class="{cls}"/>'
 F = {}
 def fig(fn): F[fn.__name__] = fn(); return fn
 
+# ---------- reasoning, computer use, a2a, coding tools ----------
+@fig
+def rs_paper():
+    b = [t(10, 22, "answer at once", "tb", "start"), box(10, 34, 84, 40, "bx", "question"), ar(94, 54, 118, 54), box(120, 34, 84, 40, "c4", "one pass"), ar(204, 54, 228, 54), box(230, 34, 84, 40, "bx", "answer"),
+         t(10, 112, "write each step", "tb", "start"), box(10, 124, 84, 40, "bx", "question")]
+    x = 94
+    for i in range(3):
+        b += [ar(x, 144, x + 14, 144), box(x + 16, 124, 58, 40, "c1", "pass", f"note {i + 1}")]; x += 74
+    return svg(400, 178, b + [ar(x, 144, x + 14, 144), box(x + 16, 124, 66, 40, "bx", "answer")], "One pass for an instant answer, several passes when each step is written down")
+@fig
+def rs_limit():
+    b = [t(200, 18, "limit: 4,000 tokens", "tb"), path("M20 28 H380", "lm")]
+    for y, name, think, ans in ((44, "easy question", 45, 36), (104, "hard question", 360, 0)):
+        b += [t(20, y + 6, name, "tm", "start"), box(20, y + 14, think, 28, "c2", "thinking" if think > 90 else ""), box(20 + think, y + 14, ans, 28, "c1") if ans else t(380, y + 58, "no room left for the answer", "tm", "end")]
+    b += [t(110, 77, "thinks a little, then answers", "tm", "start")]
+    return svg(400, 172, b, "Thinking and answer share one output limit")
+@fig
+def cu_loop():
+    P = [(150, 8, "look", "picture or page text", "c2"), (274, 74, "choose", "one action", "bx"), (150, 140, "act", "click, type, scroll", "bx"), (26, 74, "check", "did it work?", "c1")]
+    b = [box(x, y, 104, 46, c, a, s) for x, y, a, s, c in P]
+    b += [path("M254 31 H326 V72"), path("M326 120 V163 H256"), path("M150 163 H78 V122"), path("M78 74 V31 H148")]
+    return svg(404, 196, b, "Look, choose, act, check, and look again")
+@fig
+def cu_walls():
+    b = [box(120, 10, 270, 176, "g", r=10), t(255, 30, "a throwaway machine", "tm"), box(140, 42, 230, 128, "bx", r=8), t(255, 62, "its own browser, few logins", "tm"), box(160, 76, 88, 40, "c1", "agent"), box(262, 76, 92, 40, "c2", "allowed sites"), ar(248, 96, 260, 96),
+         box(160, 126, 194, 30, "c4", "pay, send, delete: ask first", r=6), box(8, 118, 84, 46, "c3", "person", "holds the keys"), ar(158, 141, 94, 141)]
+    return svg(400, 196, b, "The agent runs in its own small space and a person approves what counts")
+@fig
+def a2_two():
+    b = [box(8, 62, 150, 58, "c2", "your agent", "travel assistant"), box(242, 62, 150, 58, "c1", "their agent", "hotel company"), ar(158, 84, 240, 84), ar(240, 100, 160, 100), t(200, 76, "A2A", "tb")]
+    for x, names in ((8, ("calendar", "flights")), (242, ("rooms", "prices"))):
+        for i, n in enumerate(names): b += [ar(x + 38 + i * 76, 120, x + 38 + i * 76, 152), box(x + 2 + i * 76, 154, 70, 30, "bx", n, r=5, tcls="t")]
+        b.append(t(x + 75, 142, "MCP", "tb"))
+    b += [t(83, 46, "your company", "tm"), t(317, 46, "another company", "tm"), path("M200 8 V68", "lm"), path("M200 112 V196", "lm")]
+    return svg(400, 200, b, "MCP connects an agent to its tools, A2A connects agents of different owners")
+@fig
+def a2_life():
+    b = [box(10, 60, 92, 40, "bx", "working"), box(150, 60, 104, 40, "c3", "needs input"), ar(102, 74, 148, 74), ar(150, 90, 104, 90), t(126, 118, "you answer", "tm")]
+    for i, (n, c) in enumerate((("completed", "c1"), ("failed", "c4"), ("rejected", "c4"))): b.append(box(300, 10 + i * 54, 92, 36, c, n))
+    b += [path("M56 60 V28 H298"), path("M56 100 V154 H284 V82 H298"), path("M284 136 H298")]
+    return svg(400, 166, b, "A task works, may ask for input, and ends completed, failed or rejected")
+@fig
+def ct_loop():
+    b = []
+    for i, (a, s, c) in enumerate((("say", "examples", "c2"), ("plan", "agree first", "bx"), ("write", "small pieces", "bx"), ("check", "run tests", "bx"), ("read", "all of it", "c2"))):
+        x = 4 + i * 80; b.append(box(x, 40, 70, 46, c, a, s))
+        if i < 4: b.append(ar(x + 70, 63, x + 78, 63))
+    b += [path("M279 86 V112 H199 V88"), t(239, 128, "until they pass", "tm"), t(39, 26, "you", "tb"), t(199, 26, "the tool", "tb"), t(359, 26, "you", "tb")]
+    return svg(400, 138, b, "You say what you want and read the result, the tool plans, writes and checks")
 # ---------- tokens ----------
 @fig
 def bpe_merges():

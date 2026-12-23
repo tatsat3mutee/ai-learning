@@ -8,13 +8,17 @@ PARTS=[
  ("transformer","The transformer, step by step","How a model looks back through your text to find what matters","transformer","","")]),
 ("Agents","Build a coding agent, one ability at a time",[
  ("api","Model APIs and structured output","One call, done properly, with data you can trust","api","",""),
+ ("reasoning","Reasoning models","Models that think before they answer: when it helps and what it costs","reasoning","",""),
  ("agent-loop","The agent loop","Build it from nothing, break it, make it reliable","agent-loop","",""),
  ("tools","Tools, MCP and a safe shell","Give the agent hands without giving it the keys","tools","",""),
  ("context","Context engineering","Decide what the model sees, and what it costs","context","",""),
  ("retrieval","Retrieval: finding the right text","From raw documents to the five passages that matter","retrieval","",""),
  ("grounding","Grounded answers with sources","Answers that cite, check themselves, and admit gaps","grounding","",""),
  ("memory","Memory and long-running tasks","Survive crashes, restarts and next week","memory","",""),
- ("multi-agent","Workflows and multiple agents","When more agents help, and when they only cost more","multi-agent","","")]),
+ ("multi-agent","Workflows and multiple agents","When more agents help, and when they only cost more","multi-agent","",""),
+ ("a2a","Agents that hire other agents","Working with an agent from another company, safely","a2a","",""),
+ ("computer-use","Browser and computer agents","Agents that click and type, and when not to use them","computer-use","",""),
+ ("coding-tools","Working with AI coding tools","Say what you want, check what you got, and keep learning","coding-tools","","")]),
 ("Trust","Prove it works, and that it is safe",[
  ("error-analysis","Error analysis and a first eval set","Read what it did before you measure anything","error-analysis","",""),
  ("graders","Graders and model judges","Automatic marking you have checked yourself","graders","",""),
@@ -102,13 +106,10 @@ RECAP={
 "transformer":["Attention is an average whose weights are chosen by the question.","Query: what I'm looking for. Key: how I can be found. Value: what I hand over.","Layers build on each other: two looks in a row solve what one can't.","The mask hides the future, dividing by the root of the length keeps learning steady, and positions give order.","A block is attention (words exchange information) plus feed-forward (each word on its own). A model is a stack of blocks.","Work grows with the square of the text length. Unchanged beginnings can be cached."],
 "context":["The model sees only its context. The smallest set of tokens that holds what the next step needs usually beats more.","Measure first: tool results are most of the window, and the whole list is sent on every turn.","Shrink the oldest tool results to stubs; never drop the rules, the task or the recent turns.","Compact long sessions into a handover note with fixed headings, and test that it keeps the facts.","Append normally and shrink rarely, so the prompt cache keeps hitting.","Give the agent a repo map, then let it search and read just in time. Notes and sub-agents keep long tasks small."],
 "tools":["The model sees only a name, a description and a schema. Write them for a colleague who can't ask, and lint them like code.","Errors say what would have worked; long results come in pages; every result is as small as it can be.","Edit by exact match, exactly once, and check syntax before writing. Line numbers go stale silently.","Your code decides allow, ask or deny from the whole command line, before it runs. Never ask the model if its command is safe.","A sandbox limits damage: a copy, a clean environment, limits on CPU, memory, files and output. Use containers for untrusted code.","MCP is JSON-RPC on a pipe: initialize, tools/list, tools/call. Treat each server as a dependency with a shell."],
-"tokens":["Text becomes tokens: common words are one piece, rare ones split into several.","Cost and limits are counted in tokens. Code, ids and many languages cost more than English prose.","Models see pieces, not letters, so use code for counting, spelling and exact arithmetic.","An embedding places text as a point; near means same topic, not same claim.","Exact codes blur in embeddings: search ids by keyword. Change the model and you must re-embed."],
-"api":["Read three things from each reply: text, stop reason, token counts.","Low temperature for extraction and tools, higher for ideas. Temperature 0 is not a guarantee of identical answers.","Structured output needs three layers: ask well, constrain the shape, check the meaning.","On failure, tell the model exactly what was wrong; after three tries, hand it to a person.","Retry 429 and 5xx with growing, random waits. Never retry a 400."],
 "agent-loop":["A model call has no memory and can only ask. Your code acts.","The loop: send everything, run the tools asked for, append results, repeat.","Errors go back to the model as messages that say what would be right.","Set limits on turns, money and time, and name every way a run can end.","Never trust 'done'. Run a check the model can't change.","Cost grows with the square of the turns; caching works only if history is append-only."],
 "error-analysis":["Read 50 to 100 real runs before choosing any metric.","Note the first thing that went wrong, in plain words. Group later, then count.","Split by language, type and date: averages hide the real problem.","First eval set: about 50 cases, including ones that should be refused.","Pass or fail beats 1 to 5. Keep a third of the cases back."],
 "graders":["Use code where you can, a model judge where you must, a person to set the standard.","A good judge asks one question, shows evidence first, then says pass or fail.","Plain agreement misleads. Check how often it finds good and finds bad, separately.","Judges favour position, length and their own style.","New judge model means a new ruler: calibrate again."],
 "statistics":["Every score is a range: 84% on 50 questions means about 71% to 92%.","Compare versions on the same questions and count only what changed: fixed against broke.","Four times the questions halves the range.","The best of many tries is partly luck. Re-test the winner on fresh questions.","90% per try is only 59% for five in a row."],
-"quantization":["Speed is roughly memory speed divided by model size, so smaller is faster.","Store small integers plus a scale. A scale per small group protects against outliers.","4-bit in groups of 32 is about 4.5 bits per weight.","Losses show first in long reasoning, arithmetic, rarer languages and strict formats.","A bigger model at 4 bits usually beats a smaller one at 16. Test on your own questions."],
 }
 
 # Learning layer: level (1 start here, 2 core, 3 deeper), chapters to read first, and what the reader can do afterwards.
@@ -119,6 +120,10 @@ META={
 "tokens":(1,[],["Build a working tokenizer and see why some text costs more","Predict where token-based models make odd mistakes","Explain what an embedding is, and when keyword search beats it"]),
 "transformer":(2,["networks","tokens"],["Work out one attention step by hand","Say what every part of a transformer block is for","Explain why long prompts cost more and why prompt caching works"]),
 "api":(1,["tokens"],["Make a model call and read the stop reason and token counts","Choose sampling settings for extraction, tools and ideas","Get structured data you can trust, and retry failures safely"]),
+"reasoning":(1,["api"],["Explain why writing out steps lets a model solve harder problems","Choose an effort level by quality, cost and waiting time","Avoid empty answers, and check results instead of trusting the reasoning"]),
+"a2a":(3,["tools","multi-agent"],["Tell when you need A2A and when MCP or a function is enough","Read an agent card and follow a task from request to result","Check another agent's answer before you use it"]),
+"computer-use":(2,["agent-loop","tools"],["Explain how an agent sees and uses a screen","Choose between an API, a script and a screen agent","Keep a browser agent inside safe limits"]),
+"coding-tools":(1,["agent-loop"],["Write a request a coding tool can't misread","Find out whether generated tests are any good","Use the tools without losing your own skills"]),
 "agent-loop":(2,["api"],["Build an agent loop from nothing in about 60 lines","Make it stop for the right reason, within a budget","Check the agent's own claim that it is done"]),
 "tools":(2,["agent-loop"],["Design a tool a model uses correctly the first time","Share tools between apps with MCP","Decide which actions need a person's approval, and sandbox the rest"]),
 "context":(2,["agent-loop"],["Set a token budget and decide what fills it","Shorten a long history without losing what matters","Show a model the right files from a large codebase"]),
@@ -144,9 +149,9 @@ META={
 }
 # Where to start. Each door is an ordered route; chapters left out stay available.
 DOORS=[
-("new","I'm new to AI","Start from how models learn. No maths beyond school level.","learning","learning networks measuring tokens transformer api agent-loop tools context retrieval grounding memory error-analysis graders statistics injection generation quantization agent-evals monitoring safety multi-agent kv-cache batching serving scaling fine-tuning system-design"),
-("dev","I code, but haven't built with AI","Skip the theory for now. Start with tokens and a first model call.","tokens","tokens api agent-loop tools context retrieval grounding error-analysis graders statistics injection memory agent-evals monitoring safety generation quantization multi-agent kv-cache batching serving scaling fine-tuning system-design"),
-("pro","I already build AI apps","Start with what most teams skip: testing, security and serving.","error-analysis","error-analysis graders statistics agent-evals monitoring injection safety generation kv-cache batching quantization serving scaling fine-tuning system-design"),
+("new","I'm new to AI","Start from how models learn. No maths beyond school level.","learning","learning networks measuring tokens transformer api reasoning agent-loop tools context retrieval grounding memory error-analysis graders statistics injection generation quantization agent-evals monitoring safety multi-agent coding-tools a2a computer-use kv-cache batching serving scaling fine-tuning system-design"),
+("dev","I code, but haven't built with AI","Skip the theory for now. Start with tokens and a first model call.","tokens","tokens api reasoning agent-loop tools context retrieval grounding error-analysis graders statistics injection memory agent-evals monitoring safety generation quantization multi-agent coding-tools a2a computer-use kv-cache batching serving scaling fine-tuning system-design"),
+("pro","I already build AI apps","Start with what most teams skip: testing, security and serving.","error-analysis","error-analysis graders statistics agent-evals monitoring injection safety reasoning a2a computer-use coding-tools generation kv-cache batching quantization serving scaling fine-tuning system-design"),
 ]
 
 # The two-year plan: eight quarters, about five hours a week. Each quarter ends with something you build.
@@ -166,6 +171,10 @@ LIFE={
 "retrieval":("yearly","Hybrid search and reranking last. The default is shifting from 'embed everything' towards agentic search that greps and reads, especially for code."),
 "grounding":("lasts","Citations, faithfulness checks and saying 'I don't know' are durable product requirements."),
 "memory":("yearly","Durable execution and recovery last. Memory products and framework APIs are changing fast."),
+"reasoning":("yearly","Why thinking helps will last. Effort names, limits and what is shown change with each generation of models."),
+"a2a":("fast","Cards, tasks and the trust rules will last. Field names and versions are still moving: 1.0 came out in March 2026."),
+"computer-use":("fast","The loop, the checks and the limits last. Scores and products change within months, so look them up."),
+"coding-tools":("yearly","Clear requests, real checks and reading the change will last. Tools and study results will be updated."),
 "multi-agent":("fast","Patterns last, but the case studies and frameworks named here change quickly. Agent-to-agent protocols are new."),
 "error-analysis":("lasts","Reading traces before choosing metrics is the most durable skill in the book."),
 "graders":("lasts","Judge design and calibration last. Which model makes a good judge changes with each release."),
@@ -185,10 +194,8 @@ LIFE={
 }
 # Missing topics, most important first. Each will become a full chapter.
 COMING=[
-("Reasoning models and thinking budgets","Models that think before answering change how you prompt, what you pay and how you evaluate: capability is now a curve over compute, not one score."),
-("Computer and browser agents","Agents that click and type on screens. Early in companies, but growing; reliable today only for narrow, reversible tasks."),
-("Agents talking to agents: A2A","MCP connects agents to tools; A2A connects agents to each other. Both now sit in one open foundation."),
-("Working with AI coding tools","Using Claude Code, Codex and similar tools well: specs, reviews, tests and keeping the learning yours."),
+("Voice and images","Building with speech and pictures: turn-taking, delays, and reading documents as images."),
+("Laws and rules","What the EU AI Act and similar rules ask of a team that ships AI, in plain words."),
 ]
 
 # lessons that no longer have their own section, so old links and notes still find their chapter

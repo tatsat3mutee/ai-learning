@@ -1,6 +1,6 @@
 # AI Engineering Notebook
 
-A study book on AI engineering in 28 chapters, built and maintained by [Tatsat Pandey](https://tatsatpandey.com).
+A study book on AI engineering in 32 chapters, built and maintained by [Tatsat Pandey](https://tatsatpandey.com).
 
 **Read it:** https://tatsat3mutee.github.io/ai-learning/
 

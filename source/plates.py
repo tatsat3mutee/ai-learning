@@ -141,6 +141,18 @@ def finetune():
     k=min(range(41),key=lambda i:-b[i][1]);return P('M30 20 V172 H300')+P(f'M{b[k][0]:.0f} 24 V172','d')+P(pl(a),'l b')+P(pl(b),'l bb h2')+C(*b[k],9,'h o')
 def system():
     return P('M74 100 H122 M198 100 H246 M160 74 V52 M160 126 V148','l b')+R(16,78,58,44,'w o')+R(122,74,76,52,'h o')+R(246,78,58,44,'w o')+R(122,16,76,36,'w o')+R(122,148,76,36,'w o')+T(45,105,'user')+T(160,105,'agent','tb th')+T(275,105,'model')+T(160,39,'search')+T(160,171,'checks')
-PL=dict(zip("learning networks measuring tokens transformer api agent-loop tools context retrieval grounding memory multi-agent error-analysis graders statistics agent-evals monitoring injection safety generation kv-cache batching quantization serving scaling fine-tuning system-design".split(),
- (learning,networks,measuring,tokens,transformer,api,loop,tools,context,retrieval,grounding,memory,multi,errors,graders,statistics,agentevals,monitoring,injection,safety,generation,kv,batching,quant,serving,scaling,finetune,system)))
+def reasoning():
+    o='';x=26
+    for i,h in enumerate((30,52,76,102,128)): o+=R(26+i*46,168-h,38,h,'h o' if i<4 else 'k')
+    return o+P('M20 168 H300')+P('M45 126 L91 104 L137 80 L183 54 L229 28','d')+tick(276,60,13,'l bb')
+def computer():
+    return R(34,24,252,140,'w o',8)+P('M34 48 H286')+C(48,36,4)+C(62,36,4)+R(56,64,110,14,'s')+R(56,88,80,14,'s')+R(180,98,84,34,'h o',5)+P('M226 118 l0 44 l11 -10 l8 17 l9 -4 l-8 -17 l15 -1 Z','k')
+def a2a():
+    return R(24,58,96,84,'h o',8)+R(200,58,96,84,'w o',8)+arrow(124,86,194,86,'l b')+arrow(196,116,126,116,'l b')+C(56,92,6)+C(88,92,6)+C(232,92,6)+C(264,92,6)+P('M56 116 H88')+P('M232 116 H264')+P('M160 20 V72 M160 130 V184','d')
+def coding():
+    o=R(40,20,240,160,'w o',6)
+    for i,(a,w,c) in enumerate(((0,120,'s'),(16,150,'h'),(16,96,'h'),(32,120,'s'),(16,140,'k'),(0,70,'s'))): o+=R(78+a,38+i*22,w,10,c)
+    return o+P('M66 32 V168','thin')+T(53,70,'+','tb')+T(53,92,'+','tb')+T(53,136,'-','tb')+tick(258,158,9,'l bb')
+PL=dict(zip("learning networks measuring tokens transformer api reasoning agent-loop tools context retrieval grounding memory multi-agent a2a computer-use coding-tools error-analysis graders statistics agent-evals monitoring injection safety generation kv-cache batching quantization serving scaling fine-tuning system-design".split(),
+ (learning,networks,measuring,tokens,transformer,api,reasoning,loop,tools,context,retrieval,grounding,memory,multi,a2a,computer,coding,errors,graders,statistics,agentevals,monitoring,injection,safety,generation,kv,batching,quant,serving,scaling,finetune,system)))
 def plate(i): return PL[i]()
