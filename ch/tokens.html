@@ -47,7 +47,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python tokens/bpe.py</figcaption><pre>first merges: [&#x27; t&#x27;, &#x27; th&#x27;, &#x27; the&#x27;, &#x27; a&#x27;, &#x27; ag&#x27;, &#x27; age&#x27;, &#x27; agen&#x27;, &#x27; agent&#x27;]
+<figure class="out" data-run="tokens/bpe.py"><figcaption>$ python tokens/bpe.py</figcaption><pre>first merges: [&#x27; t&#x27;, &#x27; th&#x27;, &#x27; the&#x27;, &#x27; a&#x27;, &#x27; ag&#x27;, &#x27; age&#x27;, &#x27; agen&#x27;, &#x27; agent&#x27;]
 longest pieces: [&#x27; an agent that&#x27;, &#x27; an agent tha&#x27;, &#x27; an agent th&#x27;, &#x27;s the result&#x27;]
  24 characters   24 bytes    6 tokens   the agent reads the file
  27 characters   27 bytes   22 tokens   the wizard bakes the quiche
@@ -120,6 +120,8 @@ how some things are cut
 <li>An id is cut into almost single characters. A page of ids costs a fortune and means nothing to the model. Send short numbers instead, and translate them back in code.</li>
 <li>Numbers break into digits here. Many real tokenizers group them in threes, so <code>1234567</code> may become <code>123|456|7</code>. The groups don't line up between two numbers, which is one reason long sums go wrong.</li>
 </ul>
+<div data-w="tokens"></div>
+
 <h3 id="tokens-nobody-typed">Tokens nobody typed</h3>
 <p>Some tokens don't come from text at all. They mark where the system's instructions start, whose turn it is and where the answer ends. The API adds them for you. They cost a few tokens per message, and they matter when you run your own model: a wrong marker makes a good model behave strangely.</p>
 <h2 id="s-from-tokens-to-money">From tokens to money</h2>
@@ -138,7 +140,7 @@ how some things are cut
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python tokens/bill.py</figcaption><pre>as planned                        $    216 reading  $   750 writing   total $966
+<figure class="out" data-run="tokens/bill.py"><figcaption>$ python tokens/bill.py</figcaption><pre>as planned                        $    216 reading  $   750 writing   total $966
 with the real instructions        $  1,116 reading  $   750 writing   total $1,866
 and ten messages of history       $  2,616 reading  $   750 writing   total $3,366
 and customers who write in Hindi* $  4,152 reading  $ 1,500 writing   total $5,652
@@ -172,7 +174,7 @@ and customers who write in Hindi* $  4,152 reading  $ 1,500 writing   total $5,6
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python tokens/embed.py</figcaption><pre>   bank ~ lender    0.95
+<figure class="out" data-run="tokens/embed.py"><figcaption>$ python tokens/embed.py</figcaption><pre>   bank ~ lender    0.95
    loan ~ credit    0.94
  doctor ~ nurse     0.89
    bank ~ doctor    0.31
@@ -206,7 +208,7 @@ and customers who write in Hindi* $  4,152 reading  $ 1,500 writing   total $5,6
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python tokens/sort.py</figcaption><pre>                                              folder     alike   lead
+<figure class="out" data-run="tokens/sort.py"><figcaption>$ python tokens/sort.py</figcaption><pre>                                              folder     alike   lead
 the bill is too high                          money      0.77   0.04   ok
 where is my shipment                          money      0.81   0.06   WRONG, delivery
 I want my money returned                      money      0.75   0.04   ok

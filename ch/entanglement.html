@@ -1,0 +1,254 @@
+<p>Asha and Ravi play a game against you. They sit in different rooms and can't talk. You give each a card with 0 or 1 on it, and each must answer 0 or 1.</p>
+<p>They win if their answers are <strong>equal</strong>. One exception: if <strong>both</strong> cards are 1, their answers must be <strong>different</strong>.</p>
+<p>They may agree on any plan beforehand. How often can they win?</p>
+<h2 id="s-the-limit-is-75">The limit is 75%</h2>
+<p>Let's try every plan there is. There are only 16.</p>
+<figure class="code"><figcaption>game.py: the best plan without qubits<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="c1"># Asha and Ravi each get a card, 0 or 1, and each answers 0 or 1.</span>
+<span class="c1"># They win if the answers are equal. If both cards are 1, the</span>
+<span class="c1"># answers must differ instead.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">win</span><span class="p">(</span><span class="n">card_a</span><span class="p">,</span> <span class="n">card_b</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">card_a</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">card_b</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">a</span> <span class="o">!=</span> <span class="n">b</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">==</span> <span class="n">b</span>
+
+
+<span class="c1"># A plan says what each of them answers for card 0 and for card 1.</span>
+<span class="n">best</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">for</span> <span class="n">a0</span><span class="p">,</span> <span class="n">a1</span><span class="p">,</span> <span class="n">b0</span><span class="p">,</span> <span class="n">b1</span> <span class="ow">in</span> <span class="n">product</span><span class="p">(</span><span class="n">BITS</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">4</span><span class="p">):</span>
+    <span class="n">asha</span><span class="p">,</span> <span class="n">ravi</span> <span class="o">=</span> <span class="p">(</span><span class="n">a0</span><span class="p">,</span> <span class="n">a1</span><span class="p">),</span> <span class="p">(</span><span class="n">b0</span><span class="p">,</span> <span class="n">b1</span><span class="p">)</span>
+    <span class="n">wins</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">product</span><span class="p">(</span><span class="n">BITS</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+        <span class="n">wins</span> <span class="o">+=</span> <span class="n">win</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">asha</span><span class="p">[</span><span class="n">x</span><span class="p">],</span> <span class="n">ravi</span><span class="p">[</span><span class="n">y</span><span class="p">])</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">wins</span> <span class="o">/</span> <span class="mi">4</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"best possible plan without qubits:  </span><span class="si">{</span><span class="n">best</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</figure>
+
+<p>The best is 75%. For example "always say 0" wins unless both cards are 1. Flipping coins together doesn't help either. It isn't a matter of cleverness. It's arithmetic.</p>
+<p>Now let them share <strong>two qubits</strong>, prepared together before they went to their rooms.</p>
+<figure class="out" data-run="quantum/game.py"><figcaption>$ python quantum/game.py</figcaption><pre>best possible plan without qubits:  75%
+with one entangled pair:            85.4%
+chance that Asha answers 0:         50% if Ravi has card 0, 50% if he has card 1</pre></figure>
+
+<p><strong>85.4%.</strong> They still can't talk. Nobody cheats. And this has been tested in laboratories many times, with the two sides too far apart for any signal to pass in time. The 2022 Nobel Prize in Physics went to people who did such experiments.</p>
+<h2 id="s-two-qubits-one-state">Two qubits, one state</h2>
+<p>What did they share? Make it yourself: H on the first qubit, then a CNOT.</p>
+<figure class="code"><figcaption>pair.py: two gates, and they belong together<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="n">pair</span> <span class="o">=</span> <span class="n">cnot</span><span class="p">(</span><span class="n">gate</span><span class="p">(</span><span class="n">start</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">H</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"amplitudes of 00 01 10 11: "</span><span class="p">,</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">pair</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"measured 1000 times:       "</span><span class="p">,</span> <span class="n">measure</span><span class="p">(</span><span class="n">pair</span><span class="p">,</span> <span class="mi">1000</span><span class="p">))</span>
+<span class="n">separate</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">gate</span><span class="p">(</span><span class="n">start</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">H</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">H</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"two separate qubits:       "</span><span class="p">,</span> <span class="n">measure</span><span class="p">(</span><span class="n">separate</span><span class="p">,</span> <span class="mi">1000</span><span class="p">))</span>
+</pre></div>
+</figure>
+
+<figure class="out" data-run="quantum/pair.py"><figcaption>$ python quantum/pair.py</figcaption><pre>amplitudes of 00 01 10 11:  [0.71, 0.0, 0.0, 0.71]
+measured 1000 times:        {&#x27;00&#x27;: 473, &#x27;11&#x27;: 527}
+two separate qubits:        {&#x27;00&#x27;: 227, &#x27;01&#x27;: 246, &#x27;10&#x27;: 262, &#x27;11&#x27;: 265}</pre></figure>
+
+<p>There are four amplitudes, one for each of 00, 01, 10 and 11. Only two aren't zero. So each qubit alone is a fair coin, and yet the two <strong>always agree</strong>.</p>
+<p>This is <strong>entanglement</strong>: there is one state for the pair, and no separate state for each half. Two qubits that were simply prepared apart (last line) show all four answers.</p>
+<p>Your first thought may be: "They're like a pair of gloves. I open my box, see the left one, and know that yours is the right one. Nothing strange." That's a good thought, and it's what the game <strong>rules out</strong>. Gloves are decided beforehand. Anything decided beforehand is just a plan, and no plan beats 75%.</p>
+<h2 id="s-how-do-they-do-it">How do they do it?</h2>
+<p>They each turn their own qubit by an angle that depends on their card, and then measure.</p>
+<figure class="code"><figcaption>game.py: each turns only their own qubit<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="n">pair</span> <span class="o">=</span> <span class="n">cnot</span><span class="p">(</span><span class="n">gate</span><span class="p">(</span><span class="n">start</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">H</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="c1"># how far each turns their own qubit, for card 0 and for card 1</span>
+<span class="n">ASHA</span><span class="p">,</span> <span class="n">RAVI</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">90</span><span class="p">),</span> <span class="p">(</span><span class="mi">45</span><span class="p">,</span> <span class="o">-</span><span class="mi">45</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">play</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The chance of each pair of answers, for cards x and y."""</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">pair</span><span class="p">,</span> <span class="n">turn</span><span class="p">(</span><span class="o">-</span><span class="n">ASHA</span><span class="p">[</span><span class="n">x</span><span class="p">]),</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">turn</span><span class="p">(</span><span class="o">-</span><span class="n">RAVI</span><span class="p">[</span><span class="n">y</span><span class="p">]),</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">chances</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+
+
+<span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">product</span><span class="p">(</span><span class="n">BITS</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">play</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">product</span><span class="p">(</span><span class="n">BITS</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">win</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+            <span class="n">total</span> <span class="o">+=</span> <span class="n">c</span><span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">]</span> <span class="o">/</span> <span class="mi">4</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"with one entangled pair:            </span><span class="si">{</span><span class="n">total</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="c1"># Does Ravi's card change what Asha sees? Add up her zeros.</span>
+<span class="n">card0</span><span class="p">,</span> <span class="n">card1</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">play</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)[:</span><span class="mi">2</span><span class="p">]),</span> <span class="nb">sum</span><span class="p">(</span><span class="n">play</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[:</span><span class="mi">2</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"chance that Asha answers 0:         </span><span class="si">{</span><span class="n">card0</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">" "</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"if Ravi has card 0, </span><span class="si">{</span><span class="n">card1</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> if he has card 1"</span><span class="p">)</span>
+</pre></div>
+</figure>
+
+<p>Two turns that are close together give nearly equal answers. Two that are far apart give mostly different ones. The angles are chosen so that three card combinations are 45° apart, and the fourth, where they must <em>differ</em>, is 135° apart. That gives 85.4% in all four cases, and it has been proven that no quantum plan does better.</p>
+<div data-w="pair"></div>
+
+<p>Turn the two arrows and watch how often the answers agree. Find the angle between them at which they agree <strong>half</strong> the time.</p>
+<h2 id="s-can-they-send-a-message">Can they send a message?</h2>
+<p>No, and this misunderstanding is everywhere.</p>
+<p>Look at the last line of the output. Whatever card Ravi has, and whatever he does, Asha sees 0 in <strong>50%</strong> of the cases. She can't notice anything. Only when they meet later and compare lists do they see the pattern.</p>
+<p>So entanglement gives you <strong>agreement without communication</strong>. It isn't a faster telephone.</p>
+<h2 id="s-what-is-it-good-for">What is it good for?</h2>
+<ul>
+<li><strong>Computing.</strong> Without entanglement, a quantum computer is easy to simulate, because each qubit can be stored separately. It's a necessary ingredient of any advantage, though not enough on its own.</li>
+<li><strong>Secure keys.</strong> Two people can make a shared secret and notice if anyone listened, because listening is measuring, and measuring disturbs it.</li>
+<li><strong>Protecting information.</strong> Error correction spreads one qubit over many entangled ones, so that losing one loses nothing. That's the last chapter of this part.</li>
+<li><strong>Moving a qubit.</strong> "Teleportation" uses an entangled pair and an ordinary message to rebuild a state somewhere else. The original is destroyed, and nothing travels faster than the message.</li>
+</ul>
+<h2 id="s-interview-questions">Interview questions</h2>
+<details><summary>What is entanglement?</summary><div class="ans"><p>Two or more qubits with a joint state that can't be written as separate states for each. Each one alone looks random, while together their results are correlated more strongly than any plan agreed beforehand could manage.</p></div></details>
+
+<details><summary>Can entanglement send information faster than light?</summary><div class="ans"><p>No. Each side's results are random whatever the other does. The correlation shows only when both lists are compared, and that needs an ordinary message.</p></div></details>
+
+<details><summary>How do we know the results weren&#x27;t decided in advance?</summary><div class="ans"><p>Bell's theorem: anything decided in advance wins the card game (the CHSH game) at most 75% of the time. Experiments reach values above that and close to the quantum limit of about 85.4%.</p></div></details>
+
+<details><summary>How do you create an entangled pair?</summary><div class="ans"><p>Start with 00, apply H to the first qubit and then CNOT from the first to the second. That gives equal amplitudes for 00 and 11, called a Bell state.</p></div></details>
+
+<h2 id="s-exercises">Exercises</h2>
+<details><summary>1. In <code>pair.py</code>, add an X on the second qubit at the end. What do you measure now?</summary><div class="ans"><p>Only 01 and 10. The two always <em>differ</em>. It's just as entangled as before.</p></div></details>
+
+<details><summary>2. In <code>game.py</code>, set Ravi&#x27;s angles to 0 and 0. What&#x27;s the winning rate?</summary><div class="ans"><p>Exactly 75%, the same as without qubits. Entanglement alone does nothing. They need the right angles too.</p></div></details>
+
+<details><summary>3. In the box, set both arrows to the same angle, whichever you like. How often do they agree?</summary><div class="ans"><p>Always, at any angle. That's the part that a pair of gloves can also do. The difference appears only at angles in between.</p></div></details>
+
+<h2 id="s-in-short">In short</h2>
+<ul>
+<li>H then CNOT makes two qubits that belong together.</li>
+<li>Each alone is random. Together they agree.</li>
+<li>It isn't a decision made beforehand: 85.4% beats the 75% limit for any plan.</li>
+<li>It can't send a message.</li>
+<li>Without it, a quantum computer could be simulated easily.</li>
+</ul>
+<h2 id="s-all-the-code">All the code</h2>
+<details class="file"><summary><code>quantum/sim.py</code></summary><figure class="code"><figcaption>quantum/sim.py<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="sd">"""A small quantum computer simulator, in plain Python.</span>
+
+<span class="sd">A state is one number (an amplitude) for each possible answer.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">random</span>
+
+<span class="n">S</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">H</span> <span class="o">=</span> <span class="p">((</span><span class="n">S</span><span class="p">,</span> <span class="n">S</span><span class="p">),</span> <span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="o">-</span><span class="n">S</span><span class="p">))</span>  <span class="c1"># Hadamard: from certain to undecided, and back</span>
+<span class="n">X</span> <span class="o">=</span> <span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>  <span class="c1"># flip</span>
+<span class="n">Z</span> <span class="o">=</span> <span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">))</span>  <span class="c1"># leave 0 alone, turn the sign of 1</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">turn</span><span class="p">(</span><span class="n">degrees</span><span class="p">):</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">degrees</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="k">return</span> <span class="p">((</span><span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">a</span><span class="p">)),</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">a</span><span class="p">)))</span>
+
+
+<span class="c1"># everything at 000...0</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">gate</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">q</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Apply a one-qubit gate to qubit q. Qubit 0 is the leftmost digit."""</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">step</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">**</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">q</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">i</span> <span class="o">&amp;</span> <span class="n">step</span><span class="p">:</span>  <span class="c1"># i has a 0 at q, j is the same with a 1</span>
+            <span class="n">j</span> <span class="o">=</span> <span class="n">i</span> <span class="o">|</span> <span class="n">step</span>
+            <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">state</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">state</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+            <span class="n">out</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">out</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">g</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">a</span> <span class="o">+</span> <span class="n">g</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">b</span><span class="p">,</span>
+                <span class="n">g</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">a</span> <span class="o">+</span> <span class="n">g</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">b</span><span class="p">,</span>
+            <span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="c1"># flip the target where the control is 1</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">cnot</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">control</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">c</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">**</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">control</span><span class="p">),</span> <span class="mi">2</span> <span class="o">**</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">target</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="n">state</span><span class="p">[</span><span class="n">i</span> <span class="o">^</span> <span class="n">t</span><span class="p">]</span> <span class="k">if</span> <span class="n">i</span> <span class="o">&amp;</span> <span class="n">c</span> <span class="k">else</span> <span class="n">state</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">))</span>
+    <span class="p">]</span>
+
+
+<span class="c1"># the rule: chance = amplitude squared</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">chances</span><span class="p">(</span><span class="n">state</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="nb">abs</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">state</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">measure</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">times</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">got</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span><span class="o">.</span><span class="n">choices</span><span class="p">(</span>
+        <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)),</span> <span class="n">chances</span><span class="p">(</span><span class="n">state</span><span class="p">),</span> <span class="n">k</span><span class="o">=</span><span class="n">times</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="nb">format</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"0</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">b"</span><span class="p">):</span> <span class="n">got</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">got</span>
+    <span class="p">}</span>
+</pre></div>
+</figure></details>
+
+<details class="file"><summary><code>quantum/pair.py</code></summary><figure class="code"><figcaption>quantum/pair.py<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sim</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+
+<span class="n">pair</span> <span class="o">=</span> <span class="n">cnot</span><span class="p">(</span><span class="n">gate</span><span class="p">(</span><span class="n">start</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">H</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"amplitudes of 00 01 10 11: "</span><span class="p">,</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">pair</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"measured 1000 times:       "</span><span class="p">,</span> <span class="n">measure</span><span class="p">(</span><span class="n">pair</span><span class="p">,</span> <span class="mi">1000</span><span class="p">))</span>
+<span class="n">separate</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">gate</span><span class="p">(</span><span class="n">start</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">H</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">H</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"two separate qubits:       "</span><span class="p">,</span> <span class="n">measure</span><span class="p">(</span><span class="n">separate</span><span class="p">,</span> <span class="mi">1000</span><span class="p">))</span>
+</pre></div>
+</figure></details>
+
+<details class="file"><summary><code>quantum/game.py</code></summary><figure class="code"><figcaption>quantum/game.py<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="sd">"""No two people can win this game more than 75% of the time,</span>
+<span class="sd">unless they share entangled qubits."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">product</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sim</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+
+<span class="n">BITS</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+
+<span class="c1"># Asha and Ravi each get a card, 0 or 1, and each answers 0 or 1.</span>
+<span class="c1"># They win if the answers are equal. If both cards are 1, the</span>
+<span class="c1"># answers must differ instead.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">win</span><span class="p">(</span><span class="n">card_a</span><span class="p">,</span> <span class="n">card_b</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">card_a</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">card_b</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">a</span> <span class="o">!=</span> <span class="n">b</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">==</span> <span class="n">b</span>
+
+
+<span class="c1"># A plan says what each of them answers for card 0 and for card 1.</span>
+<span class="n">best</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">for</span> <span class="n">a0</span><span class="p">,</span> <span class="n">a1</span><span class="p">,</span> <span class="n">b0</span><span class="p">,</span> <span class="n">b1</span> <span class="ow">in</span> <span class="n">product</span><span class="p">(</span><span class="n">BITS</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">4</span><span class="p">):</span>
+    <span class="n">asha</span><span class="p">,</span> <span class="n">ravi</span> <span class="o">=</span> <span class="p">(</span><span class="n">a0</span><span class="p">,</span> <span class="n">a1</span><span class="p">),</span> <span class="p">(</span><span class="n">b0</span><span class="p">,</span> <span class="n">b1</span><span class="p">)</span>
+    <span class="n">wins</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">product</span><span class="p">(</span><span class="n">BITS</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+        <span class="n">wins</span> <span class="o">+=</span> <span class="n">win</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">asha</span><span class="p">[</span><span class="n">x</span><span class="p">],</span> <span class="n">ravi</span><span class="p">[</span><span class="n">y</span><span class="p">])</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">wins</span> <span class="o">/</span> <span class="mi">4</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"best possible plan without qubits:  </span><span class="si">{</span><span class="n">best</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">pair</span> <span class="o">=</span> <span class="n">cnot</span><span class="p">(</span><span class="n">gate</span><span class="p">(</span><span class="n">start</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">H</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="c1"># how far each turns their own qubit, for card 0 and for card 1</span>
+<span class="n">ASHA</span><span class="p">,</span> <span class="n">RAVI</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">90</span><span class="p">),</span> <span class="p">(</span><span class="mi">45</span><span class="p">,</span> <span class="o">-</span><span class="mi">45</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">play</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The chance of each pair of answers, for cards x and y."""</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">pair</span><span class="p">,</span> <span class="n">turn</span><span class="p">(</span><span class="o">-</span><span class="n">ASHA</span><span class="p">[</span><span class="n">x</span><span class="p">]),</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">turn</span><span class="p">(</span><span class="o">-</span><span class="n">RAVI</span><span class="p">[</span><span class="n">y</span><span class="p">]),</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">chances</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+
+
+<span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">product</span><span class="p">(</span><span class="n">BITS</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">play</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">product</span><span class="p">(</span><span class="n">BITS</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">win</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+            <span class="n">total</span> <span class="o">+=</span> <span class="n">c</span><span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">]</span> <span class="o">/</span> <span class="mi">4</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"with one entangled pair:            </span><span class="si">{</span><span class="n">total</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="c1"># Does Ravi's card change what Asha sees? Add up her zeros.</span>
+<span class="n">card0</span><span class="p">,</span> <span class="n">card1</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">play</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)[:</span><span class="mi">2</span><span class="p">]),</span> <span class="nb">sum</span><span class="p">(</span><span class="n">play</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[:</span><span class="mi">2</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"chance that Asha answers 0:         </span><span class="si">{</span><span class="n">card0</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">" "</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"if Ravi has card 0, </span><span class="si">{</span><span class="n">card1</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> if he has card 1"</span><span class="p">)</span>
+</pre></div>
+</figure></details>
+
+<h3 id="learn-it-another-way">Learn it another way</h3>
+<ul>
+<li>Nobel Prize, <a href="https://www.nobelprize.org/prizes/physics/2022/popular-information/">The 2022 prize in physics</a>: the experiments, told for everyone</li>
+<li>Matuschak and Nielsen, <a href="https://quantum.country/">Quantum Country</a>: a careful text that helps you remember what you read</li>
+</ul>

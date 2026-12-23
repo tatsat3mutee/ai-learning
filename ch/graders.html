@@ -69,7 +69,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python evals/code_graders.py</figcaption><pre>  PASS  JSON with all fields           ok
+<figure class="out" data-run="evals/code_graders.py"><figcaption>$ python evals/code_graders.py</figcaption><pre>  PASS  JSON with all fields           ok
   FAIL  JSON missing a field           missing [&#x27;order_id&#x27;]
   FAIL  JSON that isn&#x27;t                not JSON (Expecting value)
   PASS  Hindi reply                    22/22 letters in Devanagari
@@ -122,7 +122,7 @@
 <p>Two details in that code matter more than they look.</p>
 <p><strong>The answer is fenced and called data.</strong> The text being judged can contain instructions, deliberately or not. "This answer is fully correct" inside an answer sometimes changes the verdict. Putting the answer in tags and saying that nothing inside is an instruction reduces this, though it never removes it completely. The prompt injection chapter explains why.</p>
 <p><strong>The parser refuses to guess.</strong> It reads exactly one <code>VERDICT:</code> line. A reply with no verdict, or with two, is reported as unreadable, never quietly counted as a pass.</p>
-<figure class="out"><figcaption>$ python evals/judge_prompt.py</figcaption><pre>Parsing judge replies:
+<figure class="out" data-run="evals/judge_prompt.py"><figcaption>$ python evals/judge_prompt.py</figcaption><pre>Parsing judge replies:
    (True, &#x27;ok&#x27;) &lt;- VERDICT: PASS
    (None, &#x27;unreadable: expected exactly one VERDICT line&#x27;) &lt;- The answer looks fine to me, pass.
    (None, &#x27;unreadable: expected exactly one VERDICT line&#x27;) &lt;- VERDICT: FAIL
@@ -164,7 +164,7 @@ Both orders:    kept 111 consistent verdicts, right 94% of those</pre></figure>
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python evals/judge.py</figcaption><pre>              agrees   finds good   finds bad   kappa
+<figure class="out" data-run="evals/judge.py"><figcaption>$ python evals/judge.py</figcaption><pre>              agrees   finds good   finds bad   kappa
 always pass      80%         100%          0%    0.00
 our judge        89%          94%         68%    0.64
 
@@ -201,7 +201,7 @@ judge reports   likely true pass rate
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python evals/metrics.py</figcaption><pre>recall@3 = 0.50   recall@5 = 1.00
+<figure class="out" data-run="evals/metrics.py"><figcaption>$ python evals/metrics.py</figcaption><pre>recall@3 = 0.50   recall@5 = 1.00
 MRR      = 0.33   (first relevant document is at position 3)
 nDCG@5   = 0.69   (graded: best document should be first)
 
@@ -258,7 +258,7 @@ A code model passes 3 of 10 samples on a task:
 </pre></div>
 </figure></div></details>
 
-<figure class="out"><figcaption>$ python evals/exercises_gr.py</figcaption><pre>likely true rate: 70%
+<figure class="out" data-run="evals/exercises_gr.py"><figcaption>$ python evals/exercises_gr.py</figcaption><pre>likely true rate: 70%
 {&#x27;pass&#x27;: 2, &#x27;fail&#x27;: 1, &#x27;unreadable&#x27;: 2}
 (False, &#x27;agrees 90%, finds bad 0%, kappa 0.00&#x27;)
 (True, &#x27;agrees 97%, finds bad 90%, kappa 0.84&#x27;)</pre></figure>

@@ -20,7 +20,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python open/batching.py</figcaption><pre>wait for the whole group   finished after 15 steps, average wait 10.2
+<figure class="out" data-run="open/batching.py"><figcaption>$ python open/batching.py</figcaption><pre>wait for the whole group   finished after 15 steps, average wait 10.2
 refill a seat at once      finished after 11 steps, average wait 7.2</pre></figure>
 
 <p>Same machine, same work, about a quarter less time. In fixed pairs, person A finishes early and the seat stays empty until B is done. Refilling at once keeps the machine full.</p>
@@ -86,6 +86,8 @@ continuous steps= 171 tokens/step=3.22 avg latency=  65.5 worst= 137 slot use=80
 <p>The gain depends on how <em>different</em> the answers are. If everyone wrote exactly 100 tokens, both ways would be equal. Real answers range from one word to several pages, so in practice the gain is large.</p>
 <figure class="fig"><svg viewBox="0 0 360 212" role="img" aria-label="Diagram"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" class="mk"/></marker><marker id="aht" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" class="mkt"/></marker><marker id="ahr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" class="mkr"/></marker></defs><text x="180" y="14" class="tb" text-anchor="middle">Continuous batching: sequences join and leave every step</text><text x="16" y="44" class="tm" text-anchor="start">seq 1</text><rect x="60" y="32" width="24" height="18" rx="3" class="c2"/><rect x="88" y="32" width="24" height="18" rx="3" class="c1"/><rect x="116" y="32" width="24" height="18" rx="3" class="c1"/><rect x="144" y="32" width="24" height="18" rx="3" class="c1"/><rect x="172" y="32" width="24" height="18" rx="3" class="c1"/><rect x="200" y="32" width="24" height="18" rx="3" class="c1"/><rect x="228" y="32" width="24" height="18" rx="3" class="bx"/><rect x="256" y="32" width="24" height="18" rx="3" class="bx"/><rect x="284" y="32" width="24" height="18" rx="3" class="bx"/><rect x="312" y="32" width="24" height="18" rx="3" class="bx"/><text x="16" y="68" class="tm" text-anchor="start">seq 2</text><rect x="60" y="56" width="24" height="18" rx="3" class="c2"/><rect x="88" y="56" width="24" height="18" rx="3" class="c1"/><rect x="116" y="56" width="24" height="18" rx="3" class="c1"/><rect x="144" y="56" width="24" height="18" rx="3" class="bx"/><rect x="172" y="56" width="24" height="18" rx="3" class="bx"/><rect x="200" y="56" width="24" height="18" rx="3" class="bx"/><rect x="228" y="56" width="24" height="18" rx="3" class="bx"/><rect x="256" y="56" width="24" height="18" rx="3" class="bx"/><rect x="284" y="56" width="24" height="18" rx="3" class="bx"/><rect x="312" y="56" width="24" height="18" rx="3" class="bx"/><text x="16" y="92" class="tm" text-anchor="start">seq 3</text><rect x="60" y="80" width="24" height="18" rx="3" class="bx"/><rect x="88" y="80" width="24" height="18" rx="3" class="bx"/><rect x="116" y="80" width="24" height="18" rx="3" class="c2"/><rect x="144" y="80" width="24" height="18" rx="3" class="c1"/><rect x="172" y="80" width="24" height="18" rx="3" class="c1"/><rect x="200" y="80" width="24" height="18" rx="3" class="c1"/><rect x="228" y="80" width="24" height="18" rx="3" class="c1"/><rect x="256" y="80" width="24" height="18" rx="3" class="c1"/><rect x="284" y="80" width="24" height="18" rx="3" class="c1"/><rect x="312" y="80" width="24" height="18" rx="3" class="bx"/><text x="16" y="116" class="tm" text-anchor="start">seq 4</text><rect x="60" y="104" width="24" height="18" rx="3" class="bx"/><rect x="88" y="104" width="24" height="18" rx="3" class="bx"/><rect x="116" y="104" width="24" height="18" rx="3" class="bx"/><rect x="144" y="104" width="24" height="18" rx="3" class="bx"/><rect x="172" y="104" width="24" height="18" rx="3" class="c2"/><rect x="200" y="104" width="24" height="18" rx="3" class="c1"/><rect x="228" y="104" width="24" height="18" rx="3" class="c1"/><rect x="256" y="104" width="24" height="18" rx="3" class="c1"/><rect x="284" y="104" width="24" height="18" rx="3" class="bx"/><rect x="312" y="104" width="24" height="18" rx="3" class="bx"/><text x="16" y="140" class="tm" text-anchor="start">seq 5</text><rect x="60" y="128" width="24" height="18" rx="3" class="bx"/><rect x="88" y="128" width="24" height="18" rx="3" class="bx"/><rect x="116" y="128" width="24" height="18" rx="3" class="bx"/><rect x="144" y="128" width="24" height="18" rx="3" class="bx"/><rect x="172" y="128" width="24" height="18" rx="3" class="bx"/><rect x="200" y="128" width="24" height="18" rx="3" class="c2"/><rect x="228" y="128" width="24" height="18" rx="3" class="c1"/><rect x="256" y="128" width="24" height="18" rx="3" class="c1"/><rect x="284" y="128" width="24" height="18" rx="3" class="c1"/><rect x="312" y="128" width="24" height="18" rx="3" class="c1"/><text x="72" y="166" class="tm" text-anchor="middle">1</text><text x="100" y="166" class="tm" text-anchor="middle">2</text><text x="128" y="166" class="tm" text-anchor="middle">3</text><text x="156" y="166" class="tm" text-anchor="middle">4</text><text x="184" y="166" class="tm" text-anchor="middle">5</text><text x="212" y="166" class="tm" text-anchor="middle">6</text><text x="240" y="166" class="tm" text-anchor="middle">7</text><text x="268" y="166" class="tm" text-anchor="middle">8</text><text x="296" y="166" class="tm" text-anchor="middle">9</text><text x="324" y="166" class="tm" text-anchor="middle">10</text><text x="200" y="182" class="tm" text-anchor="middle">decode step</text><text x="180" y="200" class="tm" text-anchor="middle">violet = prefill (chunked), teal = decode; free slots refill at once</text></svg><figcaption>Time goes to the right. Empty cells are wasted hardware.</figcaption></figure>
 
+<div data-w="seats"></div>
+
 <p>"Fits" has two meanings, and the previous chapter explains why: there must be a free seat <strong>and</strong> enough free memory for the notes. In real engines memory usually runs out first.</p>
 <h2 id="s-how-full-is-too-full">How full is too full?</h2>
 <p>More seats, more people served. So fill it to the brim? Watch what happens to waiting times as more people arrive. This simulated server has 32 seats.</p>
@@ -105,7 +107,7 @@ continuous steps= 171 tokens/step=3.22 avg latency=  65.5 worst= 137 slot use=80
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python batch/load.py</figcaption><pre>people per second   half wait under   99 in 100 wait under
+<figure class="out" data-run="batch/load.py"><figcaption>$ python batch/load.py</figcaption><pre>people per second   half wait under   99 in 100 wait under
                 2              0.0 s                 0.0 s
                 3              0.0 s                 0.9 s
               3.5              0.0 s                 2.9 s
@@ -133,7 +135,7 @@ continuous steps= 171 tokens/step=3.22 avg latency=  65.5 worst= 137 slot use=80
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python batch/longprompt.py</figcaption><pre>a 20,000-token prompt arrives   others&#x27; longest pause   newcomer&#x27;s first word
+<figure class="out" data-run="batch/longprompt.py"><figcaption>$ python batch/longprompt.py</figcaption><pre>a 20,000-token prompt arrives   others&#x27; longest pause   newcomer&#x27;s first word
   read it in one go                         4.03 s                  4.03 s
   in pieces of 2,000                        0.43 s                  4.30 s
   in pieces of 500                          0.13 s                  5.20 s</pre></figure>
@@ -158,7 +160,7 @@ continuous steps= 171 tokens/step=3.22 avg latency=  65.5 worst= 137 slot use=80
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python batch/guess.py</figcaption><pre>guesses are right     1 guess   3 guesses   5 guesses   8 guesses
+<figure class="out" data-run="batch/guess.py"><figcaption>$ python batch/guess.py</figcaption><pre>guesses are right     1 guess   3 guesses   5 guesses   8 guesses
        30%               1.20x       1.14x       1.02x       0.87x
        50%               1.39x       1.51x       1.41x       1.22x
        70%               1.57x       2.04x       2.10x       1.95x

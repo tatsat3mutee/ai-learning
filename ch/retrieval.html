@@ -19,7 +19,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python open/retrieval.py</figcaption><pre>How long do I have to send a purchase back?
+<figure class="out" data-run="open/retrieval.py"><figcaption>$ python open/retrieval.py</figcaption><pre>How long do I have to send a purchase back?
    same words    finds: shipping
    same meaning  finds: returns
 What is E-4417?
@@ -41,7 +41,7 @@ What is E-4417?
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python retrieval/chunk.py</figcaption><pre>every 95 characters
+<figure class="out" data-run="retrieval/chunk.py"><figcaption>$ python retrieval/chunk.py</figcaption><pre>every 95 characters
   | # Returns / You may return an item within 30 days of delivery. It must be unused. / # Final Sale / It
   | ems marked Final Sale cannot be returned. This does not apply if they arrive faulty. / # Refunds / 
   | Refunds go to the original card within 5 to 7 working days.
@@ -110,7 +110,7 @@ by heading
 </figure>
 
 <p>Now the test.</p>
-<figure class="out"><figcaption>$ python retrieval/search.py</figcaption><pre>                      first   in top 3   in top 5   (of 16)
+<figure class="out" data-run="retrieval/search.py"><figcaption>$ python retrieval/search.py</figcaption><pre>                      first   in top 3   in top 5   (of 16)
 same words (BM25)         9         10         11
 same meaning              4          5          7
 both, merged              6          8         10
@@ -122,7 +122,7 @@ words, with hints        16         16         16</pre></figure>
 
 <h3 id="the-row-at-the-bottom">The row at the bottom</h3>
 <p>The last row is perfect. What did it do? Look at where the plain searches failed.</p>
-<figure class="out"><figcaption>$ python retrieval/misses.py</figcaption><pre>place of the right page:                            words  meaning  hints
+<figure class="out" data-run="retrieval/misses.py"><figcaption>$ python retrieval/misses.py</figcaption><pre>place of the right page:                            words  meaning  hints
 can I give back something I bought at a discount        4       13      1
 do you deliver to Germany                               8        9      1
 I can&#x27;t log in any more                                12        5      1
@@ -141,6 +141,8 @@ can I pay when the parcel arrives                      11        4      1
 <p>16 out of 16. Should you believe it? <strong>No.</strong> I wrote those hints knowing the 16 questions. That's the leak from the measuring chapter: I tuned on the test.</p>
 <p>So I then wrote eight fresh questions and didn't touch the hints. That's the last line of the output: 3 of 8, against 2 for plain words. Hints helped a little. The honest result is a long way from 100%.</p>
 <p>Remember this when someone shows you a perfect search demo. Ask who wrote the questions, and when.</p>
+<div data-w="search"></div>
+
 <h2 id="s-put-the-best-one-first">Put the best one first</h2>
 <p>After the first search you have perhaps fifty candidates. A <strong>reranker</strong> is a second model that reads the question and one passage <em>together</em> and scores the match. It's slower and more accurate than comparing two lists of numbers made separately. So use the cheap search on everything, and the careful one on fifty.</p>
 <figure class="fig"><svg viewBox="0 0 360 114" role="img" aria-label="Diagram"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" class="mk"/></marker><marker id="aht" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" class="mkt"/></marker><marker id="ahr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" class="mkr"/></marker></defs><rect x="12" y="22" width="56" height="58" rx="8" class="bx"/><text x="40" y="47" class="tb" text-anchor="middle">Query</text><line x1="68" y1="51" x2="81" y2="51" class="ar"/><rect x="82" y="22" width="56" height="58" rx="8" class="c2"/><text x="110" y="47" class="tb" text-anchor="middle">Search</text><text x="110" y="65" class="tm" text-anchor="middle">BM25+vec</text><line x1="138" y1="51" x2="151" y2="51" class="ar"/><rect x="152" y="22" width="56" height="58" rx="8" class="c1"/><text x="180" y="47" class="tb" text-anchor="middle">Fuse</text><text x="180" y="65" class="tm" text-anchor="middle">RRF</text><line x1="208" y1="51" x2="221" y2="51" class="ar"/><rect x="222" y="22" width="56" height="58" rx="8" class="c4"/><text x="250" y="47" class="tb" text-anchor="middle">Rerank</text><text x="250" y="65" class="tm" text-anchor="middle">50 to 5</text><line x1="278" y1="51" x2="291" y2="51" class="ar"/><rect x="292" y="22" width="56" height="58" rx="8" class="c3"/><text x="320" y="47" class="tb" text-anchor="middle">LLM</text><text x="320" y="65" class="tm" text-anchor="middle">answer</text><text x="180" y="102" class="tm" text-anchor="middle">keywords for exact IDs, vectors for meaning</text></svg><figcaption>Fifty go in, five come out.</figcaption></figure>
@@ -163,7 +165,7 @@ can I pay when the parcel arrives                      11        4      1
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python retrieval/agentic.py</figcaption><pre>one search:
+<figure class="out" data-run="retrieval/agentic.py"><figcaption>$ python retrieval/agentic.py</figcaption><pre>one search:
    returns/how: To start a return, open Orders, choose the item and print the label. A courier collects the parcel from your door.
    -&gt; &#x27;Yes. Open Orders and print the label.&#x27;   WRONG
 

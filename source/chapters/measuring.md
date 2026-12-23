@@ -79,6 +79,8 @@ Here a missed fraud costs ₹5,000 and a wrongly blocked customer ₹150. The ch
 
 The usual setting of 50% has no special meaning. Choose the line from costs, on validation data.
 
+@widget threshold
+
 If you need one number, **F1** combines precision and recall and is low when either is low. To compare models without choosing a line, people use the area under a curve. Prefer the precision–recall curve when what you're looking for is rare. The ROC curve looks flattering then, because the huge pile of easy "fine" cases counts in its favour.
 
 ## A good test, a rare problem

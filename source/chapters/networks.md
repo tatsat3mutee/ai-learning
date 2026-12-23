@@ -58,6 +58,8 @@ Watch the rows. At step 0 it answers about 0.65 to everything. At step 100 it sa
 
 The last lines are worth remembering. **One** hidden unit never learns it, from any starting point. **Two** are enough in theory, yet fail in 3 of 20 tries, because some random starts get stuck. With **four**, it always works. Extra units don't only add ability; they make learning easier. That's one reason real networks are much larger than the problem strictly needs.
 
+@widget net
+
 ## When training goes wrong
 
 Three things break most often. Each has a symptom you can see.

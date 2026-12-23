@@ -14,7 +14,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python open/measuring.py</figcaption><pre>always says fine 98.0% right   catches  0 of 20 frauds   raises 0 alarms
+<figure class="out" data-run="open/measuring.py"><figcaption>$ python open/measuring.py</figcaption><pre>always says fine 98.0% right   catches  0 of 20 frauds   raises 0 alarms
 a real detector  96.2% right   catches 16 of 20 frauds   raises 50 alarms</pre></figure>
 
 <p>The first "detector" is one line that always says <em>fine</em>. It scores 98% and catches nothing. The second scores <strong>lower</strong> and catches 16 of the 20. It pays for that with 34 false alarms, and whether that's a good deal depends on what a false alarm costs you.</p>
@@ -96,7 +96,7 @@ a real detector  96.2% right   catches 16 of 20 frauds   raises 50 alarms</pre><
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python measuring/leak.py</figcaption><pre>columns chosen using all rows:       87% right
+<figure class="out" data-run="measuring/leak.py"><figcaption>$ python measuring/leak.py</figcaption><pre>columns chosen using all rows:       87% right
 columns chosen from training rows:   47% right</pre></figure>
 
 <p>87% on coin flips. The model was tested on rows it hadn't trained on, so where did it cheat? In the step before. The 20 "best" columns were chosen by looking at <strong>all</strong> rows, including the test rows. With 5,000 random columns, some will match those labels by chance, and those are the ones that got picked.</p>
@@ -145,7 +145,7 @@ columns chosen from training rows:   47% right</pre></figure>
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python measuring/threshold.py</figcaption><pre>block above   caught   false alarms   precision   recall     cost
+<figure class="out" data-run="measuring/threshold.py"><figcaption>$ python measuring/threshold.py</figcaption><pre>block above   caught   false alarms   precision   recall     cost
          30       20            502          4%     100%   75,300
          45       20            166         11%     100%   24,900
          55       19             65         23%      95%   14,750
@@ -155,6 +155,8 @@ columns chosen from training rows:   47% right</pre></figure>
 
 <p>Here a missed fraud costs ₹5,000 and a wrongly blocked customer ₹150. The cheapest line is at 55. It catches 95% of the fraud and is right only one time in four, and that's <strong>fine</strong>, because false alarms are cheap. If each wrongly blocked customer cost ₹3,000, the best line would move up.</p>
 <p>The usual setting of 50% has no special meaning. Choose the line from costs, on validation data.</p>
+<div data-w="threshold"></div>
+
 <p>If you need one number, <strong>F1</strong> combines precision and recall and is low when either is low. To compare models without choosing a line, people use the area under a curve. Prefer the precision–recall curve when what you're looking for is rare. The ROC curve looks flattering then, because the huge pile of easy "fine" cases counts in its favour.</p>
 <h2 id="s-a-good-test-a-rare-problem">A good test, a rare problem</h2>
 <p>A check catches 95% of bad cases and is wrong on only 5% of good ones. It raises an alarm. How likely is the alarm to be real?</p>
@@ -167,7 +169,7 @@ columns chosen from training rows:   47% right</pre></figure>
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python measuring/base_rate.py</figcaption><pre>20.0% have it:  23,000 alarms, 83% of them real
+<figure class="out" data-run="measuring/base_rate.py"><figcaption>$ python measuring/base_rate.py</figcaption><pre>20.0% have it:  23,000 alarms, 83% of them real
  2.0% have it:   6,800 alarms, 28% of them real
  0.1% have it:   5,090 alarms, 2% of them real</pre></figure>
 

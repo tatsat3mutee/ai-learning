@@ -46,6 +46,8 @@ So clean the model's output before showing it. Allow images and links only to pl
 
 Treat model output like text typed by a stranger everywhere else too. Don't put it straight into a database query, a shell command or a web page.
 
+@widget trifecta
+
 ## Rules that code enforces
 
 Let's rebuild the email assistant. The rules now live in the tools, where no text can argue with them.

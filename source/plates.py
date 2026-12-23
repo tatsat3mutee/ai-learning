@@ -155,4 +155,18 @@ def coding():
     return o+P('M66 32 V168','thin')+T(53,70,'+','tb')+T(53,92,'+','tb')+T(53,136,'-','tb')+tick(258,158,9,'l bb')
 PL=dict(zip("learning networks measuring tokens transformer api reasoning agent-loop tools context retrieval grounding memory multi-agent a2a computer-use coding-tools error-analysis graders statistics agent-evals monitoring injection safety generation kv-cache batching quantization serving scaling fine-tuning system-design".split(),
  (learning,networks,measuring,tokens,transformer,api,reasoning,loop,tools,context,retrieval,grounding,memory,multi,a2a,computer,coding,errors,graders,statistics,agentevals,monitoring,injection,safety,generation,kv,batching,quant,serving,scaling,finetune,system)))
+def qubits(): return f'<circle class="w o" cx="160" cy="100" r="78"/>'+P('M82 100 H238 M160 22 V178','thin')+P('M160 100 L215 45','l bb')+C(215,45,10,'h o')+T(160,16,'0','tb')+T(160,196,'1','tb')
+def circuits():
+    o=''.join(P(f'M20 {y} H300','l') for y in (44,100,156))
+    return o+R(52,24,40,40,'h o',5)+R(52,80,40,40,'h o',5)+R(126,24,40,40,'w o',5)+P('M200 100 V156','l bb')+C(200,100,7,'h')+C(200,156,13,'w o')+P('M187 156 H213 M200 143 V169','l b')+R(248,24,40,40,'w o',5)
+def entangled(): return P('M96 100 C130 40 190 160 224 100 M96 100 C130 160 190 40 224 100','l bb')+C(72,100,40,'h o')+C(248,100,40,'h o')+P('M72 100 L98 74 M248 100 L274 74','l b')
+def qsearch():
+    o=''.join(R(24+i*35,100-(120 if i==5 else 18)*(1 if i!=5 else .62),24,(74 if i==5 else 18),'h o' if i==5 else 's') for i in range(8))
+    return o+P('M16 100 H306')+P('M16 86 H306','d')+tick(211,140,10,'l bb')
+def qtoday():
+    o=''
+    for i in range(5):
+        for j in range(4): o+=C(60+i*50,40+j*40,9,'k' if (i,j) in ((1,2),(3,0)) else 'h o')
+    return P('M60 40 H260 M60 80 H260 M60 120 H260 M60 160 H260 M60 40 V160 M110 40 V160 M160 40 V160 M210 40 V160 M260 40 V160','thin')+o
+PL.update(qubits=qubits,circuits=circuits,entanglement=entangled); PL['quantum-search']=qsearch; PL['quantum-today']=qtoday
 def plate(i): return PL[i]()

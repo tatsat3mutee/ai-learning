@@ -83,6 +83,8 @@ So I then wrote eight fresh questions and didn't touch the hints. That's the las
 
 Remember this when someone shows you a perfect search demo. Ask who wrote the questions, and when.
 
+@widget search
+
 ## Put the best one first
 
 After the first search you have perhaps fifty candidates. A **reranker** is a second model that reads the question and one passage *together* and scores the match. It's slower and more accurate than comparing two lists of numbers made separately. So use the cheap search on everything, and the careful one on fifty.

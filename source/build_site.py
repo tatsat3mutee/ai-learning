@@ -99,10 +99,19 @@ for part,pline,cs in PARTS:
         lv,pre,obj=META[cid];P['c'].append({'id':cid,'t':ct,'l':line,'lv':lv,'pre':pre,'obj':obj,'life':LIFE[cid],'w':words,'r':runs,'full':bool(f),'s':toc,'recap':recap})
         for sid,body in re.findall(r'<h2 id="([^"]+)">(.*?)(?=<h2 id=|\Z)',prose,re.S): search.append([cid,sid,strip(body)])
 (R/'site/search.json').write_text(json.dumps(search,ensure_ascii=False))
-css=(R/'site.css').read_text();js=(R/'site.js').read_text()
+css=(R/'site.css').read_text()
+# data for the labs, and the programs people can change and run
+def region(p,*need): return subprocess.run([sys.executable,'-B','-c',need[0]],cwd=R/'code',capture_output=True,text=True,check=True).stdout
+(R/'site/ch/bpe.json').write_text(region('','import sys,json;sys.path.insert(0,"tokens")\nfrom formats import *\nprint(json.dumps([[a.decode("latin-1"),b.decode("latin-1")] for a,b in train(TEXT,1500)]))'))
+(R/'site/ch/pages.json').write_text(region('','import sys,json;sys.path.insert(0,"retrieval")\nfrom search import *\nprint(json.dumps(dict(pages=PAGES,hints=HINTS,common=sorted(COMMON))))'))
+CAN=json.loads((R/'runnable.json').read_text()); ALSO={'grounding':['retrieval'],'quant':['transformer']}
+for d in sorted({p.split('/')[0] for p in CAN}):
+    fs={str(f.relative_to(R/'code')):f.read_text() for x in [d]+ALSO.get(d,[]) for f in sorted((R/'code'/x).glob('*')) if f.suffix in('.py','.json')}
+    (R/f'site/ch/code-{d}.json').write_text(json.dumps({'files':fs,'np':[p for p in CAN if CAN[p]=='numpy' and p.startswith(d+'/')]},ensure_ascii=False))
+js=(R/'site.js').read_text().replace('/*VIEWS*/',(R/'views.js').read_text()).replace('/*LABS*/',(R/'labs.js').read_text())
 trace=subprocess.run([sys.executable,'-B','trace.py'],cwd=R,capture_output=True,text=True,check=True).stdout.strip()
 s=lambda o:json.dumps(o,ensure_ascii=False).replace('</','<\\/')
-page=(R/'shell.html').read_text().replace('{{CSS}}',css).replace('{{PLATES}}',s({c[0]:plates.plate(c[0]) for p in PARTS for c in p[2]})).replace('{{INDEX}}',s({'parts':index,'oldsec':{k:[v,title(L[k])] for k,v in OLDSEC.items()},'doors':[dict(zip(('id','t','l','start','route'),(d[0],d[1],d[2],d[3],d[4].split()))) for d in DOORS],'plan':[],'coming':COMING})).replace('{{TRACE}}',trace.replace('</','<\\/')).replace('{{COST}}',(R/'widgets/cost.html').read_text()).replace('{{JS}}',js)
+page=(R/'shell.html').read_text().replace('{{CSS}}',css).replace('{{PLATES}}',s({c[0]:plates.plate(c[0]) for p in PARTS for c in p[2]})).replace('{{INDEX}}',s({'units':UNITS,'codes':CODES,'parts':index,'oldsec':{k:[v,title(L[k])] for k,v in OLDSEC.items()},'doors':[dict(zip(('id','t','l','start','route'),(d[0],d[1],d[2],d[3],d[4].split()))) for d in DOORS],'plan':[],'coming':COMING})).replace('{{TRACE}}',trace.replace('</','<\\/')).replace('{{COST}}',(R/'widgets/cost.html').read_text()).replace('{{JS}}',js)
 (R/'site/index.html').write_text(page)
 n=0
 for P in index:

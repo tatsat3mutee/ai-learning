@@ -38,6 +38,8 @@ At 16 bits the model takes most of the card, and only 5 people with 8,000 tokens
 
 @old inf-kv The cache grows in a straight line with the text. Sharing makes the line flatter.
 
+@widget memfit
+
 ## The empty seats problem
 
 You don't know in advance how long an answer will be. The first servers reserved space for the longest possible one. If the limit was 4,000 tokens and the answer took 200, then 95% of the space sat empty while others waited.

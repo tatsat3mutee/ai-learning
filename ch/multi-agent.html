@@ -9,7 +9,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python open/multi-agent.py</figcaption><pre> 1 agents in a row: all correct  95%   with a check and one retry 100%
+<figure class="out" data-run="open/multi-agent.py"><figcaption>$ python open/multi-agent.py</figcaption><pre> 1 agents in a row: all correct  95%   with a check and one retry 100%
  3 agents in a row: all correct  86%   with a check and one retry  99%
  5 agents in a row: all correct  77%   with a check and one retry  99%
 10 agents in a row: all correct  60%   with a check and one retry  98%</pre></figure>
@@ -74,7 +74,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python multi/router.py</figcaption><pre>everything to the small model             ₹   100    85.6% right
+<figure class="out" data-run="multi/router.py"><figcaption>$ python multi/router.py</figcaption><pre>everything to the small model             ₹   100    85.6% right
 everything to the large model             ₹ 1,500    96.4% right
 a router that is right 70% of the time    ₹   652    92.8% right
 a router that is right 95% of the time    ₹   442    95.1% right</pre></figure>
@@ -166,7 +166,7 @@ least-squares fit (the &#x27;expert&#x27; answer): max error 0.0012
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python multi/tokens.py</figcaption><pre>pieces to read   one agent   lead + helpers   largest context: one / lead
+<figure class="out" data-run="multi/tokens.py"><figcaption>$ python multi/tokens.py</figcaption><pre>pieces to read   one agent   lead + helpers   largest context: one / lead
              2      28,000           49,000             18,000 / 3,000
              5     130,000          116,500             42,000 / 4,500
             10     460,000          229,000             82,000 / 7,000
@@ -193,7 +193,7 @@ least-squares fit (the &#x27;expert&#x27; answer): max error 0.0012
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python multi/clash.py</figcaption><pre>two helpers at once:        fails: TypeError: &#x27;int&#x27; object is not subscriptable
+<figure class="out" data-run="multi/clash.py"><figcaption>$ python multi/clash.py</figcaption><pre>two helpers at once:        fails: TypeError: &#x27;int&#x27; object is not subscriptable
 one after the other:        passes</pre></figure>
 
 <p>Each did a good job, and the result is broken. While they work, helpers can't see each other's decisions, and every piece of writing contains decisions.</p>

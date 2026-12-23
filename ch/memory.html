@@ -18,7 +18,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python open/memory.py</figcaption><pre>no journal:   the card was charged 2 time(s)
+<figure class="out" data-run="open/memory.py"><figcaption>$ python open/memory.py</figcaption><pre>no journal:   the card was charged 2 time(s)
 with journal: the card was charged 1 time(s)</pre></figure>
 
 <p>The fix is a list on disk. Each finished step is written down, and after a restart the agent skips what's already there. This is called <strong>durable execution</strong>, and it matters for any agent that spends money, sends messages or runs longer than a server stays up.</p>
@@ -55,7 +55,7 @@ with journal: the card was charged 1 time(s)</pre></figure>
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python memory/durable.py</figcaption><pre>journal only:              charged twice when the crash comes at point [4]
+<figure class="out" data-run="memory/durable.py"><figcaption>$ python memory/durable.py</figcaption><pre>journal only:              charged twice when the crash comes at point [4]
 journal and a request id:  charged twice when the crash comes at point none</pre></figure>
 
 <p>The journal alone is safe in seven places out of eight. The eighth is point 4: the card was charged, and we died before noting it. After the restart the journal says "not done", so we charge again.</p>
@@ -113,7 +113,7 @@ journal and a request id:  charged twice when the crash comes at point none</pre
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python memory/retry.py</figcaption><pre>same waits    busiest second: 1000 calls at once   everyone served after more than 240 s
+<figure class="out" data-run="memory/retry.py"><figcaption>$ python memory/retry.py</figcaption><pre>same waits    busiest second: 1000 calls at once   everyone served after more than 240 s
 random waits  busiest second:   81 calls at once   everyone served after 55 s</pre></figure>
 
 <p>With equal waits, all thousand come back in the same second, overload the service, wait equally, and come back together again. Four minutes later it still isn't over. With <strong>random</strong> waits they spread out, and everyone is served 35 seconds after the service returns. One random number makes the difference. It's called <strong>jitter</strong>.</p>
@@ -241,7 +241,7 @@ re-run cost avoided by the checkpoint: 10000 tokens
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python memory/remember.py</figcaption><pre>saved
+<figure class="out" data-run="memory/remember.py"><figcaption>$ python memory/remember.py</figcaption><pre>saved
 saved
 saved
 refused: read in an email

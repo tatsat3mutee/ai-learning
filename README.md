@@ -1,15 +1,21 @@
 # AI Engineering Notebook
 
-A study book on AI engineering in 32 chapters, built and maintained by [Tatsat Pandey](https://tatsatpandey.com).
+One path to follow, from “what is a model?” to agents you can trust in production, plus a quantum starter. 37 chapters and 16 interactive labs, built and maintained by [Tatsat Pandey](https://tatsatpandey.com).
 
 **Read it:** https://tatsat3mutee.github.io/ai-learning/
 
+- **The path**: follow the line from chapter 1, or start where it fits you.
+- **Playground**: train a small network, fool an assistant, fit a model on a card, build a quantum circuit.
+- **Change it and run it**: edit many of the chapter programs and run them in the browser. Nothing to install.
+- **Send a path**: pick chapters and copy one link for your team. No sign-up; progress stays on each person's device.
+
 | Part | Chapters |
 | --- | --- |
-| Basics | Machine learning, neural networks, measuring a model, tokens and embeddings, the transformer |
-| Agents | Model APIs, the agent loop, tools and MCP, context, retrieval, grounded answers, memory, multiple agents |
+| Basics | Machine learning, neural networks, measuring a model, tokens and embeddings, the transformer, model APIs, reasoning models |
+| Agents | The agent loop, tools and MCP, context, AI coding tools, retrieval, grounded answers, memory, multiple agents, agents that hire agents, browser agents |
 | Trust | Error analysis, graders, statistics, evaluating agents, monitoring, prompt injection, data safety and red teaming |
 | Running models | Generation, KV cache, batching, quantization, serving, scaling and cost, fine-tuning, system design |
+| Quantum | What a qubit is, circuits, entanglement, quantum search, quantum today |
 
 You can write notes under any section, mark chapters read, and use **Refresh** for short recaps with your own notes. On this site, notes stay in your browser; **My notes** can copy a backup to another one.
 
@@ -20,3 +26,7 @@ You can write notes under any section, mark chapters read, and use **Refresh** f
 ## Credits
 
 Several sections are adapted from [AI Engineering from Scratch](https://github.com/rohitg00/ai-engineering-from-scratch) (MIT licence); each links to its source.
+
+## Change something
+
+Edit a chapter in `source/chapters/`, rebuild, and push. Spotted a mistake? Open an issue.

@@ -10,7 +10,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python open/generation.py</figcaption><pre>reading 2000 tokens: 0.4 s   ##
+<figure class="out" data-run="open/generation.py"><figcaption>$ python open/generation.py</figcaption><pre>reading 2000 tokens: 0.4 s   ##
 writing  300 tokens: 7.5 s   ######################################
 writing is 6.7 times fewer tokens and takes 19 times longer</pre></figure>
 
@@ -36,7 +36,7 @@ writing is 6.7 times fewer tokens and takes 19 times longer</pre></figure>
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python gen/loop.py</figcaption><pre>temperature 0
+<figure class="out" data-run="gen/loop.py"><figcaption>$ python gen/loop.py</figcaption><pre>temperature 0
     the dog .
     the dog .
     the dog .
@@ -108,6 +108,8 @@ top-k=3   kept=3 p(the)=0.486 sampled the/cat/dog = 4866/2948/2186
 top-p=0.8 kept=4 p(the)=0.424 sampled the/cat/dog = 4249/2562/1951
 </pre></figure>
 
+<div data-w="sampler"></div>
+
 <p>Which should you use? For extracting data, code and anything you'll check: temperature 0 or close to it. For ideas and varied writing: around 0.7 to 1. Change temperature or top-p, not both. Some reasoning models don't let you set them at all.</p>
 <p>Temperature 0 isn't a promise of identical answers. When a server processes your request together with others, tiny rounding differences can flip a near tie. If you need the same answer twice, store it.</p>
 <h2 id="s-why-reading-is-fast">Why reading is fast</h2>
@@ -127,8 +129,8 @@ top-p=0.8 kept=4 p(the)=0.424 sampled the/cat/dog = 4249/2562/1951
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python gen/together.py</figcaption><pre>64 words one by one:   452 ms
-64 words at once:       57 ms   (8 times faster)
+<figure class="out" data-run="gen/together.py"><figcaption>$ python gen/together.py</figcaption><pre>64 words one by one:   679 ms
+64 words at once:       79 ms   (9 times faster)
 the same multiplications, the same answers: True</pre></figure>
 
 <p>The same multiplications and the same answers, many times faster. Where did the time go in the slow version? <strong>Fetching.</strong> The table doesn't fit into the small, fast memory next to the processor, so it must be fetched from main memory for <em>every</em> word. All at once, it's fetched once and used 64 times.</p>
@@ -152,7 +154,7 @@ the same multiplications, the same answers: True</pre></figure>
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python gen/ceiling.py</figcaption><pre>most tokens per second, for one person      8B at 16 bits     8B at 4 bits    70B at 4 bits
+<figure class="out" data-run="gen/ceiling.py"><figcaption>$ python gen/ceiling.py</figcaption><pre>most tokens per second, for one person      8B at 16 bits     8B at 4 bits    70B at 4 bits
 laptop (100 GB/s)                                       6               20                2
 gaming GPU (1,000 GB/s)                                62              204               24
 data-centre GPU (3,350 GB/s)                          209              684               80</pre></figure>

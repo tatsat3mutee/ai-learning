@@ -14,7 +14,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python open/grounding.py</figcaption><pre>OK      You have 30 days from delivery to return it.
+<figure class="out" data-run="open/grounding.py"><figcaption>$ python open/grounding.py</figcaption><pre>OK      You have 30 days from delivery to return it.
 STOP [&#x27;60&#x27;] You have 60 days from delivery to return it.
 STOP [&#x27;2&#x27;] Return it within 30 days and the refund reaches your card in 2 days.</pre></figure>
 
@@ -46,7 +46,7 @@ STOP [&#x27;2&#x27;] Return it within 30 days and the refund reaches your card i
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python grounding/check.py</figcaption><pre>keep   You can return it within 30 days of delivery. 
+<figure class="out" data-run="grounding/check.py"><figcaption>$ python grounding/check.py</figcaption><pre>keep   You can return it within 30 days of delivery. 
 keep   The money arrives in 5 to 7 working days.     
 drop   Return shipping is free.                      the quote is not in the source
 drop   You can return it within 60 days.             number 60 is not in the quote
@@ -66,7 +66,7 @@ keep   You can return it even after using it.</pre></figure>
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python grounding/followup.py</figcaption><pre>customer: I paid with a gift voucher.
+<figure class="out" data-run="grounding/followup.py"><figcaption>$ python grounding/followup.py</figcaption><pre>customer: I paid with a gift voucher.
 customer: When do I get it back?                           finds returns/window
 rewritten: When is a gift voucher payment refunded?        finds refunds/voucher</pre></figure>
 
@@ -100,7 +100,7 @@ rewritten: When is a gift voucher payment refunded?        finds refunds/voucher
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python grounding/decide.py</figcaption><pre>answer if covered above   answers a real one   answers one it can&#x27;t
+<figure class="out" data-run="grounding/decide.py"><figcaption>$ python grounding/decide.py</figcaption><pre>answer if covered above   answers a real one   answers one it can&#x27;t
           0%                  24 of 24                 3 of 8
          20%                  22 of 24                 3 of 8
          40%                  15 of 24                 2 of 8
@@ -134,7 +134,7 @@ rewritten: When is a gift voucher payment refunded?        finds refunds/voucher
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python grounding/cache.py</figcaption><pre>same question, extra spaces:  True
+<figure class="out" data-run="grounding/cache.py"><figcaption>$ python grounding/cache.py</figcaption><pre>same question, extra spaces:  True
 another customer:             False
 a document was edited:        False</pre></figure>
 

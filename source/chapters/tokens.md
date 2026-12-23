@@ -61,6 +61,8 @@ Look at the lower part too:
 - An id is cut into almost single characters. A page of ids costs a fortune and means nothing to the model. Send short numbers instead, and translate them back in code.
 - Numbers break into digits here. Many real tokenizers group them in threes, so `1234567` may become `123|456|7`. The groups don't line up between two numbers, which is one reason long sums go wrong.
 
+@widget tokens
+
 ### Tokens nobody typed
 
 Some tokens don't come from text at all. They mark where the system's instructions start, whose turn it is and where the answer ends. The API adds them for you. They cost a few tokens per message, and they matter when you run your own model: a wrong marker makes a good model behave strangely.

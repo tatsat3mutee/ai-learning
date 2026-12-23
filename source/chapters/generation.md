@@ -30,6 +30,8 @@ The scores become chances, and then something has to choose. This is the only pl
 
 @work build-e1 The same eight scores, five ways of choosing
 
+@widget sampler
+
 Which should you use? For extracting data, code and anything you'll check: temperature 0 or close to it. For ideas and varied writing: around 0.7 to 1. Change temperature or top-p, not both. Some reasoning models don't let you set them at all.
 
 Temperature 0 isn't a promise of identical answers. When a server processes your request together with others, tiny rounding differences can flip a near tie. If you need the same answer twice, store it.

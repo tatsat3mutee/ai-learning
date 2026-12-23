@@ -54,6 +54,8 @@ The lower part shrinks only one piece at a time. The word table is the most sens
 
 Be careful with one conclusion: this model is tiny and its job is easy. A large model on hard work has less room to spare. The *shape* of the result, flat and then a cliff, is what to remember.
 
+@widget bits
+
 ### Reading the names
 
 | Name | Meaning |

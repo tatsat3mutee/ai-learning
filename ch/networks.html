@@ -15,7 +15,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python open/networks.py</figcaption><pre>member  coupon   wanted   one unit   three units
+<figure class="out" data-run="open/networks.py"><figcaption>$ python open/networks.py</figcaption><pre>member  coupon   wanted   one unit   three units
      0       0        0          0             0
      0       1        1          1             1
      1       0        1          1             1
@@ -65,7 +65,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python networks/nudge.py</figcaption><pre>answer 6, wanted 10, loss 16
+<figure class="out" data-run="networks/nudge.py"><figcaption>$ python networks/nudge.py</figcaption><pre>answer 6, wanted 10, loss 16
 nudge w1: loss moves -48.00 per unit
 nudge w2: loss moves -16.00 per unit
 
@@ -96,7 +96,7 @@ after one step: w1 1.48, w2 3.16, answer 9.35, loss 0.42</pre></figure>
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python networks/xor.py</figcaption><pre>wanted               [0.   1.   1.   0.  ]
+<figure class="out" data-run="networks/xor.py"><figcaption>$ python networks/xor.py</figcaption><pre>wanted               [0.   1.   1.   0.  ]
 step    0: answers [0.65 0.69 0.63 0.67]
 step  100: answers [0.49 0.55 0.47 0.51]
 step  500: answers [0.05 0.95 0.93 0.1 ]
@@ -110,6 +110,8 @@ step 5000: answers [0. 1. 1. 0.]
 
 <p>Watch the rows. At step 0 it answers about 0.65 to everything. At step 100 it says "around 50%" to everyone, which is the best you can do before discovering the pattern. By step 500 it has the pattern, and the rest is getting surer.</p>
 <p>The last lines are worth remembering. <strong>One</strong> hidden unit never learns it, from any starting point. <strong>Two</strong> are enough in theory, yet fail in 3 of 20 tries, because some random starts get stuck. With <strong>four</strong>, it always works. Extra units don't only add ability; they make learning easier. That's one reason real networks are much larger than the problem strictly needs.</p>
+<div data-w="net"></div>
+
 <h2 id="s-when-training-goes-wrong">When training goes wrong</h2>
 <p>Three things break most often. Each has a symptom you can see.</p>
 <h3 id="1-the-signal-fades-or-explodes">1. The signal fades or explodes</h3>
@@ -134,7 +136,7 @@ step 5000: answers [0. 1. 1. 0.]
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python networks/deep.py</figcaption><pre>layers   sigmoid    ReLU, weights too big   ReLU, right size
+<figure class="out" data-run="networks/deep.py"><figcaption>$ python networks/deep.py</figcaption><pre>layers   sigmoid    ReLU, weights too big   ReLU, right size
      2     5e-02                    4e+00               1.19
     10     5e-07                    7e+02               1.15
     30     1e-19                    9e+09               0.25</pre></figure>
@@ -173,7 +175,7 @@ step 5000: answers [0. 1. 1. 0.]
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python networks/optim.py</figcaption><pre>plain     rate 0.001  height left after 100 steps: 40.9   (started at 75)
+<figure class="out" data-run="networks/optim.py"><figcaption>$ python networks/optim.py</figcaption><pre>plain     rate 0.001  height left after 100 steps: 40.9   (started at 75)
 plain     rate 0.03   height left after 100 steps: 0.113   (started at 75)
 plain     rate 0.05   height left after 100 steps: 4.13e+36   (started at 75)
 momentum  rate 0.01   height left after 100 steps: 0.000556   (started at 75)

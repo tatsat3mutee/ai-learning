@@ -39,7 +39,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python evals/traces.py</figcaption><pre>{
+<figure class="out" data-run="evals/traces.py"><figcaption>$ python evals/traces.py</figcaption><pre>{
  &quot;id&quot;: &quot;run-003&quot;,
  &quot;topic&quot;: &quot;refund&quot;,
  &quot;lang&quot;: &quot;en&quot;,
@@ -74,7 +74,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python evals/review.py</figcaption><pre>Reading 30 of 80 runs: {&#x27;complaint&#x27;: 7, &#x27;slowest&#x27;: 3, &#x27;random&#x27;: 20}
+<figure class="out" data-run="evals/review.py"><figcaption>$ python evals/review.py</figcaption><pre>Reading 30 of 80 runs: {&#x27;complaint&#x27;: 7, &#x27;slowest&#x27;: 3, &#x27;random&#x27;: 20}
 There are 34 failures in all, but users complained about only 7. 27 failed silently.
 The 30 runs chosen contain 14 failures: complaints show you some, random reading finds the rest.
 
@@ -157,7 +157,7 @@ run-007  order/hi  0.7 s  feedback: down
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python evals/error_analysis.py</figcaption><pre>overall: 42/60 = 70%
+<figure class="out" data-run="evals/error_analysis.py"><figcaption>$ python evals/error_analysis.py</figcaption><pre>overall: 42/60 = 70%
 
   7   39% so far   wrong document found
   5   67% so far   old policy quoted
@@ -255,7 +255,7 @@ Counting the first problem:  [(&#x27;wrong document found&#x27;, 7), (&#x27;old 
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python evals/evalset.py</figcaption><pre>12 cases written, 1 near-duplicate removed, 11 kept
+<figure class="out" data-run="evals/evalset.py"><figcaption>$ python evals/evalset.py</figcaption><pre>12 cases written, 1 near-duplicate removed, 11 kept
 split: {&#x27;dev&#x27;: 9, &#x27;holdout&#x27;: 2}
 kinds: {&#x27;ordinary&#x27;: 3, &#x27;from-failure&#x27;: 4, &#x27;should-refuse&#x27;: 2, &#x27;awkward&#x27;: 2}
 languages: {&#x27;en&#x27;: 9, &#x27;hi&#x27;: 2}
@@ -316,7 +316,7 @@ One line of evals.jsonl:
 </pre></div>
 </figure></div></details>
 
-<figure class="out"><figcaption>$ python evals/exercises_ea.py</figcaption><pre>41 runs flagged; they hold 33 of 34 failures
+<figure class="out" data-run="evals/exercises_ea.py"><figcaption>$ python evals/exercises_ea.py</figcaption><pre>41 runs flagged; they hold 33 of 34 failures
 {(&#x27;ordinary&#x27;, &#x27;holdout&#x27;): 2, (&#x27;from-failure&#x27;, &#x27;holdout&#x27;): 2, (&#x27;should-refuse&#x27;, &#x27;holdout&#x27;): 1, (&#x27;awkward&#x27;, &#x27;holdout&#x27;): 1}</pre></figure>
 
 <details><summary>3. In the ranking above, which single fix would you do first, and what would the overall pass rate become if it worked completely?</summary><div class="ans"><p>Wrong document for Hindi questions: 7 of 18 failures. If all seven passed, the total would be 49 of 60, or 82%. "Old policy quoted" is a close second with 5 and may be a quicker fix, since removing old files from the index could solve it in an hour. Size isn't the only thing that matters; effort counts too.</p></div></details>

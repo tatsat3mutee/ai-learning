@@ -29,7 +29,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python coding/vague.py</figcaption><pre>one   [33.333333, 33.333333, 33.333333]        adds up to 100.0
+<figure class="out" data-run="coding/vague.py"><figcaption>$ python coding/vague.py</figcaption><pre>one   [33.333333, 33.333333, 33.333333]        adds up to 100.0
 two   [33.33, 33.33, 33.33]                    adds up to 99.99
 three [33.34, 33.33, 33.33]                    adds up to 100.0
 
@@ -96,7 +96,7 @@ three 3 of 3 examples   clear error for 0 people: no</pre></figure>
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python coding/mutants.py</figcaption><pre>weak tests: caught 1 of 7 broken versions
+<figure class="out" data-run="coding/mutants.py"><figcaption>$ python coding/mutants.py</figcaption><pre>weak tests: caught 1 of 7 broken versions
    missed: * 0.9 -&gt; * 0.8; &gt;= 500 -&gt; &gt; 500; - 50 -&gt; + 50; amount &lt; 0 -&gt; amount &lt; -99; round(amount, 2) -&gt; round(amount); coupon and -&gt; coupon or
 good tests: caught 7 of 7 broken versions</pre></figure>
 
@@ -116,7 +116,7 @@ good tests: caught 7 of 7 broken versions</pre></figure>
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python coding/diff.py</figcaption><pre>orders.py               +    except Exception:                errors are being swallowed
+<figure class="out" data-run="coding/diff.py"><figcaption>$ python coding/diff.py</figcaption><pre>orders.py               +    except Exception:                errors are being swallowed
 tests/test_orders.py    -    assert tax(100) == 18            a check was removed or changed
 requirements.txt        +fast-taxcalc==0.1                    a new dependency: does it exist, and who owns it?
 config.py               +VERIFY_TLS = False                   a safety setting was switched off</pre></figure>

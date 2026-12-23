@@ -69,7 +69,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python toolbox/lint.py</figcaption><pre>Bad set:
+<figure class="out" data-run="toolbox/lint.py"><figcaption>$ python toolbox/lint.py</figcaption><pre>Bad set:
   getFile: use a lower_snake_case verb_noun name
   getFile: description too short to say when to use it and what comes back
   getFile: say what the result looks like, including on failure
@@ -130,7 +130,7 @@ Good set:
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python toolbox/results.py</figcaption><pre>read_file{&#x27;path&#x27;: &#x27;pricing.py&#x27;, &#x27;offset&#x27;: 1}  error=False
+<figure class="out" data-run="toolbox/results.py"><figcaption>$ python toolbox/results.py</figcaption><pre>read_file{&#x27;path&#x27;: &#x27;pricing.py&#x27;, &#x27;offset&#x27;: 1}  error=False
      1  def total(prices, discount_percent=0):
      2      &quot;&quot;&quot;Add up prices, then take discount_percent off the sum.&quot;&quot;&quot;
      3      subtotal = sum(prices)
@@ -266,7 +266,7 @@ read_file{&#x27;path&#x27;: &#x27;notes.txt&#x27;, &#x27;offset&#x27;: 81}  erro
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python toolbox/edits.py</figcaption><pre>1. The model read pricing.py and plans to replace line 4.
+<figure class="out" data-run="toolbox/edits.py"><figcaption>$ python toolbox/edits.py</figcaption><pre>1. The model read pricing.py and plans to replace line 4.
    Meanwhile a line was added at the top. The edit hit line 4 anyway.
    Overwritten: True   Bug still there: True
 
@@ -367,7 +367,7 @@ read_file{&#x27;path&#x27;: &#x27;notes.txt&#x27;, &#x27;offset&#x27;: 81}  erro
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python toolbox/policy.py</figcaption><pre>  allow  ls -la                                     read-only
+<figure class="out" data-run="toolbox/policy.py"><figcaption>$ python toolbox/policy.py</figcaption><pre>  allow  ls -la                                     read-only
   allow  git status                                 read-only git
   ask    git push origin main                       git push changes history or remotes
   ask    python -m unittest                         runs code
@@ -697,7 +697,7 @@ Unknown tool: MCP error -32602: Unknown tool: delete_everything</pre></figure>
 </pre></div>
 </figure></div></details>
 
-<figure class="out"><figcaption>$ python toolbox/exercises.py</figcaption><pre>No tool called &#x27;readfile&#x27;. Did you mean &#x27;read_file&#x27;? Available: read_file
+<figure class="out" data-run="toolbox/exercises.py"><figcaption>$ python toolbox/exercises.py</figcaption><pre>No tool called &#x27;readfile&#x27;. Did you mean &#x27;read_file&#x27;? Available: read_file
 (True, &#x27;user said always&#x27;)
 (True, &#x27;approved for this session&#x27;)
 (False, &#x27;recursive or wide delete&#x27;)

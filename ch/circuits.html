@@ -1,0 +1,255 @@
+<p>Someone hides a function from you. It takes 0 or 1 and gives back 0 or 1. You want to know one thing: does it give the <strong>same</strong> answer for both, or <strong>different</strong> ones?</p>
+<p>How many times must you ask it? Twice, clearly. Ask f(0), ask f(1), compare. There's no way around it.</p>
+<p>With a qubit, <strong>once is enough</strong>.</p>
+<h2 id="s-ask-once">Ask once</h2>
+<figure class="code"><figcaption>ask_once.py: H, one question, H<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="c1"># A hidden function takes 0 or 1 and returns 0 or 1.</span>
+<span class="c1"># Is f(0) the same as f(1)?</span>
+<span class="n">FUNCTIONS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"always 0"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="s2">"always 1"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="s2">"copy"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">,</span>
+    <span class="s2">"opposite"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">x</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<span class="c1"># one question: turn the sign wherever f says 1</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">ask</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">state</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">a</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">**</span> <span class="n">f</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">state</span><span class="p">)]</span>
+
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">FUNCTIONS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">start</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">H</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">ask</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span>  <span class="c1"># the only question</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">answer</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">measure</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="mi">1</span><span class="p">)))</span>
+    <span class="n">verdict</span> <span class="o">=</span> <span class="s2">"same"</span> <span class="k">if</span> <span class="n">answer</span> <span class="o">==</span> <span class="s2">"0"</span> <span class="k">else</span> <span class="s2">"different"</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">&lt;10</span><span class="si">}</span><span class="s2"> one question, measured </span><span class="si">{</span><span class="n">answer</span><span class="si">}</span><span class="s2">  -&gt;  </span><span class="si">{</span><span class="n">verdict</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</figure>
+
+<figure class="out" data-run="quantum/ask_once.py"><figcaption>$ python quantum/ask_once.py</figcaption><pre>always 0   one question, measured 0  -&gt;  same
+always 1   one question, measured 0  -&gt;  same
+copy       one question, measured 1  -&gt;  different
+opposite   one question, measured 1  -&gt;  different</pre></figure>
+
+<p>All four possible functions, one question each, always right. This is <strong>Deutsch's algorithm</strong>. The idea goes back to the physicist David Deutsch in 1985, and it was the first sign that a quantum computer could beat an ordinary one at anything.</p>
+<p>How does it work? You know every part already:</p>
+<ol>
+<li><strong>H</strong> makes both inputs possible.</li>
+<li><strong>The question</strong> turns the <em>sign</em> of each input for which the function says 1.</li>
+<li><strong>H</strong> turns the signs into an answer.</li>
+</ol>
+<p>If the function says the same for both, both signs are equal, and H brings back a certain 0. If they differ, one sign is minus, and H gives a certain 1.</p>
+<p>Be careful about what we did <em>not</em> get. We don't know f(0), and we don't know f(1). We learned only whether they agree. Quantum computers don't hand you all the answers at once. They're good at one thing about all the answers <strong>together</strong>.</p>
+<h2 id="s-read-a-circuit">Read a circuit</h2>
+<p>People draw these programs as <strong>circuits</strong>. Each line is a qubit. Time goes from left to right. Boxes are gates.</p>
+<p>You need surprisingly few:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>H</strong></td>
+<td>certain ↔ undecided</td>
+</tr>
+<tr>
+<td><strong>X</strong></td>
+<td>swaps 0 and 1</td>
+</tr>
+<tr>
+<td><strong>Z</strong></td>
+<td>turns the sign of 1</td>
+</tr>
+<tr>
+<td><strong>CNOT</strong> (●—⊕)</td>
+<td>flips the second qubit <em>if</em> the first is 1</td>
+</tr>
+</tbody>
+</table></div>
+<p>It isn't programming with variables and loops. It's closer to sheet music: a fixed list of what happens, on which line, in which order.</p>
+<h2 id="s-build-your-own">Build your own</h2>
+<div data-w="circuit"></div>
+
+<p>Tap a gate, then tap a place on a line. The bars show the chance of each answer, live. A bar pointing down has a <strong>minus</strong> sign.</p>
+<p>Start with these:</p>
+<ol>
+<li><strong>H on the first line.</strong> Two bars.</li>
+<li><strong>H on every line.</strong> Eight equal bars. Three qubits, eight answers.</li>
+<li><strong>H, Z, H on one line.</strong> The answer is a certain 1.</li>
+<li><strong>H on the first line, then a CNOT.</strong> Only 00 and 11 are left. The next chapter is about this one.</li>
+</ol>
+<h2 id="s-why-it-cant-simply-be-simulated">Why it can't simply be simulated</h2>
+<p>You just used a simulator. Why build a real machine at all? Look at how much a simulator must remember: one number for each possible answer.</p>
+<figure class="code"><figcaption>size.py: each extra qubit doubles it<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"qubits   numbers to store        memory"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">100</span><span class="p">):</span>
+    <span class="n">size</span> <span class="o">=</span> <span class="mi">2</span><span class="o">**</span><span class="n">n</span> <span class="o">*</span> <span class="mi">16</span>
+    <span class="n">units</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"B"</span><span class="p">,</span> <span class="s2">"KB"</span><span class="p">,</span> <span class="s2">"MB"</span><span class="p">,</span> <span class="s2">"GB"</span><span class="p">,</span> <span class="s2">"TB"</span><span class="p">,</span> <span class="s2">"PB"</span><span class="p">]</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="n">size</span> <span class="o">&gt;=</span> <span class="mi">1024</span> <span class="ow">and</span> <span class="n">k</span> <span class="o">&lt;</span> <span class="mi">5</span><span class="p">:</span>
+        <span class="n">size</span> <span class="o">/=</span> <span class="mi">1024</span>
+        <span class="n">k</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="mi">50</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2">   </span><span class="si">{</span><span class="mi">2</span><span class="o">**</span><span class="n">n</span><span class="si">:</span><span class="s2">&lt;20,</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">size</span><span class="si">:</span><span class="s2">&gt;10,.0f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">units</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2">   </span><span class="si">{</span><span class="mi">2</span><span class="o">**</span><span class="n">n</span><span class="si">:</span><span class="s2">&lt;20.0e</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">" "</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"more than all computers on Earth"</span><span class="p">)</span>
+</pre></div>
+</figure>
+
+<figure class="out" data-run="quantum/size.py"><figcaption>$ python quantum/size.py</figcaption><pre>qubits   numbers to store        memory
+    10   1,024                        16 KB
+    20   1,048,576                    16 MB
+    30   1,073,741,824                16 GB
+    40   1,099,511,627,776            16 TB
+    50   1,125,899,906,842,624         16 PB
+   100   1e+30                more than all computers on Earth</pre></figure>
+
+<p>Each qubit you add <strong>doubles</strong> the memory. A laptop manages around 30. At 50 you need a supercomputer, and at 100 there isn't enough computer on Earth.</p>
+<p>A real machine doesn't store these numbers. It <em>is</em> them. That's where the possible advantage comes from.</p>
+<p>Possible, not automatic. You still get only one answer per run. And clever simulators do much better than this table on many circuits, by finding structure in them. So "it has more than 50 qubits" doesn't mean "it's useful".</p>
+<h2 id="s-every-step-can-be-undone">Every step can be undone</h2>
+<p>One rule has no equal in ordinary code: until you measure, <strong>every gate can be reversed</strong>. H undoes H, X undoes X. Nothing is ever deleted.</p>
+<p>That's why there's no "set to zero" and no <code>x = 5</code> in the middle of a circuit. An ordinary AND takes two bits and returns one, so it forgets something, and that isn't allowed. Quantum circuits keep the inputs and write the result onto an extra qubit. This costs space, and it's one reason real algorithms need more qubits than you'd expect.</p>
+<h2 id="s-interview-questions">Interview questions</h2>
+<details><summary>What does Deutsch&#x27;s algorithm show?</summary><div class="ans"><p>That one question can reveal a property of a function (same or different) that needs two questions classically. It doesn't reveal the individual values. It's a tiny example of the general pattern: prepare all inputs, mark with signs, interfere, measure.</p></div></details>
+
+<details><summary>Why does simulating n qubits take so much memory?</summary><div class="ans"><p>The state has 2ⁿ amplitudes, one per possible answer, and in general none can be left out. Each additional qubit doubles that. Circuits with little entanglement or special structure can be simulated far more cheaply.</p></div></details>
+
+<details><summary>Why must quantum gates be reversible?</summary><div class="ans"><p>The physics between measurements loses no information, so every gate has an inverse. Operations that forget, such as AND, are rewritten to keep their inputs and put the result on an extra qubit.</p></div></details>
+
+<details><summary>What does a CNOT do when the control qubit is undecided?</summary><div class="ans"><p>It ties the two together. The target flips only in the part of the state where the control is 1, so the result is a single joint state in which the two answers agree.</p></div></details>
+
+<h2 id="s-exercises">Exercises</h2>
+<details><summary>1. In the circuit box, put X on the first line and then H, Z, H on it. What&#x27;s the answer, and why?</summary><div class="ans"><p>A certain 0. H, Z, H does the same as X, so together that's X twice: back to the start.</p></div></details>
+
+<details><summary>2. In <code>ask_once.py</code>, remove the last H. What do you measure for &quot;copy&quot;?</summary><div class="ans"><p>0 or 1 at random, for every function. The answer is in the signs, and without the last H you can't see them.</p></div></details>
+
+<details><summary>3. Build a circuit where all eight answers are equally likely except that 111 has a minus sign. What do the *chances* look like?</summary><div class="ans"><p>Exactly the same as without the sign. Marking an answer isn't the same as finding it. You'll see in the search chapter what's still missing.</p></div></details>
+
+<h2 id="s-in-short">In short</h2>
+<ul>
+<li>The pattern: make everything possible, mark with signs, let wrong answers cancel, measure.</li>
+<li>You learn something about all answers together, never all the answers.</li>
+<li>A circuit is read from left to right, one line per qubit.</li>
+<li>Each qubit doubles what a simulator must store.</li>
+<li>Until you measure, every step can be undone.</li>
+</ul>
+<h2 id="s-all-the-code">All the code</h2>
+<details class="file"><summary><code>quantum/sim.py</code></summary><figure class="code"><figcaption>quantum/sim.py<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="sd">"""A small quantum computer simulator, in plain Python.</span>
+
+<span class="sd">A state is one number (an amplitude) for each possible answer.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">random</span>
+
+<span class="n">S</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">H</span> <span class="o">=</span> <span class="p">((</span><span class="n">S</span><span class="p">,</span> <span class="n">S</span><span class="p">),</span> <span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="o">-</span><span class="n">S</span><span class="p">))</span>  <span class="c1"># Hadamard: from certain to undecided, and back</span>
+<span class="n">X</span> <span class="o">=</span> <span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>  <span class="c1"># flip</span>
+<span class="n">Z</span> <span class="o">=</span> <span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">))</span>  <span class="c1"># leave 0 alone, turn the sign of 1</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">turn</span><span class="p">(</span><span class="n">degrees</span><span class="p">):</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">degrees</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="k">return</span> <span class="p">((</span><span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">a</span><span class="p">)),</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">a</span><span class="p">)))</span>
+
+
+<span class="c1"># everything at 000...0</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">gate</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">q</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Apply a one-qubit gate to qubit q. Qubit 0 is the leftmost digit."""</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">step</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">**</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">q</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">i</span> <span class="o">&amp;</span> <span class="n">step</span><span class="p">:</span>  <span class="c1"># i has a 0 at q, j is the same with a 1</span>
+            <span class="n">j</span> <span class="o">=</span> <span class="n">i</span> <span class="o">|</span> <span class="n">step</span>
+            <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">state</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">state</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+            <span class="n">out</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">out</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">g</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">a</span> <span class="o">+</span> <span class="n">g</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">b</span><span class="p">,</span>
+                <span class="n">g</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">a</span> <span class="o">+</span> <span class="n">g</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">b</span><span class="p">,</span>
+            <span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="c1"># flip the target where the control is 1</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">cnot</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">control</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">c</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">**</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">control</span><span class="p">),</span> <span class="mi">2</span> <span class="o">**</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">target</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="n">state</span><span class="p">[</span><span class="n">i</span> <span class="o">^</span> <span class="n">t</span><span class="p">]</span> <span class="k">if</span> <span class="n">i</span> <span class="o">&amp;</span> <span class="n">c</span> <span class="k">else</span> <span class="n">state</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">))</span>
+    <span class="p">]</span>
+
+
+<span class="c1"># the rule: chance = amplitude squared</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">chances</span><span class="p">(</span><span class="n">state</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="nb">abs</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">state</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">measure</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">times</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">got</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span><span class="o">.</span><span class="n">choices</span><span class="p">(</span>
+        <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)),</span> <span class="n">chances</span><span class="p">(</span><span class="n">state</span><span class="p">),</span> <span class="n">k</span><span class="o">=</span><span class="n">times</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="nb">format</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"0</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">b"</span><span class="p">):</span> <span class="n">got</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">got</span>
+    <span class="p">}</span>
+</pre></div>
+</figure></details>
+
+<details class="file"><summary><code>quantum/ask_once.py</code></summary><figure class="code"><figcaption>quantum/ask_once.py<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sim</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+
+<span class="c1"># A hidden function takes 0 or 1 and returns 0 or 1.</span>
+<span class="c1"># Is f(0) the same as f(1)?</span>
+<span class="n">FUNCTIONS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"always 0"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="s2">"always 1"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="s2">"copy"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">,</span>
+    <span class="s2">"opposite"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">x</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<span class="c1"># one question: turn the sign wherever f says 1</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">ask</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">state</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">a</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">**</span> <span class="n">f</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">state</span><span class="p">)]</span>
+
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">FUNCTIONS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">start</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">H</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">ask</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span>  <span class="c1"># the only question</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">answer</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">measure</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="mi">1</span><span class="p">)))</span>
+    <span class="n">verdict</span> <span class="o">=</span> <span class="s2">"same"</span> <span class="k">if</span> <span class="n">answer</span> <span class="o">==</span> <span class="s2">"0"</span> <span class="k">else</span> <span class="s2">"different"</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">&lt;10</span><span class="si">}</span><span class="s2"> one question, measured </span><span class="si">{</span><span class="n">answer</span><span class="si">}</span><span class="s2">  -&gt;  </span><span class="si">{</span><span class="n">verdict</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</figure></details>
+
+<details class="file"><summary><code>quantum/size.py</code></summary><figure class="code"><figcaption>quantum/size.py<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"qubits   numbers to store        memory"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">100</span><span class="p">):</span>
+    <span class="n">size</span> <span class="o">=</span> <span class="mi">2</span><span class="o">**</span><span class="n">n</span> <span class="o">*</span> <span class="mi">16</span>
+    <span class="n">units</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"B"</span><span class="p">,</span> <span class="s2">"KB"</span><span class="p">,</span> <span class="s2">"MB"</span><span class="p">,</span> <span class="s2">"GB"</span><span class="p">,</span> <span class="s2">"TB"</span><span class="p">,</span> <span class="s2">"PB"</span><span class="p">]</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="n">size</span> <span class="o">&gt;=</span> <span class="mi">1024</span> <span class="ow">and</span> <span class="n">k</span> <span class="o">&lt;</span> <span class="mi">5</span><span class="p">:</span>
+        <span class="n">size</span> <span class="o">/=</span> <span class="mi">1024</span>
+        <span class="n">k</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="mi">50</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2">   </span><span class="si">{</span><span class="mi">2</span><span class="o">**</span><span class="n">n</span><span class="si">:</span><span class="s2">&lt;20,</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">size</span><span class="si">:</span><span class="s2">&gt;10,.0f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">units</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2">   </span><span class="si">{</span><span class="mi">2</span><span class="o">**</span><span class="n">n</span><span class="si">:</span><span class="s2">&lt;20.0e</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">" "</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"more than all computers on Earth"</span><span class="p">)</span>
+</pre></div>
+</figure></details>
+
+<h3 id="learn-it-another-way">Learn it another way</h3>
+<ul>
+<li><a href="https://algassert.com/quirk">Quirk</a>: a circuit simulator you can drag gates into, much larger than ours</li>
+<li><a href="https://quantum.cloud.ibm.com/composer">IBM Quantum Composer</a>: the same idea, and it can send your circuit to a real machine</li>
+</ul>

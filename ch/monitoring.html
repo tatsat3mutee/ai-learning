@@ -8,7 +8,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python open/monitoring.py</figcaption><pre>everyone   before 93%   after 89%
+<figure class="out" data-run="open/monitoring.py"><figcaption>$ python open/monitoring.py</figcaption><pre>everyone   before 93%   after 89%
 English    before 93%   after 93%
 Hindi      before 91%   after 58%</pre></figure>
 
@@ -28,7 +28,7 @@ Hindi      before 91%   after 58%</pre></figure>
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python monitor/trace.py</figcaption><pre>answer question     |########################################   9.4s         
+<figure class="out" data-run="monitor/trace.py"><figcaption>$ python monitor/trace.py</figcaption><pre>answer question     |########################################   9.4s         
   rewrite question  |###                                        0.6s    350  
   search            |   #                                       0.3s         5 passages, best match 0.31
   model             |    ##########                             2.3s   6200  asked for get_order
@@ -60,7 +60,7 @@ Hindi      before 91%   after 58%</pre></figure>
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python monitor/gate.py</figcaption><pre>overall 89.0% -&gt; 91.5%   looks better
+<figure class="out" data-run="monitor/gate.py"><figcaption>$ python monitor/gate.py</figcaption><pre>overall 89.0% -&gt; 91.5%   looks better
   refunds    95% -&gt;  78%   BLOCK: fell more than 5 points
   shipping   87% -&gt;  95%   ok
   account    88% -&gt;  95%   ok</pre></figure>
@@ -90,7 +90,7 @@ Hindi      before 91%   after 58%</pre></figure>
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python monitor/canary.py</figcaption><pre>complaints   stopped (of 200 tries)   typical hour   people hit   if sent to everyone at once
+<figure class="out" data-run="monitor/canary.py"><figcaption>$ python monitor/canary.py</figcaption><pre>complaints   stopped (of 200 tries)   typical hour   people hit   if sent to everyone at once
         4%               3                    2            -                 -
         6%             194                    8           50               960
         8%             200                    2           21               320

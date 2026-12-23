@@ -1,0 +1,241 @@
+<p>Shake a coin in a closed box. Open it: heads or tails, half the time each. Shake it <strong>twice</strong> before opening. Still half and half. Shaking a shaken coin changes nothing.</p>
+<p>Now do the same with a <strong>qubit</strong>. One "shake" gives 0 or 1, half the time each. Two shakes give <strong>0 every single time</strong>.</p>
+<figure class="code"><figcaption>coin.py: shake once, shake twice<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="n">r</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="c1"># an ordinary coin: every shake forgets the past</span>
+<span class="n">shake</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">coin</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">randrange</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">once</span> <span class="o">=</span> <span class="p">[</span><span class="n">shake</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">)]</span>
+<span class="n">twice</span> <span class="o">=</span> <span class="p">[</span><span class="n">shake</span><span class="p">(</span><span class="n">shake</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">)]</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">once</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">twice</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"ordinary coin   shaken once:"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="s2">"heads"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"     "</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"shaken twice:"</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="s2">"heads   (of 1000)"</span><span class="p">)</span>
+
+<span class="n">one</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">start</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">H</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">two</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">one</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">measure</span><span class="p">(</span><span class="n">one</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)[</span><span class="s2">"0"</span><span class="p">],</span> <span class="n">measure</span><span class="p">(</span><span class="n">two</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)[</span><span class="s2">"0"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"qubit           one H:      "</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="s2">"zeros"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"     "</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"two H:       "</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="s2">"zeros"</span><span class="p">)</span>
+</pre></div>
+</figure>
+
+<figure class="out" data-run="quantum/coin.py"><figcaption>$ python quantum/coin.py</figcaption><pre>ordinary coin   shaken once: 485 heads     shaken twice: 503 heads   (of 1000)
+qubit           one H:       473 zeros     two H:        1000 zeros
+
+                 amplitude of 0, of 1
+start            +1.00  +0.00
+after one H      +0.71  +0.71
+after two H      +1.00  +0.00
+
+the way to 1 cancels: +0.50 -0.50 = 0.00</pre></figure>
+
+<p>A coin can't do that. If it were secretly 0 or 1 after the first shake, the second one would mix it up again. So something else must be going on in the box. That something is the whole subject.</p>
+<h2 id="s-two-numbers-instead-of-one">Two numbers instead of one</h2>
+<p>A coin is described by a chance: 50% heads. A qubit is described by <strong>two numbers</strong>, one for 0 and one for 1. They're called <strong>amplitudes</strong>, and they can be <strong>negative</strong>.</p>
+<p>To get the chance of an answer, square its amplitude. After one shake both are 0.71, and 0.71² = 0.5. That's the fifty-fifty.</p>
+<p>The shake is called the <strong>H gate</strong> (H for Hadamard). It does this:</p>
+<ul>
+<li>From a certain 0: make both amplitudes +0.71.</li>
+<li>From a certain 1: make them +0.71 and <strong>−0.71</strong>.</li>
+</ul>
+<p>Now follow the second shake by hand. There are two ways to end at 1:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Way</th>
+<th>Amplitude</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 → 0 → 1</td>
+<td>0.71 × 0.71 = <strong>+0.5</strong></td>
+</tr>
+<tr>
+<td>0 → 1 → 1</td>
+<td>0.71 × −0.71 = <strong>−0.5</strong></td>
+</tr>
+<tr>
+<td>together</td>
+<td><strong>0</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>They cancel. There's no way left to get 1, so you always get 0. The two ways to 0 are both +0.5 and add up to 1.</p>
+<p>This cancelling is called <strong>interference</strong>. Water waves do it, and noise-cancelling headphones do it. Ordinary chances can't, because there's no such thing as a −50% chance.</p>
+<p>If you remember one sentence about quantum computing, take this one: <em>it's about arranging that wrong answers cancel.</em></p>
+<h2 id="s-move-one-yourself">Move one yourself</h2>
+<div data-w="qubit"></div>
+
+<p>Try these three things:</p>
+<ol>
+<li>Press <strong>H</strong> once, then measure. Press <strong>H</strong> twice, then measure.</li>
+<li>Press <strong>X</strong>, then <strong>H</strong>. Look at the sign of the second number. Then <strong>H</strong> again.</li>
+<li>Drag the arrow to a place where 0 comes up about 85% of the time.</li>
+</ol>
+<p>The arrow is the qubit. Pointing up means a certain 0, pointing down a certain 1, and sideways means fifty-fifty. A gate turns the arrow. That's all a one-qubit gate ever does.</p>
+<p>(Real qubits can also turn forwards and backwards, out of the page, so the full picture is a ball, called the Bloch sphere. The circle is enough for everything in this part.)</p>
+<h2 id="s-a-minus-sign-you-cant-see">A minus sign you can't see</h2>
+<p>Two qubits, prepared differently. One has amplitudes +0.71 and +0.71, the other +0.71 and −0.71. Squaring removes the sign, so both should look the same when measured.</p>
+<figure class="code"><figcaption>sign.py: same chances, different states<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="n">plus</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">start</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">H</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">minus</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">plus</span><span class="p">,</span> <span class="n">Z</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"            amplitudes   "</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"     "</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"measured 1000 times    after one more H"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"plus"</span><span class="p">,</span> <span class="n">plus</span><span class="p">),</span> <span class="p">(</span><span class="s2">"minus"</span><span class="p">,</span> <span class="n">minus</span><span class="p">)):</span>
+    <span class="n">again</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">&lt;8</span><span class="si">}{</span><span class="n">s</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"      "</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">measure</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="mi">1000</span><span class="p">),</span> <span class="s2">" "</span><span class="p">,</span> <span class="n">measure</span><span class="p">(</span><span class="n">again</span><span class="p">,</span> <span class="mi">1000</span><span class="p">))</span>
+</pre></div>
+</figure>
+
+<figure class="out" data-run="quantum/sign.py"><figcaption>$ python quantum/sign.py</figcaption><pre>            amplitudes        measured 1000 times    after one more H
+plus    +0.71  +0.71      {&#x27;0&#x27;: 473, &#x27;1&#x27;: 527}   {&#x27;0&#x27;: 1000}
+minus   +0.71  -0.71      {&#x27;0&#x27;: 473, &#x27;1&#x27;: 527}   {&#x27;1&#x27;: 1000}</pre></figure>
+
+<p>Measured directly, you can't tell them apart. After one more H, one always gives 0 and the other always gives 1.</p>
+<p>So the sign is <strong>real information</strong>, hidden from a direct look. The <strong>Z gate</strong> changes only this sign. Quantum programs work on signs that nobody can see, and use H at the end to turn them into an answer that you can.</p>
+<h2 id="s-looking-changes-it">Looking changes it</h2>
+<p>When you measure, you get a plain 0 or 1, and the amplitudes are gone. The qubit is now simply that answer. Measure again, and you get the same one.</p>
+<p>This has consequences that surprise programmers:</p>
+<ul>
+<li><strong>You can't print a variable</strong> halfway to see what's going on. Looking ruins the run.</li>
+<li><strong>You can't copy a qubit.</strong> It's been proven impossible in general (the <em>no-cloning theorem</em>). No backups.</li>
+<li><strong>One run gives one answer.</strong> To see the chances, run the same thing a thousand times and count. Each run is called a <strong>shot</strong>.</li>
+</ul>
+<p>And a popular sentence is wrong: "a qubit is 0 and 1 at the same time, so it tries everything at once". When you look, you get <em>one</em> answer, at random. If that were all, it would be an expensive coin. The trick is to make the wrong answers cancel <strong>before</strong> you look.</p>
+<h2 id="s-interview-questions">Interview questions</h2>
+<details><summary>What is a qubit, in two sentences?</summary><div class="ans"><p>A system described by two amplitudes, one for 0 and one for 1, whose squares add up to 1. Measuring gives 0 or 1 with those squared chances, and destroys the state.</p></div></details>
+
+<details><summary>What is the difference between superposition and just not knowing?</summary><div class="ans"><p>If we only didn't know, applying H twice would still give a random result. A qubit returns to a certain 0, because its amplitudes interfere. Ordinary uncertainty has no minus signs and can't cancel.</p></div></details>
+
+<details><summary>Why can&#x27;t you debug a quantum program by printing the state?</summary><div class="ans"><p>Reading the state is a measurement, which gives one bit and destroys the amplitudes. You debug small cases on a simulator, check known inputs, and compare counts over many shots.</p></div></details>
+
+<details><summary>What does the Hadamard gate do?</summary><div class="ans"><p>It turns a certain 0 or 1 into an equal mix, with a plus or minus sign that records which one it was. Applied again, it turns the sign back into a certain answer.</p></div></details>
+
+<h2 id="s-exercises">Exercises</h2>
+<details><summary>1. In <code>coin.py</code>, start with X (so the qubit is 1), then apply H twice. What do you measure?</summary><div class="ans"><p>Always 1. H twice always brings you back to where you started. H is its own undo.</p></div></details>
+
+<details><summary>2. Which gates turn 0 into 1 without using X? Use only H and Z.</summary><div class="ans"><p>H, Z, H. H makes both signs plus, Z makes the second one minus, and H turns that into 1. You saw exactly this in <code>sign.py</code>.</p></div></details>
+
+<details><summary>3. In the box above, how would you prepare a qubit that gives 1 in 25% of the runs?</summary><div class="ans"><p>The amplitude of 1 must be 0.5, since 0.5² = 0.25. That's an arrow turned 60° from the top. In code: <code>gate(start(1), turn(60), 0)</code>.</p></div></details>
+
+<h2 id="s-in-short">In short</h2>
+<ul>
+<li>A qubit is two amplitudes. Chance = amplitude squared.</li>
+<li>Amplitudes can be negative, so ways to an answer can cancel.</li>
+<li>Gates turn the arrow. H goes between certain and undecided.</li>
+<li>A sign can't be seen directly, and still changes what happens next.</li>
+<li>Measuring gives one plain answer and ends it.</li>
+</ul>
+<h2 id="s-all-the-code">All the code</h2>
+<details class="file"><summary><code>quantum/sim.py</code></summary><figure class="code"><figcaption>quantum/sim.py<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="sd">"""A small quantum computer simulator, in plain Python.</span>
+
+<span class="sd">A state is one number (an amplitude) for each possible answer.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">random</span>
+
+<span class="n">S</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">H</span> <span class="o">=</span> <span class="p">((</span><span class="n">S</span><span class="p">,</span> <span class="n">S</span><span class="p">),</span> <span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="o">-</span><span class="n">S</span><span class="p">))</span>  <span class="c1"># Hadamard: from certain to undecided, and back</span>
+<span class="n">X</span> <span class="o">=</span> <span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>  <span class="c1"># flip</span>
+<span class="n">Z</span> <span class="o">=</span> <span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">))</span>  <span class="c1"># leave 0 alone, turn the sign of 1</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">turn</span><span class="p">(</span><span class="n">degrees</span><span class="p">):</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">degrees</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="k">return</span> <span class="p">((</span><span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">a</span><span class="p">)),</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">a</span><span class="p">)))</span>
+
+
+<span class="c1"># everything at 000...0</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">gate</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">q</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Apply a one-qubit gate to qubit q. Qubit 0 is the leftmost digit."""</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">step</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">**</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">q</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">i</span> <span class="o">&amp;</span> <span class="n">step</span><span class="p">:</span>  <span class="c1"># i has a 0 at q, j is the same with a 1</span>
+            <span class="n">j</span> <span class="o">=</span> <span class="n">i</span> <span class="o">|</span> <span class="n">step</span>
+            <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">state</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">state</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+            <span class="n">out</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">out</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">g</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">a</span> <span class="o">+</span> <span class="n">g</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">b</span><span class="p">,</span>
+                <span class="n">g</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">a</span> <span class="o">+</span> <span class="n">g</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">b</span><span class="p">,</span>
+            <span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="c1"># flip the target where the control is 1</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">cnot</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">control</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">c</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">**</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">control</span><span class="p">),</span> <span class="mi">2</span> <span class="o">**</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">target</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="n">state</span><span class="p">[</span><span class="n">i</span> <span class="o">^</span> <span class="n">t</span><span class="p">]</span> <span class="k">if</span> <span class="n">i</span> <span class="o">&amp;</span> <span class="n">c</span> <span class="k">else</span> <span class="n">state</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">))</span>
+    <span class="p">]</span>
+
+
+<span class="c1"># the rule: chance = amplitude squared</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">chances</span><span class="p">(</span><span class="n">state</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="nb">abs</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">state</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">measure</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">times</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">got</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span><span class="o">.</span><span class="n">choices</span><span class="p">(</span>
+        <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">)),</span> <span class="n">chances</span><span class="p">(</span><span class="n">state</span><span class="p">),</span> <span class="n">k</span><span class="o">=</span><span class="n">times</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="nb">format</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"0</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">b"</span><span class="p">):</span> <span class="n">got</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">got</span>
+    <span class="p">}</span>
+</pre></div>
+</figure></details>
+
+<details class="file"><summary><code>quantum/coin.py</code></summary><figure class="code"><figcaption>quantum/coin.py<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sim</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+
+<span class="n">r</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="c1"># an ordinary coin: every shake forgets the past</span>
+<span class="n">shake</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">coin</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">randrange</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">once</span> <span class="o">=</span> <span class="p">[</span><span class="n">shake</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">)]</span>
+<span class="n">twice</span> <span class="o">=</span> <span class="p">[</span><span class="n">shake</span><span class="p">(</span><span class="n">shake</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">)]</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">once</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">twice</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"ordinary coin   shaken once:"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="s2">"heads"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"     "</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"shaken twice:"</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="s2">"heads   (of 1000)"</span><span class="p">)</span>
+
+<span class="n">one</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">start</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">H</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">two</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">one</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">measure</span><span class="p">(</span><span class="n">one</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)[</span><span class="s2">"0"</span><span class="p">],</span> <span class="n">measure</span><span class="p">(</span><span class="n">two</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)[</span><span class="s2">"0"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"qubit           one H:      "</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="s2">"zeros"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"     "</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"two H:       "</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="s2">"zeros"</span><span class="p">)</span>
+<span class="n">show</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="s2">"  "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">a</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">s</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">                 amplitude of 0, of 1"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"start           "</span><span class="p">,</span> <span class="n">show</span><span class="p">(</span><span class="n">start</span><span class="p">(</span><span class="mi">1</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"after one H     "</span><span class="p">,</span> <span class="n">show</span><span class="p">(</span><span class="n">one</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"after two H     "</span><span class="p">,</span> <span class="n">show</span><span class="p">(</span><span class="n">two</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="s2">"</span><span class="se">\n</span><span class="s2">the way to 1 cancels:"</span><span class="p">,</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">S</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">S</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="o">-</span><span class="n">S</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">S</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">S</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">S</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</figure></details>
+
+<details class="file"><summary><code>quantum/sign.py</code></summary><figure class="code"><figcaption>quantum/sign.py<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sim</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+
+<span class="n">plus</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">start</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">H</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">minus</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">plus</span><span class="p">,</span> <span class="n">Z</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"            amplitudes   "</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"     "</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"measured 1000 times    after one more H"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"plus"</span><span class="p">,</span> <span class="n">plus</span><span class="p">),</span> <span class="p">(</span><span class="s2">"minus"</span><span class="p">,</span> <span class="n">minus</span><span class="p">)):</span>
+    <span class="n">again</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">&lt;8</span><span class="si">}{</span><span class="n">s</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"      "</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">measure</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="mi">1000</span><span class="p">),</span> <span class="s2">" "</span><span class="p">,</span> <span class="n">measure</span><span class="p">(</span><span class="n">again</span><span class="p">,</span> <span class="mi">1000</span><span class="p">))</span>
+</pre></div>
+</figure></details>
+
+<h3 id="learn-it-another-way">Learn it another way</h3>
+<ul>
+<li>3Blue1Brown, <a href="https://www.3blue1brown.com/lessons/grover/">But what is quantum computing?</a> (video, 36 minutes): the best single video to start with</li>
+<li>IBM, <a href="https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information">Basics of quantum information</a>: a full free course by John Watrous, with videos and proper maths</li>
+</ul>

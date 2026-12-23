@@ -11,7 +11,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python open/kv-cache.py</figcaption><pre>words processed without notes:  219,900
+<figure class="out" data-run="open/kv-cache.py"><figcaption>$ python open/kv-cache.py</figcaption><pre>words processed without notes:  219,900
 words processed with notes:       1,199   (183 times less work)
 the notes take 128 KB per word, so 1,200 words need 157 MB</pre></figure>
 
@@ -107,7 +107,7 @@ total work saved: 13.4x less with the cache
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python kv/size.py</figcaption><pre>an 8B model: 32 layers, 128 numbers per head, 16 bits each
+<figure class="out" data-run="kv/size.py"><figcaption>$ python kv/size.py</figcaption><pre>an 8B model: 32 layers, 128 numbers per head, 16 bits each
   every head has its own (32)     512 KB per token    4.19 GB for 8,000 tokens
   shared by groups (8)            128 KB per token    1.05 GB for 8,000 tokens
   one for all (1)                  16 KB per token    0.13 GB for 8,000 tokens
@@ -129,6 +129,8 @@ how many conversations fit on a 24 GB card?
 
 <p>At 16 bits the model takes most of the card, and only 5 people with 8,000 tokens each fit. At 4 bits, 16 do. That's the second, less obvious reason to shrink a model: <strong>the space you free becomes room for people.</strong> And a few very long conversations can crowd out dozens of short ones.</p>
 <figure class="fig"><svg viewBox="0 0 360 216" role="img" aria-label="Diagram"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" class="mk"/></marker><marker id="aht" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" class="mkt"/></marker><marker id="ahr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" class="mkr"/></marker></defs><line x1="36" y1="172" x2="348" y2="172" class="lm"/><line x1="36" y1="14" x2="36" y2="172" class="lm"/><path d="M36.0,172.0L38.6,171.5L41.2,170.9L43.8,170.4L46.4,169.8L49.0,169.3L51.6,168.7L54.2,168.2L56.8,167.6L59.4,167.1L62.0,166.5L64.6,166.0L67.2,165.4L69.8,164.9L72.4,164.3L75.0,163.8L77.6,163.2L80.2,162.7L82.8,162.1L85.4,161.6L88.0,161.0L90.6,160.5L93.2,159.9L95.8,159.4L98.4,158.8L101.0,158.3L103.6,157.7L106.2,157.2L108.8,156.6L111.4,156.1L114.0,155.5L116.6,155.0L119.2,154.4L121.8,153.9L124.4,153.3L127.0,152.8L129.6,152.3L132.2,151.7L134.8,151.2L137.4,150.6L140.0,150.1L142.6,149.5L145.2,149.0L147.8,148.4L150.4,147.9L153.0,147.3L155.6,146.8L158.2,146.2L160.8,145.7L163.4,145.1L166.0,144.6L168.6,144.0L171.2,143.5L173.8,142.9L176.4,142.4L179.0,141.8L181.6,141.3L184.2,140.7L186.8,140.2L189.4,139.6L192.0,139.1L194.6,138.5L197.2,138.0L199.8,137.4L202.4,136.9L205.0,136.3L207.6,135.8L210.2,135.2L212.8,134.7L215.4,134.1L218.0,133.6L220.6,133.0L223.2,132.5L225.8,132.0L228.4,131.4L231.0,130.9L233.6,130.3L236.2,129.8L238.8,129.2L241.4,128.7L244.0,128.1L246.6,127.6L249.2,127.0L251.8,126.5L254.4,125.9L257.0,125.4L259.6,124.8L262.2,124.3L264.8,123.7L267.4,123.2L270.0,122.6L272.6,122.1L275.2,121.5L277.8,121.0L280.4,120.4L283.0,119.9L285.6,119.3L288.2,118.8L290.8,118.2L293.4,117.7L296.0,117.1L298.6,116.6L301.2,116.0L303.8,115.5L306.4,114.9L309.0,114.4L311.6,113.8L314.2,113.3L316.8,112.8L319.4,112.2L322.0,111.7L324.6,111.1L327.2,110.6L329.8,110.0L332.4,109.5L335.0,108.9L337.6,108.4L340.2,107.8L342.8,107.3L345.4,106.7L348.0,106.2" class="s1"/><path d="M36.0,172.0L38.6,167.6L41.2,163.2L43.8,158.8L46.4,154.4L49.0,150.1L51.6,145.7L54.2,141.3L56.8,136.9L59.4,132.5L62.0,128.1L64.6,123.7L67.2,119.3L69.8,114.9L72.4,110.6L75.0,106.2L77.6,101.8L80.2,97.4L82.8,93.0L85.4,88.6L88.0,84.2L90.6,79.8L93.2,75.4L95.8,71.1L98.4,66.7L101.0,62.3L103.6,57.9L106.2,53.5L108.8,49.1L111.4,44.7L114.0,40.3L116.6,35.9L119.2,31.6L121.8,27.2L124.4,22.8L127.0,18.4L129.6,14.0" class="s4"/><line x1="36" y1="200" x2="54" y2="200" class="s1"/><text x="59" y="204" class="tm" text-anchor="start">GQA, 8 KV heads</text><line x1="192" y1="200" x2="210" y2="200" class="s4"/><text x="215" y="204" class="tm" text-anchor="start">full MHA, 64 heads</text><text x="192" y="188" class="tm" text-anchor="middle">context length (thousands of tokens), 80-layer 70B-class model, BF16</text><text x="122" y="171.54166666666669" class="tm" text-anchor="start">2.5 GiB at 8k</text><circle cx="114" cy="155.54166666666669" r="4" class="c1"/></svg><figcaption>The cache grows in a straight line with the text. Sharing makes the line flatter.</figcaption></figure>
+
+<div data-w="memfit"></div>
 
 <h2 id="s-the-empty-seats-problem">The empty seats problem</h2>
 <p>You don't know in advance how long an answer will be. The first servers reserved space for the longest possible one. If the limit was 4,000 tokens and the answer took 200, then 95% of the space sat empty while others waited.</p>

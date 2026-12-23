@@ -9,7 +9,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python open/serving.py</figcaption><pre>average: 1.0 s     half of people wait less than 0.6 s
+<figure class="out" data-run="open/serving.py"><figcaption>$ python open/serving.py</figcaption><pre>average: 1.0 s     half of people wait less than 0.6 s
 1 in 50 waits more than 11 s     the unluckiest waited 19 s</pre></figure>
 
 <p>Half of the people waited 0.6 seconds. A few waited more than ten, and the average of one second describes neither group. Nobody writes to support about the average. They write about the worst ones.</p>
@@ -111,7 +111,7 @@ SLO met by 179/200 requests -&gt; goodput 2.54 requests/s
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python serve/load_test.py</figcaption><pre>one after another    p50  0.05 s   p95  0.05 s   p99  0.05 s   waited over 1 s: 1
+<figure class="out" data-run="serve/load_test.py"><figcaption>$ python serve/load_test.py</figcaption><pre>one after another    p50  0.05 s   p95  0.05 s   p99  0.05 s   waited over 1 s: 1
 people keep coming   p50  0.05 s   p95  7.55 s   p99  9.55 s   waited over 1 s: 180</pre></figure>
 
 <p>The polite test reports a p99 of 0.05 seconds. Perfect! It noticed a single slow request, because it politely stopped sending while the server was stuck.</p>

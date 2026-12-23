@@ -35,6 +35,8 @@ Read each row from left to right; the answer is near 0.43.
 
 So when training goes wrong, change the learning rate first.
 
+@widget fit
+
 ### Which examples do you look at?
 
 Our loop looks at every example before each step. With a billion examples that's hopeless. In practice you take a small random handful, a **mini-batch**, and step using that. The direction is a little wrong each time and right on average, and you take thousands of steps in the time one full pass would need.

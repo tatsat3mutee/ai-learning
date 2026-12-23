@@ -14,7 +14,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python open/learning.py</figcaption><pre>step 0: rent = 0.000 × size   average miss 30.60 thousand
+<figure class="out" data-run="open/learning.py"><figcaption>$ python open/learning.py</figcaption><pre>step 0: rent = 0.000 × size   average miss 30.60 thousand
 step 1: rent = 0.233 × size   average miss 14.26 thousand
 step 2: rent = 0.342 × size   average miss  6.66 thousand
 step 3: rent = 0.392 × size   average miss  3.13 thousand
@@ -42,7 +42,7 @@ a new flat of 60 m²: about 26 thousand</pre></figure>
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python learning/line.py</figcaption><pre>rent = 0.5 × size + 0    misses [2.0, 3.5, 4.0, 6.5, 6.0]        error  22.10
+<figure class="out" data-run="learning/line.py"><figcaption>$ python learning/line.py</figcaption><pre>rent = 0.5 × size + 0    misses [2.0, 3.5, 4.0, 6.5, 6.0]        error  22.10
 rent = 0.4 × size + 0    misses [-2.0, -2.0, -3.0, -2.0, -4.0]   error   7.40
 rent = 0.4 × size + 3    misses [1.0, 1.0, 0.0, 1.0, -1.0]       error   0.80
 rent = 0.43 × size + 0.5  misses [-0.3, 0.1, -0.4, 1.0, -0.5]     error   0.32
@@ -70,7 +70,7 @@ best line: rent = 0.427 × size + 0.73   error 0.32</pre></figure>
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python learning/steps.py</figcaption><pre>rate 0.00002:   0.000    0.047    0.088    0.126    0.159    0.189    0.215
+<figure class="out" data-run="learning/steps.py"><figcaption>$ python learning/steps.py</figcaption><pre>rate 0.00002:   0.000    0.047    0.088    0.126    0.159    0.189    0.215
 rate 0.00010:   0.000    0.233    0.342    0.392    0.416    0.427    0.432
 rate 0.00030:   0.000    0.700    0.277    0.533    0.378    0.472    0.415
 rate 0.00040:   0.000    0.934   -0.131    1.083   -0.301    1.276   -0.521</pre></figure>
@@ -83,6 +83,8 @@ rate 0.00040:   0.000    0.934   -0.131    1.083   -0.301    1.276   -0.521</pre
 <li><strong>Far too large:</strong> each jump lands further away than the last. In a real run you'll see the loss climb and then turn into <code>NaN</code>.</li>
 </ul>
 <p>So when training goes wrong, change the learning rate first.</p>
+<div data-w="fit"></div>
+
 <h3 id="which-examples-do-you-look-at">Which examples do you look at?</h3>
 <p>Our loop looks at every example before each step. With a billion examples that's hopeless. In practice you take a small random handful, a <strong>mini-batch</strong>, and step using that. The direction is a little wrong each time and right on average, and you take thousands of steps in the time one full pass would need.</p>
 <figure class="fig"><svg viewBox="0 0 360 210" role="img" aria-label="Diagram"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" class="mk"/></marker><marker id="aht" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" class="mkt"/></marker><marker id="ahr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" class="mkr"/></marker></defs><ellipse cx="230" cy="100" rx="120" ry="72" class="lm"/><ellipse cx="230" cy="100" rx="88" ry="54" class="lm"/><ellipse cx="230" cy="100" rx="56" ry="36" class="lm"/><ellipse cx="230" cy="100" rx="24" ry="18" class="lm"/><circle cx="230" cy="100" r="4" class="c3"/><path d="M60 170 L100 150 L150 128 L196 110 L228 101" class="s1"/><path d="M60 170 L84 140 L96 172 L128 128 L134 150 L164 104 L176 126 L204 100 L214 112 L226 98" class="s4"/><path d="M60 170 L92 150 L112 150 L142 124 L164 122 L190 104 L210 106 L228 100" class="s2"/><line x1="24" y1="196" x2="42" y2="196" class="s1"/><text x="46" y="200" class="tm" text-anchor="start">batch</text><line x1="100" y1="196" x2="118" y2="196" class="s4"/><text x="122" y="200" class="tm" text-anchor="start">stochastic</text><line x1="196" y1="196" x2="214" y2="196" class="s2"/><text x="218" y="200" class="tm" text-anchor="start">mini-batch</text><text x="180" y="14" class="tm" text-anchor="middle">paths toward the minimum of the loss surface</text></svg><figcaption>All examples (smooth), one example (jumpy), a small batch (in between).</figcaption></figure>
@@ -106,7 +108,7 @@ rate 0.00040:   0.000    0.934   -0.131    1.083   -0.301    1.276   -0.521</pre
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python learning/yes_no.py</figcaption><pre>score -4 -&gt; 0.02
+<figure class="out" data-run="learning/yes_no.py"><figcaption>$ python learning/yes_no.py</figcaption><pre>score -4 -&gt; 0.02
 score -1 -&gt; 0.27
 score  0 -&gt; 0.50
 score  1 -&gt; 0.73
@@ -148,7 +150,7 @@ it happened, and you had said   1%: penalty 4.61</pre></figure>
 </figure>
 
 <p><code>mixed</code> is 0 when everyone in a group is the same and 0.5 when it's half and half. (It's called Gini impurity.) After that, each side repeats the same thing until its group is pure.</p>
-<figure class="out"><figcaption>$ python learning/tree.py</figcaption><pre>before any question: 0.48
+<figure class="out" data-run="learning/tree.py"><figcaption>$ python learning/tree.py</figcaption><pre>before any question: 0.48
 after the best one:  0.16
 
 months here under 20?
@@ -184,7 +186,7 @@ months here under 20?
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python learning/forest.py</figcaption><pre>one deep tree    seen  0.22   new  2.50
+<figure class="out" data-run="learning/forest.py"><figcaption>$ python learning/forest.py</figcaption><pre>one deep tree    seen  0.22   new  2.50
 forest of 60     seen  0.34   new  1.46
 boosting   1     seen  5.44   new  5.99
 boosting  10     seen  3.47   new  4.02

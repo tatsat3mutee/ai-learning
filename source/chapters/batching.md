@@ -14,6 +14,8 @@ The gain depends on how *different* the answers are. If everyone wrote exactly 1
 
 @old inf-batching Time goes to the right. Empty cells are wasted hardware.
 
+@widget seats
+
 "Fits" has two meanings, and the previous chapter explains why: there must be a free seat **and** enough free memory for the notes. In real engines memory usually runs out first.
 
 ## How full is too full?

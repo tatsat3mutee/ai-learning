@@ -62,7 +62,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python context/window.py</figcaption><pre>What the final turn sends:
+<figure class="out" data-run="context/window.py"><figcaption>$ python context/window.py</figcaption><pre>What the final turn sends:
   result      18,839 tokens  ####################################     90.1%
   reasoning    1,024 tokens  ##                                        4.9%
   tools          860 tokens  ##                                        4.1%
@@ -105,7 +105,7 @@ Sum over all 24 turns: 255,491 input tokens</pre></figure>
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python context/assemble.py</figcaption><pre>budget 16,000: 20,915 -&gt; 15,272 tokens, 8 old results stubbed, fits
+<figure class="out" data-run="context/assemble.py"><figcaption>$ python context/assemble.py</figcaption><pre>budget 16,000: 20,915 -&gt; 15,272 tokens, 8 old results stubbed, fits
 budget  8,000: 20,915 -&gt; 7,283 tokens, 17 old results stubbed, fits
 budget  4,000: 20,915 -&gt; 3,811 tokens, 20 old results stubbed, fits
 
@@ -141,7 +141,7 @@ Untouched: system prompt, tools, task, and turns 22-24</pre></figure>
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python context/compact.py</figcaption><pre>Before: 20,915 tokens in 51 messages.  After: 2,571 tokens in 12 messages.
+<figure class="out" data-run="context/compact.py"><figcaption>$ python context/compact.py</figcaption><pre>Before: 20,915 tokens in 51 messages.  After: 2,571 tokens in 12 messages.
 
 Summary of turns 1-20:
 - Files read: api/routes.py, billing/discounts.py, billing/invoice.py, billing/tax.py, tests/test_invoice.py
@@ -280,7 +280,7 @@ Re-read any file before editing it; earlier contents may be out of date.
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python context/repomap.py</figcaption><pre>Task: the edit tool should refuse an ambiguous match
+<figure class="out" data-run="context/repomap.py"><figcaption>$ python context/repomap.py</figcaption><pre>Task: the edit tool should refuse an ambiguous match
 Top files: edits.py, tools.py, mcp_client.py
 Map: 205 tokens instead of 10,497 for all 21 files
 
@@ -430,9 +430,9 @@ agent_loop/loop_v1.py:
 </pre></div>
 </figure></div></details>
 
-<figure class="out"><figcaption>$ python context/exercises.py</figcaption><pre>Facts lost by compaction: none
+<figure class="out" data-run="context/exercises.py"><figcaption>$ python context/exercises.py</figcaption><pre>Facts lost by compaction: none
 
-The sub-agent read 52,496 tokens; the main agent receives 18:
+The sub-agent read 54,588 tokens; the main agent receives 18:
 toolbox/sandbox.py:12: resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
 
 # Notes

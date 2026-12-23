@@ -64,7 +64,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python transformer/by_hand.py</figcaption><pre>red    score 0   share 0.05
+<figure class="out" data-run="transformer/by_hand.py"><figcaption>$ python transformer/by_hand.py</figcaption><pre>red    score 0   share 0.05
 blue   score 4   share 0.77
 green  score 2   share 0.19
 result: [0.05 0.77 0.19]</pre></figure>
@@ -107,7 +107,7 @@ result: [0.05 0.77 0.19]</pre></figure>
 
 <h2 id="s-why-one-layer-isnt-enough">Why one layer isn't enough</h2>
 <p>Train the model with parts switched off and compare:</p>
-<figure class="out"><figcaption>$ python transformer/ladder.py</figcaption><pre>guessing among the three colours in the puzzle would score 33%
+<figure class="out" data-run="transformer/ladder.py"><figcaption>$ python transformer/ladder.py</figcaption><pre>guessing among the three colours in the puzzle would score 33%
 
 sees only the last word     16%
 averages all past words     34%
@@ -123,7 +123,7 @@ attention, two layers      100%</pre></figure>
 <figure class="fig"><svg viewBox="0 0 400 220" role="img" aria-label="Layer one ties colours to things; layer two looks up the answer"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" class="mk"/></marker><marker id="aht" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" class="mkt"/></marker><marker id="ahr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" class="mkr"/></marker></defs><text x="10" y="14" class="tb" text-anchor="start">Layer 1: each colour finds out whose colour it is</text><rect x="8" y="66" width="50" height="26" rx="5" class="c1"/><text x="33" y="83" class="t" text-anchor="middle">key</text><rect x="63" y="66" width="50" height="26" rx="5" class="c1"/><text x="88" y="83" class="t" text-anchor="middle">red</text><rect x="118" y="66" width="50" height="26" rx="5" class="c1"/><text x="143" y="83" class="t" text-anchor="middle">door</text><rect x="173" y="66" width="50" height="26" rx="5" class="c1"/><text x="198" y="83" class="t" text-anchor="middle">blue</text><rect x="228" y="66" width="50" height="26" rx="5" class="c1"/><text x="253" y="83" class="t" text-anchor="middle">cup</text><rect x="283" y="66" width="50" height="26" rx="5" class="c1"/><text x="308" y="83" class="t" text-anchor="middle">green</text><rect x="338" y="66" width="50" height="26" rx="5" class="bx"/><text x="363" y="83" class="t" text-anchor="middle">door</text><path d="M88 64 C88 41 33 41 33 64" class="s1" style="stroke-width:4"/><path d="M198 64 C198 41 143 41 143 64" class="s1" style="stroke-width:4.2"/><path d="M308 64 C308 41 253 41 253 64" class="s1" style="stroke-width:4"/><text x="10" y="114" class="tb" text-anchor="start">Layer 2: the question finds the colour that belongs to a door</text><rect x="8" y="166" width="50" height="26" rx="5" class="bx"/><text x="33" y="183" class="t" text-anchor="middle">key</text><rect x="63" y="166" width="50" height="26" rx="5" class="bx"/><text x="88" y="183" class="t" text-anchor="middle">red</text><rect x="118" y="166" width="50" height="26" rx="5" class="bx"/><text x="143" y="183" class="t" text-anchor="middle">door</text><rect x="173" y="166" width="50" height="26" rx="5" class="c1"/><text x="198" y="183" class="t" text-anchor="middle">blue</text><rect x="228" y="166" width="50" height="26" rx="5" class="bx"/><text x="253" y="183" class="t" text-anchor="middle">cup</text><rect x="283" y="166" width="50" height="26" rx="5" class="bx"/><text x="308" y="183" class="t" text-anchor="middle">green</text><rect x="338" y="166" width="50" height="26" rx="5" class="c1"/><text x="363" y="183" class="t" text-anchor="middle">door</text><path d="M363 164 C363 123 198 123 198 164" class="s1" style="stroke-width:5"/><text x="200" y="212" class="tm" text-anchor="middle">Shares from the trained model: 89%, 92%, 85% above; 92% below</text></svg><figcaption>Two looks, one after the other. Neither can solve the puzzle alone.</figcaption></figure>
 
 <p>That isn't a story about what the model might do. We can open the trained model and read the shares:</p>
-<figure class="out"><figcaption>$ python transformer/look.py</figcaption><pre>Layer 1, each colour:
+<figure class="out" data-run="transformer/look.py"><figcaption>$ python transformer/look.py</figcaption><pre>Layer 1, each colour:
   red    looks at  key 89%  red 11%
   blue   looks at  key 4%  red 1%  door 92%  blue 3%
   green  looks at  key 1%  red 1%  door 1%  blue 1%  cup 85%  green 11%
@@ -162,7 +162,7 @@ Answer: blue 99.9%, green 0.0%, red 0.0%</pre></figure>
 <p>The rule has a valuable side effect. What the model works out for the first thousand words can't depend on word 1,001, so it can be stored and reused. That's what makes the KV cache and prompt caching possible.</p>
 <h3 id="dividing-by-the-square-root">Dividing by the square root</h3>
 <p>Scores are sums, and longer vectors make bigger sums. Big scores push softmax to an extreme where one word gets everything. The model then has no reason to try looking elsewhere, and learning stalls.</p>
-<figure class="out"><figcaption>$ python transformer/scaling.py</figcaption><pre>numbers per vector   top share, not scaled   top share, scaled
+<figure class="out" data-run="transformer/scaling.py"><figcaption>$ python transformer/scaling.py</figcaption><pre>numbers per vector   top share, not scaled   top share, scaled
                  4                     49%                 31%
                 64                     86%                 31%
               1024                     97%                 32%</pre></figure>
@@ -170,7 +170,7 @@ Answer: blue 99.9%, green 0.0%, red 0.0%</pre></figure>
 <p>Without scaling, the winner's share climbs to 97% before any learning has happened. Dividing by the square root of the vector's length keeps it steady at any size.</p>
 <h3 id="word-order">Word order</h3>
 <p>Attention itself has no idea of order. It compares a query with a set of keys, and a set has no first or last.</p>
-<figure class="out"><figcaption>$ python transformer/order.py</figcaption><pre>places added: False  same result for both sentences: True
+<figure class="out" data-run="transformer/order.py"><figcaption>$ python transformer/order.py</figcaption><pre>places added: False  same result for both sentences: True
 places added: True   same result for both sentences: False</pre></figure>
 
 <p>Without places, "dog bites man" and "man bites dog" are the same to the last word. Adding the place vectors separates them. Newer models use a neater method, <strong>rotary positions</strong> (RoPE), which turns the queries and keys by an angle that depends on their place. What matters then is how far apart two words are, not where they stand in the text.</p>
@@ -202,7 +202,7 @@ places added: True   same result for both sentences: False</pre></figure>
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python transformer/size.py</figcaption><pre>Llama 3.1 8B: 8,030,261,248 weights
+<figure class="out" data-run="transformer/size.py"><figcaption>$ python transformer/size.py</figcaption><pre>Llama 3.1 8B: 8,030,261,248 weights
 
 prompt length   pairs of words compared, per head and layer
         1,000          500,500
@@ -314,7 +314,7 @@ prompt length   pairs of words compared, per head and layer
 </pre></div>
 </figure></div></details>
 
-<figure class="out"><figcaption>$ python transformer/exercises.py</figcaption><pre>door     [0.05 0.77 0.19]
+<figure class="out" data-run="transformer/exercises.py"><figcaption>$ python transformer/exercises.py</figcaption><pre>door     [0.05 0.77 0.19]
 key      [0.77 0.05 0.19]
 no idea  [0.33 0.33 0.33]
 [[1.   0.   0.   0.  ]

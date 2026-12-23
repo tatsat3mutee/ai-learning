@@ -27,7 +27,7 @@
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python quant/quantize.py</figcaption><pre>weights  [ 0.42 -0.07  0.91 -0.63]
+<figure class="out" data-run="quant/quantize.py"><figcaption>$ python quant/quantize.py</figcaption><pre>weights  [ 0.42 -0.07  0.91 -0.63]
 stored   [ 3 -1  7 -5]  scale 0.130
 restored [ 0.39 -0.13  0.91 -0.65]
 
@@ -65,7 +65,7 @@ relative error on 262,144 weights with 20 large ones
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python quant/real.py</figcaption><pre>2,544 weights, trained on the door-and-key puzzle
+<figure class="out" data-run="quant/real.py"><figcaption>$ python quant/real.py</figcaption><pre>2,544 weights, trained on the door-and-key puzzle
 
               one scale per table   one scale per 8 weights
  32 bits            100.0%                  100.0%
@@ -87,6 +87,8 @@ relative error on 262,144 weights with 20 large ones
 <p><strong>Small groups move the cliff.</strong> With one scale per 8 weights, 2 bits still gives 84%.</p>
 <p>The lower part shrinks only one piece at a time. The word table is the most sensitive here. In larger models it's often the first and last layers, and good formats keep those at higher precision.</p>
 <p>Be careful with one conclusion: this model is tiny and its job is easy. A large model on hard work has less room to spare. The <em>shape</em> of the result, flat and then a cliff, is what to remember.</p>
+<div data-w="bits"></div>
+
 <h3 id="reading-the-names">Reading the names</h3>
 <div class="scroll"><table>
 <thead>
@@ -140,7 +142,7 @@ relative error on 262,144 weights with 20 large ones
 </pre></div>
 </figure>
 
-<figure class="out"><figcaption>$ python quant/fit.py</figcaption><pre>a laptop with 16 GB, 5 GB of it in use, reading 100 GB per second
+<figure class="out" data-run="quant/fit.py"><figcaption>$ python quant/fit.py</figcaption><pre>a laptop with 16 GB, 5 GB of it in use, reading 100 GB per second
                             weights   notes    left    at most
 3B model   16 bits, 8k text     6.4     0.9     3.7     16 tokens/s
 3B model    8 bits, 8k text     3.2     0.9     6.9     31 tokens/s

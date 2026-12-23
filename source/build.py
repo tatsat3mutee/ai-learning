@@ -21,6 +21,8 @@ def old(i):
     if not OLD: OLD.update({t['id']:t for t in json.loads((B/'lessons.json').read_text())})
     return OLD[i]
 OLD={}
+def RUN(p):
+    f=B/'runnable.json'; return f' data-run="{html.escape(p)}"' if f.exists() and p in json.loads(f.read_text()) else ''
 def build(name, code):
     src=re.sub(r'^@include (\S+)$',lambda m:(B/f'chapters/{m[1]}.md').read_text().strip(),(B/f'chapters/{name}.md').read_text(),flags=re.M); plain=[]; blocks=[]; out=[]; det=False
     def stash(h): blocks.append(h); return f'\n\n<div data-b="{len(blocks)-1}"></div>\n\n'
@@ -43,7 +45,7 @@ def build(name, code):
             emit(stash(f'<figure class="code"><figcaption>{html.escape(cap[0] if cap else ref.split('#')[0])}<button class="cp" type="button">Copy</button></figcaption>{highlight(c,PythonLexer(),HtmlFormatter(nowrap=False))}</figure>'))
             plain.append(f'```python\n# {cap[0] if cap else ref}\n{c}\n```')
         elif line.startswith('@run '):
-            o=run(line[5:],code); emit(stash(f'<figure class="out"><figcaption>$ python {html.escape(line[5:])}</figcaption><pre>{html.escape(o)}</pre></figure>'))
+            o=run(line[5:],code); emit(stash(f'<figure class="out"{RUN(line[5:])}><figcaption>$ python {html.escape(line[5:])}</figcaption><pre>{html.escape(o)}</pre></figure>'))
             plain.append(f'```\n$ python {line[5:]}\n{o}\n```')
         elif line.startswith('@files'):
             for f in line.split()[1:] or ('types_.py','scripted.py','demo_repo.py','show.py','loop_v1.py','break_v1.py','tools.py','loop.py','run_good.py','break_v2.py','cost.py','chat_api.py','use_real_model.py','exercises.py'):

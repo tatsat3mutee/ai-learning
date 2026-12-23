@@ -1,24 +1,24 @@
 # (id, title, one line, chapter file or None, old lessons merged in, lessons whose exercises only are kept)
 PARTS=[
-("Basics","Enough machine learning to understand everything after it",[
+("Basics","How machines learn, and what is inside a language model",[
  ("learning","How machines learn from data","Lines and trees: the ideas under every model","learning","",""),
  ("networks","Neural networks and training","Layers, loss, backpropagation and why training goes wrong","networks","",""),
  ("measuring","Measuring a model honestly","Leaks, overfitting, and choosing the right score","measuring","",""),
  ("tokens","Tokens and embeddings","How text becomes numbers, and numbers become meaning","tokens","",""),
- ("transformer","The transformer, step by step","How a model looks back through your text to find what matters","transformer","","")]),
-("Agents","Build a coding agent, one ability at a time",[
+ ("transformer","The transformer, step by step","How a model looks back through your text to find what matters","transformer","",""),
  ("api","Model APIs and structured output","One call, done properly, with data you can trust","api","",""),
- ("reasoning","Reasoning models","Models that think before they answer: when it helps and what it costs","reasoning","",""),
+ ("reasoning","Reasoning models","Models that think before they answer: when it helps and what it costs","reasoning","","")]),
+("Agents","Build a coding agent, one ability at a time",[
  ("agent-loop","The agent loop","Build it from nothing, break it, make it reliable","agent-loop","",""),
  ("tools","Tools, MCP and a safe shell","Give the agent hands without giving it the keys","tools","",""),
  ("context","Context engineering","Decide what the model sees, and what it costs","context","",""),
+ ("coding-tools","Working with AI coding tools","Say what you want, check what you got, and keep learning","coding-tools","",""),
  ("retrieval","Retrieval: finding the right text","From raw documents to the five passages that matter","retrieval","",""),
  ("grounding","Grounded answers with sources","Answers that cite, check themselves, and admit gaps","grounding","",""),
  ("memory","Memory and long-running tasks","Survive crashes, restarts and next week","memory","",""),
  ("multi-agent","Workflows and multiple agents","When more agents help, and when they only cost more","multi-agent","",""),
  ("a2a","Agents that hire other agents","Working with an agent from another company, safely","a2a","",""),
- ("computer-use","Browser and computer agents","Agents that click and type, and when not to use them","computer-use","",""),
- ("coding-tools","Working with AI coding tools","Say what you want, check what you got, and keep learning","coding-tools","","")]),
+ ("computer-use","Browser and computer agents","Agents that click and type, and when not to use them","computer-use","","")]),
 ("Trust","Prove it works, and that it is safe",[
  ("error-analysis","Error analysis and a first eval set","Read what it did before you measure anything","error-analysis","",""),
  ("graders","Graders and model judges","Automatic marking you have checked yourself","graders","",""),
@@ -36,6 +36,12 @@ PARTS=[
  ("scaling","Scaling, cost, and API or self-host","Big models, big bills, and how to shrink both","scaling","",""),
  ("fine-tuning","Fine-tuning a small model","When to train, how to do it, and proving it helped","fine-tuning","",""),
  ("system-design","System design interviews","Put all of it together in 45 minutes","system-design","","")]),
+("Quantum","A first look, from zero",[
+ ("qubits","What a qubit is","A coin that remembers how it was shaken","qubits","",""),
+ ("circuits","Quantum circuits","Ask one question about two answers","circuits","",""),
+ ("entanglement","Entanglement","Two qubits that agree without talking","entanglement","",""),
+ ("quantum-search","Quantum search","Find one door in a million with 785 questions","quantum-search","",""),
+ ("quantum-today","Quantum today","What works, what doesn't, and what to do about encryption","quantum-today","","")]),
 ]
 LEAD={
 "learning":"""A normal program follows rules you wrote. A machine learning program works out the rules from examples. That is the entire idea, and everything from a straight line to a chat model is a variation on it: make a guess, measure how wrong it is, adjust, repeat.
@@ -114,6 +120,11 @@ RECAP={
 
 # Learning layer: level (1 start here, 2 core, 3 deeper), chapters to read first, and what the reader can do afterwards.
 META={
+"qubits":(1,[],["Describe a qubit by its two amplitudes","Explain interference with a two-step example","Say why measuring ends the calculation"]),
+"circuits":(1,["qubits"],["Read and build a small quantum circuit","Explain how one question can compare two answers","Say why simulating many qubits is hard"]),
+"entanglement":(2,["circuits"],["Create an entangled pair","Explain why it isn't decided in advance","Correct the myth about faster-than-light messages"]),
+"quantum-search":(2,["circuits"],["Follow Grover's search round by round","Say how large the gain really is","Judge which problems could profit"]),
+"quantum-today":(2,["entanglement","quantum-search"],["Explain why errors are the real limit","Start an encryption inventory for your team","Run a circuit in Qiskit"]),
 "learning":(1,[],["Explain how a model learns: guess, measure the error, adjust","Fit a straight line by hand and with gradient descent","Choose between linear models, trees and boosted trees for a table of data"]),
 "networks":(1,["learning"],["Follow numbers through a small network, layer by layer","Explain what backpropagation computes and why it is fast","Spot vanishing gradients and overfitting, and name the usual fix for each"]),
 "measuring":(1,["learning"],["Split data so the test set really is unseen","Pick the right score for a task: accuracy, precision, recall or error","Tell overfitting from underfitting by reading two curves"]),
@@ -159,6 +170,11 @@ PLAN=[]
 
 # How long each chapter stays true. "lasts": fundamentals; "yearly": practice moves, recheck once a year; "fast": names products or numbers that change within months.
 LIFE={
+"qubits":("lasts","The physics is settled. Nothing here will change."),
+"circuits":("lasts","Gates and circuits are standard. Only the tools around them change."),
+"entanglement":("lasts","Tested in experiments for fifty years."),
+"quantum-search":("lasts","The algorithms are stable. Estimates of when they become useful move."),
+"quantum-today":("fast","Machines, claims and roadmaps change every few months. The encryption dates come from NIST and are more stable."),
 "learning":("lasts","The maths has not changed in decades. Less central to AI engineering than it was, so read it once and move on."),
 "networks":("lasts","Backpropagation, loss and optimisers are stable. Default optimiser and initialisation choices shift slowly."),
 "measuring":("lasts","Leakage, overfitting and choosing the right score are timeless, and they come back as eval problems."),
@@ -200,3 +216,21 @@ COMING=[
 
 # lessons that no longer have their own section, so old links and notes still find their chapter
 OLDSEC={'ml-what': 'learning', 'ml-types': 'learning', 'ml-linear': 'learning', 'ml-gd': 'learning', 'ml-logistic': 'learning', 'ml-trees': 'learning', 'ml-bagging-rf': 'learning', 'ml-gboost': 'learning', 'why-dl': 'networks', 'perceptron': 'networks', 'mlp': 'networks', 'activations': 'networks', 'loss': 'networks', 'backprop': 'networks', 'gradient-descent': 'networks', 'optimizers': 'networks', 'gradient-problems': 'networks', 'init-bn': 'networks', 'regularization': 'networks', 'ml-eda': 'measuring', 'ml-scaling': 'measuring', 'ml-bias-var': 'measuring', 'ml-regularization': 'measuring', 'ml-metrics': 'measuring', 'ml-class-metrics': 'measuring', 'ml-imbalanced': 'measuring', 'ml-probability': 'measuring', 'rag-overview': 'retrieval', 'rag-ingestion': 'retrieval', 'rag-chunking': 'retrieval', 'rag-embeddings': 'retrieval', 'rag-hybrid': 'retrieval', 'rag-rerank': 'retrieval', 'rag-query': 'grounding', 'rag-grounding': 'grounding', 'rag-corrective': 'grounding', 'rag-caching': 'grounding', 'case-perplexity-rag': 'grounding', 'h-memory': 'memory', 'h-failures': 'memory', 'h-runtime': 'memory', 'case-langgraph': 'memory', 'h-orchestration': 'multi-agent', 'case-elevenlabs-voice': 'multi-agent', 'case-alphaevolve': 'multi-agent', 'ev-rag': 'agent-evals', 'ev-agents': 'agent-evals', 'build-a5': 'agent-evals', 'h-observability': 'monitoring', 'ev-regression': 'monitoring', 'ev-online': 'monitoring', 'ev-driven': 'monitoring', 'sec-threat': 'injection', 'sec-injection': 'injection', 'sec-defense': 'injection', 'sec-output': 'injection', 'sec-agency': 'injection', 'sec-data': 'safety', 'rag-access': 'safety', 'sec-mcp': 'safety', 'sec-rag': 'safety', 'sec-dos': 'safety', 'sec-redteam': 'safety', 'inf-generation': 'generation', 'build-e1': 'generation', 'gpu-basics': 'generation', 'inf-kv': 'kv-cache', 'build-e2': 'kv-cache', 'build-e4': 'kv-cache', 'inf-batching': 'batching', 'build-e3': 'batching', 'inf-spec': 'batching', 'inf-metrics': 'serving', 'build-e5': 'serving', 'inf-engines': 'serving', 'case-nvidia-inference': 'serving', 'inf-parallel': 'scaling', 'scale-tp': 'scaling', 'scale-moe-serve': 'scaling', 'inf-cost': 'scaling', 'inf-ops': 'scaling', 'ft-when': 'fine-tuning', 'ft-data': 'fine-tuning', 'ft-templates': 'fine-tuning', 'ft-lora': 'fine-tuning', 'ft-hparams': 'fine-tuning', 'ft-sft': 'fine-tuning', 'ft-dpo': 'fine-tuning', 'ft-eval': 'fine-tuning', 'ft-ship': 'fine-tuning', 'ft-project': 'fine-tuning', 'sd-ai': 'system-design', 'cap-agent': 'system-design', 'cap-engine': 'system-design', 'case-stripe-radar': 'system-design'}
+
+# The path as people see it: short stretches with one promise each. p is the colour, q marks the side line.
+UNITS=[
+ dict(t="See how machines learn",l="After this you can train a small model and tell whether it is any good.",p=0,ids="learning networks measuring".split()),
+ dict(t="Look inside a language model",l="After this you know what happens between your prompt and the answer.",p=0,ids="tokens transformer api reasoning".split()),
+ dict(t="Build an agent",l="After this you have built one yourself, tools and all.",p=1,ids="agent-loop tools context coding-tools".split()),
+ dict(t="Give it knowledge and memory",l="After this it answers from your documents, with proof.",p=1,ids="retrieval grounding memory".split()),
+ dict(t="Let agents work together",l="After this you know when more agents help, and when they only cost more.",p=1,ids="multi-agent a2a computer-use".split()),
+ dict(t="Prove that it works",l="After this you can show with numbers that a change was an improvement.",p=2,ids="error-analysis graders statistics agent-evals monitoring".split()),
+ dict(t="Keep it safe",l="After this a fooled model can't do much harm.",p=2,ids="injection safety".split()),
+ dict(t="Run models well",l="After this you can say what will fit, how fast it will be, and why.",p=3,ids="generation kv-cache batching quantization".split()),
+ dict(t="Take it to scale",l="After this you can defend a design, and its bill, in front of anyone.",p=3,ids="serving scaling fine-tuning system-design".split()),
+ dict(t="Quantum, from zero",l="After this you can read a quantum headline and know what it means.",p=4,q=1,ids="qubits circuits entanglement quantum-search quantum-today".split()),
+]
+# Two letters per chapter for shared links. Never change or reuse one.
+CODES=dict(zip("learning networks measuring tokens transformer api reasoning agent-loop tools context retrieval grounding memory multi-agent a2a computer-use coding-tools error-analysis graders statistics agent-evals monitoring injection safety generation kv-cache batching quantization serving scaling fine-tuning system-design qubits circuits entanglement quantum-search quantum-today".split(),
+ "le ne me tk tr ap re al to cx rt gr my mu aa cu ct er gd sa ae mo in sf ge kv ba qz se sc ft sd qb qc qe qs qt".split()))
+assert len(set(CODES.values()))==len(CODES)

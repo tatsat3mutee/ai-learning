@@ -1,0 +1,162 @@
+<p>Your circuit works perfectly in the simulator. You run the two-gate pair from the entanglement chapter on a real machine, and next to 00 and 11 you also find a few 01 and 10. They should be impossible.</p>
+<p>Nothing is wrong with your code. Real qubits make <strong>mistakes</strong>.</p>
+<h2 id="s-one-mistake-in-a-thousand">One mistake in a thousand</h2>
+<p>A good quantum gate today fails about once in a thousand times, some a little less, some more. That sounds fine. But you've seen in this book what happens to small errors in long chains.</p>
+<figure class="code"><figcaption>noise.py: how long can a circuit be?<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"chance that nothing goes wrong"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"error per step     100 steps   1,000 steps   1,000,000 steps"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.001</span><span class="p">,</span> <span class="mf">0.000001</span><span class="p">):</span>
+    <span class="n">ok</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">e</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">e</span><span class="si">:</span><span class="s2">&gt;14.4%</span><span class="si">}{</span><span class="n">ok</span><span class="o">**</span><span class="mi">100</span><span class="si">:</span><span class="s2">&gt;14.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ok</span><span class="o">**</span><span class="mi">1000</span><span class="si">:</span><span class="s2">&gt;13.0%</span><span class="si">}{</span><span class="n">ok</span><span class="o">**</span><span class="mi">1_000_000</span><span class="si">:</span><span class="s2">&gt;16.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</figure>
+
+<figure class="out" data-run="quantum/noise.py"><figcaption>$ python quantum/noise.py</figcaption><pre>chance that nothing goes wrong
+error per step     100 steps   1,000 steps   1,000,000 steps
+       1.0000%           37%           0%              0%
+       0.1000%           90%          37%              0%
+       0.0001%          100%         100%             37%
+
+majority of    1 copy    3        5        7
+error  40%     39.73%   35.07%   31.65%   28.72% 
+error  10%      9.80%    2.70%    0.83%    0.26% 
+error   5%      4.93%    0.74%    0.12%    0.02% 
+error   1%      0.98%    0.03%    0.00%    0.00% 
+error  60%     60.09%   64.74%   68.30%   71.37%</pre></figure>
+
+<p>At one error in a thousand, a circuit with 1,000 steps comes through clean 37% of the time. The famous algorithms need <strong>millions or billions</strong> of steps. That's the gap between today's machines and the promises. It isn't about the number of qubits. It's about <strong>errors</strong>.</p>
+<h2 id="s-the-way-out">The way out</h2>
+<p>The lower part of the output shows the idea. Store one bit several times and let the majority decide. At 1% error, three copies bring it down to 0.03%.</p>
+<p>Now look at the last line. At 60% error, more copies make it <strong>worse</strong>. There's a <strong>threshold</strong>: below it, adding copies helps; above it, it hurts.</p>
+<p>Qubits can't be copied, as you know, and they also suffer from wrong signs. So the real method spreads one good <strong>logical qubit</strong> over many <strong>physical</strong> ones that are entangled, and checks them again and again without looking at the information itself. The threshold idea stays the same.</p>
+<p>Whether real hardware could get below that threshold was an open question for decades. In December 2024, Google showed it: a larger code had <em>fewer</em> errors, by about half for each step up in size. It was one logical qubit that only had to remember, not compute. But it worked.</p>
+<h2 id="s-where-things-stand">Where things stand</h2>
+<p><em>(Checked in December 2026. This section will age fastest.)</em></p>
+<ul>
+<li><strong>Machines</strong> have around 100 to 150 qubits, from IBM, Google and others, and anyone can use some of them over the internet.</li>
+<li><strong>Logical qubits</strong> are being demonstrated in small numbers. In July 2026, IBM and the University of Chicago reported a calculation on 70 qubits that could <em>detect</em> errors. Detecting means throwing away bad runs, not yet repairing them.</li>
+<li><strong>"Quantum advantage"</strong> has been claimed several times, for tasks chosen because they're hard for ordinary computers. Each time, others look for a faster ordinary method, and sometimes find one. Useful advantage, on a problem somebody would pay for, isn't settled.</li>
+<li><strong>The plan:</strong> IBM is aiming for a machine with 200 logical qubits in 2029. Useful chemistry and breaking encryption need more than that. Plans have slipped before.</li>
+</ul>
+<p>So: real progress, and not yet useful for your daily work. Be suspicious of anyone who says otherwise, in either direction.</p>
+<h3 id="what-about-ai">What about AI?</h3>
+<p>"Quantum AI" sells well. To be plain: there's no proven practical advantage for training or running language models. Loading large data into a quantum computer is slow, and that alone cancels most ideas. The help goes the other way today: ordinary AI is used to design and correct quantum hardware.</p>
+<h2 id="s-the-part-you-should-do-now">The part you should do now</h2>
+<p>One effect of quantum computing is already in your working life, although no machine can do it yet: <strong>encryption</strong>.</p>
+<p>A large quantum computer could break RSA and elliptic curves, which protect nearly all web traffic, logins and signatures. And someone can <strong>record</strong> encrypted traffic today and open it later. This is called <em>harvest now, decrypt later</em>. If your data must stay secret for ten or fifteen years, it's a problem now.</p>
+<p>New methods exist and run on ordinary computers. NIST published the first standards in August 2024: <strong>ML-KEM</strong> for exchanging keys, <strong>ML-DSA</strong> and <strong>SLH-DSA</strong> for signatures. Its plan retires the old methods in steps, with 2030 and 2035 as the key years.</p>
+<p>If you build software, four steps make sense:</p>
+<ol>
+<li><strong>Make a list</strong>: where do we use RSA or elliptic curves? Certificates, tokens, libraries, partners.</li>
+<li><strong>Mark what must stay secret longest.</strong> Start there.</li>
+<li><strong>Make the method easy to change</strong>, by configuration and not by code.</li>
+<li><strong>Update your libraries.</strong> Much of this arrives through TLS and your cloud provider.</li>
+</ol>
+<p>(Symmetric encryption such as AES-256 is fine. Grover's square root only halves its strength.)</p>
+<h2 id="s-run-it-on-a-real-machine">Run it on a real machine</h2>
+<p>This is easier than most people think, and it's free to try. First on your own computer:</p>
+<figure class="code"><figcaption>real_qiskit.py: the entangled pair in Qiskit<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="n">qc</span> <span class="o">=</span> <span class="n">QuantumCircuit</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">qc</span><span class="o">.</span><span class="n">h</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># the same two steps as in pair.py</span>
+<span class="n">qc</span><span class="o">.</span><span class="n">cx</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">qc</span><span class="o">.</span><span class="n">measure_all</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">qc</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="s2">"text"</span><span class="p">))</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">StatevectorSampler</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="n">qc</span><span class="p">],</span> <span class="n">shots</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">meas</span><span class="o">.</span><span class="n">get_counts</span><span class="p">())</span>
+</pre></div>
+</figure>
+
+<figure class="out"><figcaption>$ python quantum/real_qiskit.py</figcaption><pre>        ┌───┐      ░ ┌─┐   
+   q_0: ┤ H ├──■───░─┤M├───
+        └───┘┌─┴─┐ ░ └╥┘┌─┐
+   q_1: ─────┤ X ├─░──╫─┤M├
+             └───┘ ░  ║ └╥┘
+meas: 2/══════════════╩══╩═
+                      0  1 
+{&#x27;11&#x27;: 493, &#x27;00&#x27;: 507}</pre></figure>
+
+<p>Do you recognise the two steps? Everything you learned with our small simulator carries over.</p>
+<p>For the real machine, open an account on the <a href="https://quantum.cloud.ibm.com/">IBM Quantum Platform</a>. Its free plan included about 10 minutes of machine time per 28 days when I checked, which is enough for many small circuits. The site shows the current code for sending a job. Then compare your counts with the perfect ones. The few 01 and 10 you find are the noise from the start of this chapter, and now you know what they are.</p>
+<h2 id="s-how-to-go-on">How to go on</h2>
+<ul>
+<li><strong>Two hours a week, for curiosity:</strong> the 3Blue1Brown videos, then the free IBM course <em>Basics of quantum information</em>.</li>
+<li><strong>Seriously:</strong> linear algebra first (vectors, matrices, complex numbers). Then the four IBM courses in order.</li>
+<li><strong>For your job:</strong> the encryption list above. It's the quantum skill companies need right now.</li>
+</ul>
+<h2 id="s-interview-questions">Interview questions</h2>
+<details><summary>Why aren&#x27;t quantum computers useful yet?</summary><div class="ans"><p>Errors. Gates fail about once in a thousand times, while useful algorithms need millions of steps or more. Error correction can fix that, but costs many physical qubits for each logical one. Large corrected machines are still being built.</p></div></details>
+
+<details><summary>What is the difference between physical and logical qubits?</summary><div class="ans"><p>A physical qubit is one device that makes mistakes. A logical qubit is spread over many physical ones, with constant checks, so that its error rate is far lower. When someone quotes a number of qubits, ask which kind.</p></div></details>
+
+<details><summary>Should our company worry about quantum computers?</summary><div class="ans"><p>Not about computing, but about encryption: yes. Data recorded today could be read later. I'd list where we use RSA and elliptic curves, start with long-lived secrets, and plan the move to the NIST standards.</p></div></details>
+
+<details><summary>Will quantum computers speed up AI?</summary><div class="ans"><p>There's no proven practical advantage for today's models. Loading data and reading out results are bottlenecks. I'd follow the research, and wouldn't plan a product around it.</p></div></details>
+
+<details><summary>A vendor says their 1,000-qubit machine will transform your business. What do you ask?</summary><div class="ans"><p>What's the error rate per two-qubit gate? How many logical qubits? On which problem did it beat the best ordinary method, and who checked? What does it cost per useful answer?</p></div></details>
+
+<h2 id="s-exercises">Exercises</h2>
+<details><summary>1. In <code>noise.py</code>, find the error per step at which a circuit with 1,000,000 steps succeeds 90% of the time.</summary><div class="ans"><p>About one in ten million: (1 − 10⁻⁷) to the power 1,000,000 ≈ 90%. That's ten thousand times better than a gate that fails once in a thousand.</p></div></details>
+
+<details><summary>2. Look up which signature and key method your company&#x27;s main website uses. (Click the lock in the browser, or use <code>openssl s_client</code>.) Is it ready?</summary><div class="ans"><p>Many sites already use a mixed key exchange with ML-KEM in it (often shown as X25519MLKEM768). Certificates usually still use RSA or elliptic curves.</p></div></details>
+
+<details><summary>3. Find a news article about a quantum breakthrough from this year. Which of the four vendor questions does it answer?</summary><div class="ans"><p>Usually one, sometimes none. Now you can read such articles in two minutes.</p></div></details>
+
+<h2 id="s-in-short">In short</h2>
+<ul>
+<li>The limit is errors, not the number of qubits.</li>
+<li>Below a threshold, more qubits mean fewer errors. That has been shown.</li>
+<li>Useful machines are years away, and nobody knows exactly how many.</li>
+<li>No proven gain for AI.</li>
+<li>Encryption is the part to act on now: list, prioritise, make it changeable.</li>
+<li>You can run your first circuit on a real machine today, for free.</li>
+</ul>
+<h2 id="s-all-the-code">All the code</h2>
+<details class="file"><summary><code>quantum/noise.py</code></summary><figure class="code"><figcaption>quantum/noise.py<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"chance that nothing goes wrong"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"error per step     100 steps   1,000 steps   1,000,000 steps"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.001</span><span class="p">,</span> <span class="mf">0.000001</span><span class="p">):</span>
+    <span class="n">ok</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">e</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">e</span><span class="si">:</span><span class="s2">&gt;14.4%</span><span class="si">}{</span><span class="n">ok</span><span class="o">**</span><span class="mi">100</span><span class="si">:</span><span class="s2">&gt;14.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ok</span><span class="o">**</span><span class="mi">1000</span><span class="si">:</span><span class="s2">&gt;13.0%</span><span class="si">}{</span><span class="n">ok</span><span class="o">**</span><span class="mi">1_000_000</span><span class="si">:</span><span class="s2">&gt;16.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="c1"># keep several copies, let the majority decide</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">fails</span><span class="p">(</span><span class="n">copies</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">tries</span><span class="o">=</span><span class="mi">200_000</span><span class="p">):</span>
+    <span class="n">failed</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">tries</span><span class="p">):</span>
+        <span class="n">wrong</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">e</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">copies</span><span class="p">))</span>
+        <span class="n">failed</span> <span class="o">+=</span> <span class="n">wrong</span> <span class="o">&gt;</span> <span class="n">copies</span> <span class="o">//</span> <span class="mi">2</span>
+    <span class="k">return</span> <span class="n">failed</span> <span class="o">/</span> <span class="n">tries</span>
+
+
+<span class="n">r</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">majority of    1 copy    3        5        7"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"error </span><span class="si">{</span><span class="n">e</span><span class="si">:</span><span class="s2">&gt;4.0%</span><span class="si">}</span><span class="s2">   "</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">copies</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fails</span><span class="p">(</span><span class="n">copies</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="mi">60_000</span><span class="p">)</span><span class="si">:</span><span class="s2">&gt;8.2%</span><span class="si">}</span><span class="s2"> "</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">()</span>
+</pre></div>
+</figure></details>
+
+<details class="file"><summary><code>quantum/real_qiskit.py</code></summary><figure class="code"><figcaption>quantum/real_qiskit.py<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">qiskit</span><span class="w"> </span><span class="kn">import</span> <span class="n">QuantumCircuit</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qiskit.primitives</span><span class="w"> </span><span class="kn">import</span> <span class="n">StatevectorSampler</span>
+
+<span class="n">qc</span> <span class="o">=</span> <span class="n">QuantumCircuit</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">qc</span><span class="o">.</span><span class="n">h</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># the same two steps as in pair.py</span>
+<span class="n">qc</span><span class="o">.</span><span class="n">cx</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">qc</span><span class="o">.</span><span class="n">measure_all</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">qc</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="s2">"text"</span><span class="p">))</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">StatevectorSampler</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="n">qc</span><span class="p">],</span> <span class="n">shots</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">meas</span><span class="o">.</span><span class="n">get_counts</span><span class="p">())</span>
+</pre></div>
+</figure></details>
+
+<h3 id="learn-it-another-way">Learn it another way</h3>
+<ul>
+<li>IBM, <a href="https://quantum.cloud.ibm.com/learning/en">Quantum learning</a>: all courses, free</li>
+<li>Help Net Security, <a href="https://www.helpnetsecurity.com/2026/10/28/nist-post-quantum-cryptography-migration-roadmap/">NIST's countdown to retire old encryption</a> (October 2026)</li>
+<li>Scott Aaronson, <a href="https://scottaaronson.blog/">Shtetl-Optimized</a>: a researcher who takes both the hype and the dismissals apart</li>
+</ul>
