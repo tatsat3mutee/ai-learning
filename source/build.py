@@ -9,7 +9,7 @@ def snippet(ref, code):
     if r.startswith('lines:'):
         a,b=map(int,r[6:].split('-')); return '\n'.join(text.splitlines()[a-1:b]).rstrip()
     if r:
-        m=re.search(rf'# region {r}\n(.*?)\n# endregion',text,re.S); assert m,ref; return m[1].rstrip()
+        m=re.search(rf'[ \t]*# region {r}\n(.*?)\n[ \t]*# endregion',text,re.S); assert m,ref; import textwrap; return textwrap.dedent(m[1]).rstrip()
     return text.rstrip()
 cache={}
 def run(cmd, code):

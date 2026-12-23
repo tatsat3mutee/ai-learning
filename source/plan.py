@@ -9,8 +9,8 @@ PARTS=[
 ("Agents","Build a coding agent, one ability at a time",[
  ("api","Model APIs and structured output","One call, done properly, with data you can trust","api","",""),
  ("agent-loop","The agent loop","Build it from nothing, break it, make it reliable","agent-loop","",""),
- ("tools","Tools, MCP and a safe shell","Give the agent hands without giving it the keys",None,"h-tools h-mcp build-a2 h-verification build-a4 case-vercel-ai-sdk",""),
- ("context","Context engineering","Decide what the model sees, and what it costs",None,"h-context rag-context build-a3 case-anthropic-context case-cursor-agents",""),
+ ("tools","Tools, MCP and a safe shell","Give the agent hands without giving it the keys","tools","",""),
+ ("context","Context engineering","Decide what the model sees, and what it costs","context","",""),
  ("retrieval","Retrieval: finding the right text","From raw documents to the five passages that matter",None,"rag-overview rag-ingestion rag-chunking rag-embeddings rag-hybrid rag-rerank",""),
  ("grounding","Grounded answers with sources","Answers that cite, check themselves, and admit gaps",None,"rag-query rag-grounding rag-corrective rag-caching case-perplexity-rag",""),
  ("memory","Memory and long-running tasks","Survive crashes, restarts and next week",None,"h-memory h-failures h-runtime case-langgraph",""),
@@ -99,6 +99,8 @@ We start with that decision, because skipping it wastes weeks. Then we go throug
 This chapter gives you a repeatable order to work in, then two projects that make your answers real because you've built the parts yourself. It ends with a system at very large scale, where the trade-offs are measured in money.""",
 }
 RECAP={
+"context":["The model sees only its context. The smallest set of tokens that holds what the next step needs usually beats more.","Measure first: tool results are most of the window, and the whole list is sent on every turn.","Shrink the oldest tool results to stubs; never drop the rules, the task or the recent turns.","Compact long sessions into a handover note with fixed headings, and test that it keeps the facts.","Append normally and shrink rarely, so the prompt cache keeps hitting.","Give the agent a repo map, then let it search and read just in time. Notes and sub-agents keep long tasks small."],
+"tools":["The model sees only a name, a description and a schema. Write them for a colleague who can't ask, and lint them like code.","Errors say what would have worked; long results come in pages; every result is as small as it can be.","Edit by exact match, exactly once, and check syntax before writing. Line numbers go stale silently.","Your code decides allow, ask or deny from the whole command line, before it runs. Never ask the model if its command is safe.","A sandbox limits damage: a copy, a clean environment, limits on CPU, memory, files and output. Use containers for untrusted code.","MCP is JSON-RPC on a pipe: initialize, tools/list, tools/call. Treat each server as a dependency with a shell."],
 "tokens":["Text becomes tokens: common words are one piece, rare ones split into several.","Cost and limits are counted in tokens. Code, ids and many languages cost more than English prose.","Models see pieces, not letters, so use code for counting, spelling and exact arithmetic.","An embedding places text as a point; near means same topic, not same claim.","Exact codes blur in embeddings: search ids by keyword. Change the model and you must re-embed."],
 "api":["Read three things from each reply: text, stop reason, token counts.","Low temperature for extraction and tools, higher for ideas. Temperature 0 is not a guarantee of identical answers.","Structured output needs three layers: ask well, constrain the shape, check the meaning.","On failure, tell the model exactly what was wrong; after three tries, hand it to a person.","Retry 429 and 5xx with growing, random waits. Never retry a 400."],
 "agent-loop":["A model call has no memory and can only ask. Your code acts.","The loop: send everything, run the tools asked for, append results, repeat.","Errors go back to the model as messages that say what would be right.","Set limits on turns, money and time, and name every way a run can end.","Never trust 'done'. Run a check the model can't change.","Cost grows with the square of the turns; caching works only if history is append-only."],
@@ -141,7 +143,20 @@ META={
 }
 # Where to start. Each door is an ordered route; chapters left out stay available.
 DOORS=[
+("plan","Two years to senior AI engineer","The whole book in eight quarters, about five hours a week, with something to build every quarter.","tokens","tokens api agent-loop tools learning context retrieval grounding memory networks error-analysis graders statistics agent-evals measuring monitoring injection safety transformer generation kv-cache batching quantization serving scaling fine-tuning multi-agent system-design"),
 ("new","I'm new to AI","Start from how models learn. No maths beyond school level.","learning","learning networks measuring tokens transformer api agent-loop tools context retrieval grounding memory error-analysis graders statistics injection generation quantization agent-evals monitoring safety multi-agent kv-cache batching serving scaling fine-tuning system-design"),
 ("dev","I code, but haven't built with AI","Skip the theory for now. Start with tokens and a first model call.","tokens","tokens api agent-loop tools context retrieval grounding error-analysis graders statistics injection memory agent-evals monitoring safety generation quantization multi-agent kv-cache batching serving scaling fine-tuning system-design"),
 ("pro","I already build AI apps","Start with what most teams skip: testing, security and serving.","error-analysis","error-analysis graders statistics agent-evals monitoring injection safety generation kv-cache batching quantization serving scaling fine-tuning system-design"),
+]
+
+# The two-year plan: eight quarters, about five hours a week. Each quarter ends with something you build.
+PLAN=[
+("Months 1-3","Build your first real agent","tokens api agent-loop tools learning","A coding agent that fixes a failing test in one of your own repos, with a permission policy and a sandbox."),
+("Months 4-6","Give it knowledge and memory","context retrieval grounding memory networks","An assistant over your own notes or docs that answers with citations your code checks."),
+("Months 7-9","Prove it works","error-analysis graders statistics agent-evals measuring","An eval suite for both projects: 50+ cases, a calibrated judge, and scores with ranges."),
+("Months 10-12","Make it safe to ship","monitoring injection safety","Tracing, a release gate that blocks regressions, and a red-team report on your own agent."),
+("Months 13-15","Understand how models run","transformer generation kv-cache batching quantization","Run a small model on your laptop CPU and measure speed and quality at 16, 8 and 4 bits."),
+("Months 16-18","Serve, scale and adapt","serving scaling fine-tuning","Fine-tune a small model in a free GPU notebook and prove it beats a good prompt on your eval set."),
+("Months 19-21","Put it all together","multi-agent system-design","The capstone: a mini Cursor with a repo map, safe edits, tests and an eval suite, written up."),
+("Months 22-24","Revise and interview","","Refresh every chapter, run three timed system design mocks, and polish the projects you will talk about."),
 ]
