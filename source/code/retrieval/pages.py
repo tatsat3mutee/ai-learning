@@ -1,0 +1,46 @@
+"""A small help centre: 18 short passages, and 16 questions with the passage that answers each."""
+PAGES = {
+"returns/window": "You may return an item within 30 days of delivery. It must be unused and in its original box.",
+"returns/how": "To start a return, open Orders, choose the item and print the label. A courier collects the parcel from your door.",
+"returns/sale": "Items marked Final Sale cannot be returned or exchanged unless they arrive faulty.",
+"refunds/time": "Refunds go to the original card. The bank usually shows the money 5 to 7 working days after we receive the parcel.",
+"refunds/voucher": "If you paid with a gift voucher, the refund is issued as a new voucher valid for 12 months.",
+"shipping/time": "Standard delivery takes 3 to 5 days. Express delivery arrives the next working day.",
+"shipping/cost": "Delivery is free for orders above 999 rupees. Below that we charge 79 rupees.",
+"shipping/abroad": "We do not ship outside India at the moment.",
+"payment/E-4417": "Error E-4417 means your bank declined the card. Try another card or call the bank.",
+"payment/E-4471": "Error E-4471 means the payment session expired. Go back to the basket and start again.",
+"payment/methods": "We accept cards, UPI and net banking. Cash on delivery is available below 5,000 rupees.",
+"account/password": "Forgotten your password? Choose Reset on the sign-in page and we will email you a link.",
+"account/delete": "To delete your account, write to support. We erase your data within 30 days.",
+"account/email": "You can change your email address under Settings, Profile. We send a code to the new address.",
+"warranty/length": "Headphones and speakers carry a one year warranty against manufacturing faults.",
+"warranty/battery": "Batteries are covered for 6 months. Normal loss of capacity is not a fault.",
+"product/WX-200": "The WX-200 headphones play for 30 hours per charge and support USB-C fast charging.",
+"product/WX-300": "The WX-300 headphones add noise cancelling and play for 24 hours per charge.",
+}
+QUESTIONS = [
+("how long do I have to send something back", "returns/window"),
+("when will I get my money", "refunds/time"),
+("can I give back something I bought at a discount", "returns/sale"),
+("what is E-4471", "payment/E-4471"),
+("error E-4417 at checkout", "payment/E-4417"),
+("do you deliver to Germany", "shipping/abroad"),
+("I can't log in any more", "account/password"),
+("remove all my personal information", "account/delete"),
+("how many hours does the WX-300 last", "product/WX-300"),
+("WX-200 charging port", "product/WX-200"),
+("my earphones broke after eight months", "warranty/length"),
+("is shipping free", "shipping/cost"),
+("can I pay when the parcel arrives", "payment/methods"),
+("the battery drains quickly now", "warranty/battery"),
+("I paid with a voucher, how is it refunded", "refunds/voucher"),
+("how fast is express", "shipping/time"),
+]
+# written afterwards, without changing the hints
+FRESH = [
+("my parcel hasn't come yet", "shipping/time"), ("the speaker stopped working", "warranty/length"),
+("transaction ran out of time", "payment/E-4471"), ("I need a new passcode", "account/password"),
+("swap a clearance item for another", "returns/sale"), ("can you send it to Dubai", "shipping/abroad"),
+("fee for small orders", "shipping/cost"), ("close my profile for good", "account/delete"),
+]

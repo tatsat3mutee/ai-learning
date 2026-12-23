@@ -1,9 +1,9 @@
 # (id, title, one line, chapter file or None, old lessons merged in, lessons whose exercises only are kept)
 PARTS=[
 ("Basics","Enough machine learning to understand everything after it",[
- ("learning","How machines learn from data","Lines and trees: the ideas under every model",None,"ml-what ml-types ml-linear ml-gd ml-logistic ml-trees ml-bagging-rf ml-gboost",""),
- ("networks","Neural networks and training","Layers, loss, backpropagation and why training goes wrong",None,"why-dl perceptron mlp activations loss backprop gradient-descent optimizers gradient-problems init-bn regularization",""),
- ("measuring","Measuring a model honestly","Leaks, overfitting, and choosing the right score",None,"ml-eda ml-scaling ml-bias-var ml-regularization ml-metrics ml-class-metrics ml-imbalanced ml-probability",""),
+ ("learning","How machines learn from data","Lines and trees: the ideas under every model","learning","",""),
+ ("networks","Neural networks and training","Layers, loss, backpropagation and why training goes wrong","networks","",""),
+ ("measuring","Measuring a model honestly","Leaks, overfitting, and choosing the right score","measuring","",""),
  ("tokens","Tokens and embeddings","How text becomes numbers, and numbers become meaning","tokens","",""),
  ("transformer","The transformer, step by step","How a model looks back through your text to find what matters","transformer","","")]),
 ("Agents","Build a coding agent, one ability at a time",[
@@ -11,27 +11,27 @@ PARTS=[
  ("agent-loop","The agent loop","Build it from nothing, break it, make it reliable","agent-loop","",""),
  ("tools","Tools, MCP and a safe shell","Give the agent hands without giving it the keys","tools","",""),
  ("context","Context engineering","Decide what the model sees, and what it costs","context","",""),
- ("retrieval","Retrieval: finding the right text","From raw documents to the five passages that matter",None,"rag-overview rag-ingestion rag-chunking rag-embeddings rag-hybrid rag-rerank",""),
- ("grounding","Grounded answers with sources","Answers that cite, check themselves, and admit gaps",None,"rag-query rag-grounding rag-corrective rag-caching case-perplexity-rag",""),
- ("memory","Memory and long-running tasks","Survive crashes, restarts and next week",None,"h-memory h-failures h-runtime case-langgraph",""),
- ("multi-agent","Workflows and multiple agents","When more agents help, and when they only cost more",None,"h-orchestration case-elevenlabs-voice case-alphaevolve","")]),
+ ("retrieval","Retrieval: finding the right text","From raw documents to the five passages that matter","retrieval","",""),
+ ("grounding","Grounded answers with sources","Answers that cite, check themselves, and admit gaps","grounding","",""),
+ ("memory","Memory and long-running tasks","Survive crashes, restarts and next week","memory","",""),
+ ("multi-agent","Workflows and multiple agents","When more agents help, and when they only cost more","multi-agent","","")]),
 ("Trust","Prove it works, and that it is safe",[
  ("error-analysis","Error analysis and a first eval set","Read what it did before you measure anything","error-analysis","",""),
  ("graders","Graders and model judges","Automatic marking you have checked yourself","graders","",""),
  ("statistics","Is the difference real?","Just enough statistics to stop fooling yourself","statistics","found-clt-ci found-hypothesis","ev-stats"),
- ("agent-evals","Evaluating agents and retrieval","Test the parts, then the whole, then repeat",None,"ev-rag ev-agents build-a5",""),
- ("monitoring","Tracing, releases and live monitoring","See what happened, ship safely, catch the drop",None,"h-observability ev-regression ev-online ev-driven",""),
- ("injection","Prompt injection and permissions","Assume the model will be fooled, and limit the damage",None,"sec-threat sec-injection sec-defense sec-output sec-agency",""),
- ("safety","Private data, supply chain and red teaming","Everything else that can leak, break or be abused",None,"sec-data rag-access sec-mcp sec-rag sec-dos sec-redteam","")]),
+ ("agent-evals","Evaluating agents and retrieval","Test the parts, then the whole, then repeat","agent-evals","",""),
+ ("monitoring","Tracing, releases and live monitoring","See what happened, ship safely, catch the drop","monitoring","",""),
+ ("injection","Prompt injection and permissions","Assume the model will be fooled, and limit the damage","injection","",""),
+ ("safety","Private data, supply chain and red teaming","Everything else that can leak, break or be abused","safety","","")]),
 ("Running models","How models run, what they cost, and how to adapt one",[
- ("generation","How generation runs","Reading the prompt, writing the answer, and where the time goes",None,"inf-generation build-e1 gpu-basics",""),
- ("kv-cache","The KV cache and memory","The memory that decides how many users you can serve",None,"inf-kv build-e2 build-e4",""),
- ("batching","Batching and scheduling","One machine, many users, no waiting in line",None,"inf-batching build-e3 inf-spec",""),
+ ("generation","How generation runs","Reading the prompt, writing the answer, and where the time goes","generation","",""),
+ ("kv-cache","The KV cache and memory","The memory that decides how many users you can serve","kv-cache","",""),
+ ("batching","Batching and scheduling","One machine, many users, no waiting in line","batching","",""),
  ("quantization","Quantization on a laptop","Make a model four times smaller and see what is lost","quantization","",""),
- ("serving","Serving and benchmarking","Measure what users feel, then pick an engine",None,"inf-metrics build-e5 inf-engines case-nvidia-inference",""),
- ("scaling","Scaling, cost, and API or self-host","Big models, big bills, and how to shrink both",None,"inf-parallel scale-tp scale-moe-serve inf-cost inf-ops",""),
- ("fine-tuning","Fine-tuning a small model","When to train, how to do it, and proving it helped",None,"ft-when ft-data ft-templates ft-lora ft-hparams ft-sft ft-dpo ft-eval ft-ship ft-project",""),
- ("system-design","System design interviews","Put all of it together in 45 minutes",None,"sd-ai cap-agent cap-engine case-stripe-radar","")]),
+ ("serving","Serving and benchmarking","Measure what users feel, then pick an engine","serving","",""),
+ ("scaling","Scaling, cost, and API or self-host","Big models, big bills, and how to shrink both","scaling","",""),
+ ("fine-tuning","Fine-tuning a small model","When to train, how to do it, and proving it helped","fine-tuning","",""),
+ ("system-design","System design interviews","Put all of it together in 45 minutes","system-design","","")]),
 ]
 LEAD={
 "learning":"""A normal program follows rules you wrote. A machine learning program works out the rules from examples. That is the entire idea, and everything from a straight line to a chat model is a variation on it: make a guess, measure how wrong it is, adjust, repeat.
@@ -125,7 +125,7 @@ META={
 "retrieval":(2,["tokens"],["Build a retrieval pipeline from raw documents to ranked passages","Choose chunk sizes and test the choice","Combine keyword and meaning search, then rerank"]),
 "grounding":(2,["retrieval","api"],["Answer with citations your code can check","Detect a failed search and try again","Cache answers without serving wrong ones"]),
 "memory":(2,["agent-loop","retrieval"],["Decide what an agent should remember between sessions","Make a long task survive crashes and restarts","Name the common ways long runs fail, and recover from each"]),
-"multi-agent":(3,["tools","memory"],["Pick the simplest workflow pattern that works","Tell when extra agents help and when they only cost more","Learn from three real systems that use several agents"]),
+"multi-agent":(3,["tools","memory"],["Pick the simplest workflow pattern that works","Tell when extra agents help and when they only cost more","Hand work to a helper so that results fit together"]),
 "error-analysis":(2,["api"],["Read real runs and name what went wrong first","Turn notes into a ranked list of problems","Build a first eval set of about 50 cases"]),
 "graders":(2,["error-analysis"],["Choose between code checks, a model judge and a person","Write a judge prompt that gives pass or fail with evidence","Measure how often the judge agrees with people"]),
 "statistics":(2,["error-analysis"],["Put a range on any score","Compare two versions fairly on the same questions","Work out how many test cases you need"]),
@@ -186,8 +186,10 @@ LIFE={
 # Missing topics, most important first. Each will become a full chapter.
 COMING=[
 ("Reasoning models and thinking budgets","Models that think before answering change how you prompt, what you pay and how you evaluate: capability is now a curve over compute, not one score."),
-("Agentic search: when to skip the vector database","Coding agents increasingly grep, list and read instead of embedding everything. Folded into the retrieval rewrite."),
 ("Computer and browser agents","Agents that click and type on screens. Early in companies, but growing; reliable today only for narrow, reversible tasks."),
 ("Agents talking to agents: A2A","MCP connects agents to tools; A2A connects agents to each other. Both now sit in one open foundation."),
 ("Working with AI coding tools","Using Claude Code, Codex and similar tools well: specs, reviews, tests and keeping the learning yours."),
 ]
+
+# lessons that no longer have their own section, so old links and notes still find their chapter
+OLDSEC={'ml-what': 'learning', 'ml-types': 'learning', 'ml-linear': 'learning', 'ml-gd': 'learning', 'ml-logistic': 'learning', 'ml-trees': 'learning', 'ml-bagging-rf': 'learning', 'ml-gboost': 'learning', 'why-dl': 'networks', 'perceptron': 'networks', 'mlp': 'networks', 'activations': 'networks', 'loss': 'networks', 'backprop': 'networks', 'gradient-descent': 'networks', 'optimizers': 'networks', 'gradient-problems': 'networks', 'init-bn': 'networks', 'regularization': 'networks', 'ml-eda': 'measuring', 'ml-scaling': 'measuring', 'ml-bias-var': 'measuring', 'ml-regularization': 'measuring', 'ml-metrics': 'measuring', 'ml-class-metrics': 'measuring', 'ml-imbalanced': 'measuring', 'ml-probability': 'measuring', 'rag-overview': 'retrieval', 'rag-ingestion': 'retrieval', 'rag-chunking': 'retrieval', 'rag-embeddings': 'retrieval', 'rag-hybrid': 'retrieval', 'rag-rerank': 'retrieval', 'rag-query': 'grounding', 'rag-grounding': 'grounding', 'rag-corrective': 'grounding', 'rag-caching': 'grounding', 'case-perplexity-rag': 'grounding', 'h-memory': 'memory', 'h-failures': 'memory', 'h-runtime': 'memory', 'case-langgraph': 'memory', 'h-orchestration': 'multi-agent', 'case-elevenlabs-voice': 'multi-agent', 'case-alphaevolve': 'multi-agent', 'ev-rag': 'agent-evals', 'ev-agents': 'agent-evals', 'build-a5': 'agent-evals', 'h-observability': 'monitoring', 'ev-regression': 'monitoring', 'ev-online': 'monitoring', 'ev-driven': 'monitoring', 'sec-threat': 'injection', 'sec-injection': 'injection', 'sec-defense': 'injection', 'sec-output': 'injection', 'sec-agency': 'injection', 'sec-data': 'safety', 'rag-access': 'safety', 'sec-mcp': 'safety', 'sec-rag': 'safety', 'sec-dos': 'safety', 'sec-redteam': 'safety', 'inf-generation': 'generation', 'build-e1': 'generation', 'gpu-basics': 'generation', 'inf-kv': 'kv-cache', 'build-e2': 'kv-cache', 'build-e4': 'kv-cache', 'inf-batching': 'batching', 'build-e3': 'batching', 'inf-spec': 'batching', 'inf-metrics': 'serving', 'build-e5': 'serving', 'inf-engines': 'serving', 'case-nvidia-inference': 'serving', 'inf-parallel': 'scaling', 'scale-tp': 'scaling', 'scale-moe-serve': 'scaling', 'inf-cost': 'scaling', 'inf-ops': 'scaling', 'ft-when': 'fine-tuning', 'ft-data': 'fine-tuning', 'ft-templates': 'fine-tuning', 'ft-lora': 'fine-tuning', 'ft-hparams': 'fine-tuning', 'ft-sft': 'fine-tuning', 'ft-dpo': 'fine-tuning', 'ft-eval': 'fine-tuning', 'ft-ship': 'fine-tuning', 'ft-project': 'fine-tuning', 'sd-ai': 'system-design', 'cap-agent': 'system-design', 'cap-engine': 'system-design', 'case-stripe-radar': 'system-design'}

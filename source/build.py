@@ -17,8 +17,12 @@ def run(cmd, code):
         p=subprocess.run([sys.executable,'-B',*cmd.split()],cwd=code,capture_output=True,text=True,timeout=120)
         cache[cmd]=(p.stdout+p.stderr).rstrip(); assert 'Traceback' not in cache[cmd],cache[cmd]
     return cache[cmd]
+def old(i):
+    if not OLD: OLD.update({t['id']:t for t in json.loads((B/'lessons.json').read_text())})
+    return OLD[i]
+OLD={}
 def build(name, code):
-    src=(B/f'chapters/{name}.md').read_text(); plain=[]; blocks=[]; out=[]; det=False
+    src=re.sub(r'^@include (\S+)$',lambda m:(B/f'chapters/{m[1]}.md').read_text().strip(),(B/f'chapters/{name}.md').read_text(),flags=re.M); plain=[]; blocks=[]; out=[]; det=False
     def stash(h): blocks.append(h); return f'\n\n<div data-b="{len(blocks)-1}"></div>\n\n'
     md=lambda t: markdown.markdown(t,extensions=['tables','toc','fenced_code'])
     def flush(buf): return md('\n'.join(buf))
@@ -45,6 +49,14 @@ def build(name, code):
             for f in line.split()[1:] or ('types_.py','scripted.py','demo_repo.py','show.py','loop_v1.py','break_v1.py','tools.py','loop.py','run_good.py','break_v2.py','cost.py','chat_api.py','use_real_model.py','exercises.py'):
                 c=re.sub(r'^# (end)?region.*\n?','',(code/f).read_text(),flags=re.M).strip()
                 (emit if detbuf is not None and False else buf.append)(stash(f'<details class="file"><summary><code>{f}</code></summary><figure class="code"><figcaption>{f}<button class="cp" type="button">Copy</button></figcaption>{highlight(c,PythonLexer(),HtmlFormatter())}</figure></details>'))
+        elif line.startswith('@include '): raise AssertionError('includes are expanded first')
+        elif line.startswith('@old'):
+            t=old(line.split()[1]); two=line.startswith('@old2 '); cp=line.split(' ',2)[2:]
+            emit(stash(f'<figure class="fig">{t["fig2" if two else "fig"]}<figcaption>{html.escape(cp[0]) if cp else t["cap2" if two else "cap"]}</figcaption></figure>'))
+        elif line.startswith('@work '):
+            _,i,cap=line.split(' ',2); e=old(i)['exs'][0]
+            emit(stash(f'<figure class="code"><figcaption>{html.escape(cap)}<button class="cp" type="button">Copy</button></figcaption>{highlight(e["solution"].strip(),PythonLexer(),HtmlFormatter())}</figure>'))
+            emit(stash(f'<figure class="out"><figcaption>Output</figcaption><pre>{html.escape(e["output"])}</pre></figure>'))
         elif line.startswith('@fig '):
             import figures; _,nm,*cp=line.split(' ',2)
             emit(stash(f'<figure class="fig">{figures.F[nm]}<figcaption>{html.escape(cp[0]) if cp else ""}</figcaption></figure>'))

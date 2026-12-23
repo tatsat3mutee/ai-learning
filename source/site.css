@@ -225,3 +225,5 @@ body{font-family:var(--fu)}.chip,.mini,.tgb,.seg2 button,.btn,.aa{font-family:va
 .at text{font:600 12px var(--fu);fill:var(--ink);text-anchor:middle}.at .at-n{font:500 10.5px var(--fu);fill:var(--mut)}.at .at-n.big{font-weight:700;font-size:12px;fill:var(--pa)}
 .at-f{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;align-items:start}.at-f p{margin:8px 0 0;font-size:16px;line-height:1.4}.at-f>div+div p{margin:6px 0 8px;font-weight:600}#atA div{display:grid;grid-template-columns:52px 1fr 56px;gap:8px;align-items:center;font-size:15px;margin-bottom:5px}#atA i{height:12px;background:var(--panel);border-radius:6px;overflow:hidden}#atA i b{display:block;height:100%;background:var(--pa);border-radius:6px}#atA em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:700px){.les .stepnav{margin:36px 0 0;padding:0}.at{padding:14px 10px;margin:20px -6px}.at-f{grid-template-columns:minmax(0,1fr)}.at-c .tgb{margin-left:0}.stepnext b{font-size:20px}}
+
+.credit{font-size:.86rem;color:var(--mute,inherit);opacity:.85}

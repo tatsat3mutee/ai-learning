@@ -61,7 +61,13 @@ for part,pline,cs in PARTS:
         if f:
             base=R/'code/agent_loop' if cid=='agent-loop' else R/'code'
             h,_,toc=B.build(f,base)
-            h=re.sub(r'<h2 id="([^"]+)">',r'<h2 id="s-\1">',h); recap=[[None,x] for x in RECAP[cid]]
+            h=re.sub(r'<h2 id="([^"]+)">',r'<h2 id="s-\1">',h); 
+            short_list=re.search(r'^## In short\n\n((?:- .*\n)+)',(R/f'chapters/{f}.md').read_text(),re.M)
+            recap=[[None,x] for x in RECAP.get(cid) or [re.sub(r'[*`]','',x[2:]) for x in short_list[1].strip().split('\n')]]
+            used=dict.fromkeys(re.findall(r'^@(?:old2?|work) (\S+)',(R/f'chapters/{f}.md').read_text(),re.M)); credit={}
+            for i in used:
+                for a,u in L[i]['src']: credit[u]=a
+            if credit: h+='<p class="credit">Some diagrams and exercises here are adapted from AI Engineering from Scratch (MIT licence): '+', '.join(f'<a href="{esc(u)}" target="_blank" rel="noopener">{esc(a)}</a>' for u,a in credit.items())+'.</p>'
         else:
             h,_,_t=B.build('open/'+cid,R/'code'); h=re.sub(r'<h2 id="([^"]+)">',r'<h2 id="s-\1">',h)
         if cid=='agent-loop': h='<div data-w="player"></div>'+h
@@ -96,7 +102,7 @@ for part,pline,cs in PARTS:
 css=(R/'site.css').read_text();js=(R/'site.js').read_text()
 trace=subprocess.run([sys.executable,'-B','trace.py'],cwd=R,capture_output=True,text=True,check=True).stdout.strip()
 s=lambda o:json.dumps(o,ensure_ascii=False).replace('</','<\\/')
-page=(R/'shell.html').read_text().replace('{{CSS}}',css).replace('{{PLATES}}',s({c[0]:plates.plate(c[0]) for p in PARTS for c in p[2]})).replace('{{INDEX}}',s({'parts':index,'doors':[dict(zip(('id','t','l','start','route'),(d[0],d[1],d[2],d[3],d[4].split()))) for d in DOORS],'plan':[],'coming':COMING})).replace('{{TRACE}}',trace.replace('</','<\\/')).replace('{{COST}}',(R/'widgets/cost.html').read_text()).replace('{{JS}}',js)
+page=(R/'shell.html').read_text().replace('{{CSS}}',css).replace('{{PLATES}}',s({c[0]:plates.plate(c[0]) for p in PARTS for c in p[2]})).replace('{{INDEX}}',s({'parts':index,'oldsec':{k:[v,title(L[k])] for k,v in OLDSEC.items()},'doors':[dict(zip(('id','t','l','start','route'),(d[0],d[1],d[2],d[3],d[4].split()))) for d in DOORS],'plan':[],'coming':COMING})).replace('{{TRACE}}',trace.replace('</','<\\/')).replace('{{COST}}',(R/'widgets/cost.html').read_text()).replace('{{JS}}',js)
 (R/'site/index.html').write_text(page)
 n=0
 for P in index:
