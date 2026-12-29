@@ -1,7 +1,7 @@
 import html, json, pathlib, re, subprocess, sys
 import markdown
 from pygments import highlight
-from pygments.lexers import PythonLexer, TextLexer
+from pygments.lexers import PythonLexer, TextLexer, get_lexer_for_filename
 from pygments.formatters import HtmlFormatter
 B=pathlib.Path(__file__).parent
 def snippet(ref, code):
@@ -11,6 +11,7 @@ def snippet(ref, code):
     if r:
         m=re.search(rf'[ \t]*# region {r}\n(.*?)\n[ \t]*# endregion',text,re.S); assert m,ref; import textwrap; return textwrap.dedent(m[1]).rstrip()
     return text.rstrip()
+def lexer(f): return PythonLexer() if f.endswith('.py') else get_lexer_for_filename(f)
 cache={}
 def run(cmd, code):
     if cmd not in cache:
@@ -42,7 +43,7 @@ def build(name, code):
         if line.startswith('@files '): buf.append('\n\n## All the code\n\n')
         if line.startswith('@code '):
             _,ref,*cap=line.split(' ',2); c=snippet(ref,code)
-            emit(stash(f'<figure class="code"><figcaption>{html.escape(cap[0] if cap else ref.split('#')[0])}<button class="cp" type="button">Copy</button></figcaption>{highlight(c,PythonLexer(),HtmlFormatter(nowrap=False))}</figure>'))
+            emit(stash(f'<figure class="code"><figcaption>{html.escape(cap[0] if cap else ref.split('#')[0])}<button class="cp" type="button">Copy</button></figcaption>{highlight(c,lexer(ref.split("#")[0]),HtmlFormatter(nowrap=False))}</figure>'))
             plain.append(f'```python\n# {cap[0] if cap else ref}\n{c}\n```')
         elif line.startswith('@run '):
             o=run(line[5:],code); emit(stash(f'<figure class="out"{RUN(line[5:])}><figcaption>$ python {html.escape(line[5:])}</figcaption><pre>{html.escape(o)}</pre></figure>'))
@@ -50,7 +51,7 @@ def build(name, code):
         elif line.startswith('@files'):
             for f in line.split()[1:] or ('types_.py','scripted.py','demo_repo.py','show.py','loop_v1.py','break_v1.py','tools.py','loop.py','run_good.py','break_v2.py','cost.py','chat_api.py','use_real_model.py','exercises.py'):
                 c=re.sub(r'^# (end)?region.*\n?','',(code/f).read_text(),flags=re.M).strip()
-                (emit if detbuf is not None and False else buf.append)(stash(f'<details class="file"><summary><code>{f}</code></summary><figure class="code"><figcaption>{f}<button class="cp" type="button">Copy</button></figcaption>{highlight(c,PythonLexer(),HtmlFormatter())}</figure></details>'))
+                (emit if detbuf is not None and False else buf.append)(stash(f'<details class="file"><summary><code>{f}</code></summary><figure class="code"><figcaption>{f}<button class="cp" type="button">Copy</button></figcaption>{highlight(c,lexer(f),HtmlFormatter())}</figure></details>'))
         elif line.startswith('@include '): raise AssertionError('includes are expanded first')
         elif line.startswith('@old'):
             t=old(line.split()[1]); two=line.startswith('@old2 '); cp=line.split(' ',2)[2:]

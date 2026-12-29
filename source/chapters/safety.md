@@ -81,6 +81,25 @@ A **token bucket** is the usual way to limit speed. The bucket refills steadily;
 
 @old sec-dos Limits per run stop the loop. Limits per person stop the crowd.
 
+## Guardrails: checks around the model
+
+You'll hear the word **guardrails** in every meeting about AI safety. It means checks that sit *around* the model and don't depend on it behaving well. There are four places to put one:
+
+| Where | It asks | Example | More in |
+|---|---|---|---|
+| Before the model | may this come in? | too long, off topic, hide the card number | this chapter |
+| Around its tools | may this person do that? | refund up to 2,000, only their own orders | prompt injection |
+| After the model | may this go out? | valid format, sources exist, no unknown links | grounded answers |
+| Around everything | is it getting too much? | tokens, steps and money per person | this chapter |
+
+Not all of them are equally strong. Some are **rules in code**: an amount limit, an allowed list, a filter by customer. They're fast, free, and can't be talked out of it. Others are **a second model** that judges the text, such as a small classifier for insults or attack attempts. They catch things no rule can describe, and they make mistakes in both directions.
+
+So use code for what must never happen, and models for what should rarely happen. Measure the second kind like any judge: how many bad messages get through, and how many good customers are turned away? A guardrail that blocks one honest question in twenty is a fault too, and nobody will report it to you.
+
+And decide what happens when a check says no. "I can't help with that" sends people away. "I can't change the address here, but here's the form" doesn't.
+
+Ready-made toolkits exist, such as NVIDIA's NeMo Guardrails, Guardrails AI and Meta's Llama Guard models. They save work on the second kind. The first kind belongs in your own tools, because only you know who may do what.
+
 ## Attack your own system
 
 The best way to find holes is to look for them before someone else does. This is **red teaming**. Here is a small assistant with a few rules. Before reading on, how would you break it?
@@ -145,6 +164,7 @@ Most teams find none has.
 - Hide personal details at the door. Patterns miss names and stories, so also collect less and delete early.
 - Approve one exact version of anything you didn't write.
 - Whoever can add documents can write your answers.
+- Guardrails are checks around the model. Rules in code for what must never happen, a second model for the rest.
 - Limit tokens, steps and money, not only requests.
 - Break it yourself, boring attacks first, and keep each one as a test.
 

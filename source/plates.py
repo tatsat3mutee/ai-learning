@@ -153,6 +153,11 @@ def coding():
     o=R(40,20,240,160,'w o',6)
     for i,(a,w,c) in enumerate(((0,120,'s'),(16,150,'h'),(16,96,'h'),(32,120,'s'),(16,140,'k'),(0,70,'s'))): o+=R(78+a,38+i*22,w,10,c)
     return o+P('M66 32 V168','thin')+T(53,70,'+','tb')+T(53,92,'+','tb')+T(53,136,'-','tb')+tick(258,158,9,'l bb')
+def chatmodel():
+    o=''.join(R(20,34+i*17,(92,70,86,60,90,76,84,52)[i],8,'kn') for i in range(8))
+    return o+arrow(122,98,150,98,'l b')+C(182,98,24,'h o')+arrow(212,98,236,98,'l b')+R(244,44,58,34,'w o',6)+R(230,112,72,46,'h o',6)+T(273,66,'?','tx')+R(242,128,48,6,'kn')+R(242,142,34,6,'kn')
+def shipping():
+    return R(24,70,120,70,'w o',5)+R(176,70,120,70,'h o',5)+T(84,60,'old')+T(236,60,'new')+''.join(R(38,86+i*16,w,6,'kn') for i,w in enumerate((92,78,40)))+P('M84 134 h34','d')+tick(236,106,16,'l bb')+P('M24 160 H296','l b')+arrow(120,176,200,176,'l b')
 PL=dict(zip("learning networks measuring tokens transformer api reasoning agent-loop tools context retrieval grounding memory multi-agent a2a computer-use coding-tools error-analysis graders statistics agent-evals monitoring injection safety generation kv-cache batching quantization serving scaling fine-tuning system-design".split(),
  (learning,networks,measuring,tokens,transformer,api,reasoning,loop,tools,context,retrieval,grounding,memory,multi,a2a,computer,coding,errors,graders,statistics,agentevals,monitoring,injection,safety,generation,kv,batching,quant,serving,scaling,finetune,system)))
 def qubits(): return f'<circle class="w o" cx="160" cy="100" r="78"/>'+P('M82 100 H238 M160 22 V178','thin')+P('M160 100 L215 45','l bb')+C(215,45,10,'h o')+T(160,16,'0','tb')+T(160,196,'1','tb')
@@ -168,5 +173,6 @@ def qtoday():
     for i in range(5):
         for j in range(4): o+=C(60+i*50,40+j*40,9,'k' if (i,j) in ((1,2),(3,0)) else 'h o')
     return P('M60 40 H260 M60 80 H260 M60 120 H260 M60 160 H260 M60 40 V160 M110 40 V160 M160 40 V160 M210 40 V160 M260 40 V160','thin')+o
+PL['chat-model']=chatmodel; PL['shipping']=shipping
 PL.update(qubits=qubits,circuits=circuits,entanglement=entangled); PL['quantum-search']=qsearch; PL['quantum-today']=qtoday
 def plate(i): return PL[i]()

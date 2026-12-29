@@ -6,6 +6,7 @@ PARTS=[
  ("measuring","Measuring a model honestly","Leaks, overfitting, and choosing the right score","measuring","",""),
  ("tokens","Tokens and embeddings","How text becomes numbers, and numbers become meaning","tokens","",""),
  ("transformer","The transformer, step by step","How a model looks back through your text to find what matters","transformer","",""),
+ ("chat-model","From raw text to a chat model","Pretraining, instruction tuning, and what each one teaches","chat-model","",""),
  ("api","Model APIs and structured output","One call, done properly, with data you can trust","api","",""),
  ("reasoning","Reasoning models","Models that think before they answer: when it helps and what it costs","reasoning","","")]),
 ("Agents","Build a coding agent, one ability at a time",[
@@ -34,6 +35,7 @@ PARTS=[
  ("quantization","Quantization on a laptop","Make a model four times smaller and see what is lost","quantization","",""),
  ("serving","Serving and benchmarking","Measure what users feel, then pick an engine","serving","",""),
  ("scaling","Scaling, cost, and API or self-host","Big models, big bills, and how to shrink both","scaling","",""),
+ ("shipping","Ship an AI service","Containers, health checks and releases that cut nobody off","shipping","",""),
  ("fine-tuning","Fine-tuning a small model","When to train, how to do it, and proving it helped","fine-tuning","",""),
  ("system-design","System design interviews","Put all of it together in 45 minutes","system-design","","")]),
 ("Quantum","A first look, from zero",[
@@ -130,6 +132,7 @@ META={
 "measuring":(1,["learning"],["Split data so the test set really is unseen","Pick the right score for a task: accuracy, precision, recall or error","Tell overfitting from underfitting by reading two curves"]),
 "tokens":(1,[],["Build a working tokenizer and see why some text costs more","Predict where token-based models make odd mistakes","Explain what an embedding is, and when keyword search beats it"]),
 "transformer":(2,["networks","tokens"],["Work out one attention step by hand","Say what every part of a transformer block is for","Explain why long prompts cost more and why prompt caching works"]),
+"chat-model":(2,["networks","tokens"],["Say what pretraining teaches and what instruction tuning teaches","Clean a pile of web text and keep your test out of it","Estimate the size and price of a training run"]),
 "api":(1,["tokens"],["Make a model call and read the stop reason and token counts","Choose sampling settings for extraction, tools and ideas","Get structured data you can trust, and retry failures safely"]),
 "reasoning":(1,["api"],["Explain why writing out steps lets a model solve harder problems","Choose an effort level by quality, cost and waiting time","Avoid empty answers, and check results instead of trusting the reasoning"]),
 "a2a":(3,["tools","multi-agent"],["Tell when you need A2A and when MCP or a function is enough","Read an agent card and follow a task from request to result","Check another agent's answer before you use it"]),
@@ -155,25 +158,26 @@ META={
 "quantization":(2,["generation"],["Shrink a model's weights to 8 and 4 bits and measure the error","Explain why groups protect accuracy","Decide when a bigger model at 4 bits beats a smaller one"]),
 "serving":(3,["batching"],["Measure what users feel: time to first token, speed and tail latency","Benchmark an engine honestly","Decide between an API and running the model yourself"]),
 "scaling":(3,["serving","quantization"],["Choose how to split a model across several GPUs","Cut cost with caching, routing and batch jobs","Keep a serving system running through failures"]),
+"shipping":(3,["api","monitoring"],["Replace a running service without cutting off an answer","Write health checks and limits that tell the truth","Scale on work in progress, and roll back code, model, prompt and documents together"]),
 "fine-tuning":(3,["measuring","error-analysis"],["Decide whether fine-tuning or a better prompt is the answer","Build training data and read a loss curve","Prove the tuned model is better than the original"]),
 "system-design":(3,["grounding","agent-evals","serving"],["Work through an AI design question in a fixed order","Put numbers on cost, speed and quality","Explain your trade-offs as a senior engineer would"]),
 }
 # Where to start. Each door is an ordered route; chapters left out stay available.
 DOORS=[
-("new","I'm new to AI","Start from how models learn. No maths beyond school level.","learning","learning networks measuring tokens transformer api reasoning agent-loop tools context retrieval grounding memory error-analysis graders statistics injection generation quantization agent-evals monitoring safety multi-agent coding-tools a2a computer-use kv-cache batching serving scaling fine-tuning system-design"),
-("dev","I code, but haven't built with AI","Skip the theory for now. Start with tokens and a first model call.","tokens","tokens api reasoning agent-loop tools context retrieval grounding error-analysis graders statistics injection memory agent-evals monitoring safety generation quantization multi-agent coding-tools a2a computer-use kv-cache batching serving scaling fine-tuning system-design"),
-("pro","I already build AI apps","Start with what most teams skip: testing, security and serving.","error-analysis","error-analysis graders statistics agent-evals monitoring injection safety reasoning a2a computer-use coding-tools generation kv-cache batching quantization serving scaling fine-tuning system-design"),
+("new","I'm new to AI","Start from how models learn. No maths beyond school level.","learning","learning networks measuring tokens transformer chat-model api reasoning agent-loop tools context retrieval grounding memory error-analysis graders statistics injection generation quantization agent-evals monitoring safety multi-agent coding-tools a2a computer-use kv-cache batching serving scaling shipping fine-tuning system-design"),
+("dev","I code, but haven't built with AI","Skip the theory for now. Start with tokens and a first model call.","tokens","tokens api reasoning agent-loop tools context retrieval grounding error-analysis graders statistics injection memory agent-evals monitoring safety generation quantization multi-agent coding-tools a2a computer-use kv-cache batching serving scaling shipping chat-model fine-tuning system-design"),
+("pro","I already build AI apps","Start with what most teams skip: testing, security and serving.","error-analysis","error-analysis graders statistics agent-evals monitoring injection safety reasoning a2a computer-use coding-tools generation kv-cache batching quantization serving scaling shipping chat-model fine-tuning system-design"),
 ]
 
 # The two-year plan (2027–2028): eight quarters, about five hours a week. Each quarter ends with something you build.
 PLAN=[
- ("Q1 2027","Foundations & modern models","learning networks measuring tokens transformer api reasoning","Build a tiny transformer in Python and one structured-output CLI using a real model API."),
+ ("Q1 2027","Foundations & modern models","learning networks measuring tokens transformer chat-model api reasoning","Build a tiny transformer in Python and one structured-output CLI using a real model API."),
  ("Q2 2027","Your first reliable agent","agent-loop tools context coding-tools","Ship a sandboxed coding agent with budgets, exact-match edits and an independent test check."),
  ("Q3 2027","Retrieval, grounding & memory","retrieval grounding memory","Build a hybrid-search Q&A assistant with verified citations, abstention and crash-safe checkpoints."),
  ("Q4 2027","Eval discipline & statistics","error-analysis graders statistics","Label 50 real traces, calibrate a pass/fail judge against yourself, and publish confidence intervals."),
  ("Q1 2028","Production trust & security","agent-evals monitoring injection safety","Add OpenTelemetry tracing, release gates, canary checks and a deterministic permission wall."),
  ("Q2 2028","Multi-agent, protocols & screens","multi-agent a2a computer-use","Design an A2A-ready workflow with clear contracts and measure whether extra agents beat one."),
- ("Q3 2028","Inference, cost & adaptation","generation kv-cache batching quantization serving scaling fine-tuning","Load-test a quantized open model (e.g. Gemma 4), build a cost model, and prove whether fine-tuning beats prompting."),
+ ("Q3 2028","Inference, cost & adaptation","generation kv-cache batching quantization serving scaling shipping fine-tuning","Load-test a quantized open model (e.g. Gemma 4), build a cost model, and prove whether fine-tuning beats prompting."),
  ("Q4 2028","System design & frontiers","system-design qubits circuits entanglement quantum-search quantum-today","Write two end-to-end AI system design specs and complete a post-quantum encryption inventory."),
 ]
 
@@ -189,6 +193,7 @@ LIFE={
 "measuring":("lasts","Leakage, overfitting and choosing the right score are timeless, and they come back as eval problems."),
 "tokens":("lasts","How tokenizers work is stable. Exact token counts and prices per token change with every model."),
 "transformer":("yearly","Attention itself is stable. The table of newer variants near the end is what will date."),
+"chat-model":("yearly","The stages and the split between knowledge and behaviour last. Token counts, prices and best ratios move every year."),
 "api":("yearly","The ideas (stop reasons, structured output, retries) last. Field names and which settings a model accepts change; reasoning models ignore some sampling settings."),
 "agent-loop":("lasts","The loop, budgets and checking the agent's claims are the core of every agent framework. Provider message formats change."),
 "tools":("yearly","Tool design, exact-match edits, permissions and sandboxing last. MCP is now the shared standard, but its spec gains features every few months."),
@@ -214,6 +219,7 @@ LIFE={
 "quantization":("yearly","The idea lasts. Formats (4-bit variants, FP8, FP4) and tools change often."),
 "serving":("fast","Latency metrics last. Engine names and the vendor stack section change within months."),
 "scaling":("yearly","Parallelism and cost levers last. Hardware and prices move fast."),
+"shipping":("yearly","Polite stopping, honest health checks and versioned releases last. Kubernetes fields are stable; image names and versions change."),
 "fine-tuning":("yearly","When to fine-tune and how to evaluate it last. Libraries, recipes and preference methods change often."),
 "system-design":("lasts","The interview method lasts. Refresh the numbers you quote each year."),
 }
@@ -233,17 +239,17 @@ OLDSEC={'ml-what': 'learning', 'ml-types': 'learning', 'ml-linear': 'learning', 
 # The path as people see it: short stretches with one promise each. p is the colour, q marks the side line.
 UNITS=[
  dict(t="See how machines learn",l="After this you can train a small model and tell whether it is any good.",p=0,ids="learning networks measuring".split()),
- dict(t="Look inside a language model",l="After this you know what happens between your prompt and the answer.",p=0,ids="tokens transformer api reasoning".split()),
+ dict(t="Look inside a language model",l="After this you know what happens between your prompt and the answer.",p=0,ids="tokens transformer chat-model api reasoning".split()),
  dict(t="Build an agent",l="After this you have built one yourself, tools and all.",p=1,ids="agent-loop tools context coding-tools".split()),
  dict(t="Give it knowledge and memory",l="After this it answers from your documents, with proof.",p=1,ids="retrieval grounding memory".split()),
  dict(t="Let agents work together",l="After this you know when more agents help, and when they only cost more.",p=1,ids="multi-agent a2a computer-use".split()),
  dict(t="Prove that it works",l="After this you can show with numbers that a change was an improvement.",p=2,ids="error-analysis graders statistics agent-evals monitoring".split()),
  dict(t="Keep it safe",l="After this a fooled model can't do much harm.",p=2,ids="injection safety".split()),
  dict(t="Run models well",l="After this you can say what will fit, how fast it will be, and why.",p=3,ids="generation kv-cache batching quantization".split()),
- dict(t="Take it to scale",l="After this you can defend a design, and its bill, in front of anyone.",p=3,ids="serving scaling fine-tuning system-design".split()),
+ dict(t="Take it to scale",l="After this you can defend a design, and its bill, in front of anyone.",p=3,ids="serving scaling shipping fine-tuning system-design".split()),
  dict(t="Quantum, from zero",l="After this you can read a quantum headline and know what it means.",p=4,q=1,ids="qubits circuits entanglement quantum-search quantum-today".split()),
 ]
 # Two letters per chapter for shared links. Never change or reuse one.
-CODES=dict(zip("learning networks measuring tokens transformer api reasoning agent-loop tools context retrieval grounding memory multi-agent a2a computer-use coding-tools error-analysis graders statistics agent-evals monitoring injection safety generation kv-cache batching quantization serving scaling fine-tuning system-design qubits circuits entanglement quantum-search quantum-today".split(),
- "le ne me tk tr ap re al to cx rt gr my mu aa cu ct er gd sa ae mo in sf ge kv ba qz se sc ft sd qb qc qe qs qt".split()))
+CODES=dict(zip("learning networks measuring tokens transformer api reasoning agent-loop tools context retrieval grounding memory multi-agent a2a computer-use coding-tools error-analysis graders statistics agent-evals monitoring injection safety generation kv-cache batching quantization serving scaling fine-tuning system-design qubits circuits entanglement quantum-search quantum-today chat-model shipping".split(),
+ "le ne me tk tr ap re al to cx rt gr my mu aa cu ct er gd sa ae mo in sf ge kv ba qz se sc ft sd qb qc qe qs qt cm sh".split()))
 assert len(set(CODES.values()))==len(CODES)

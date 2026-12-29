@@ -47,6 +47,8 @@ Why does something so small work? The change needed for a new job is much simple
 
 ## The examples are the work
 
+This kind of training has several names: **supervised fine-tuning**, SFT, or **instruction tuning** when the examples are instructions with good answers. It's the step that turns a raw model into a chat model, which the chapter on chat models shows from the beginning. Here you add your own examples to a model that has already been through it.
+
 Training takes an hour. The examples take weeks, and they decide the result.
 
 - **Quality before quantity.** 500 examples you've read beat 50,000 you haven't. The model copies your mistakes faithfully.
@@ -139,7 +141,7 @@ For format and style, a few hundred good ones often do. Harder skills need thous
 ??? Your tuned model never stops writing. Why?
 Most likely the end-of-turn token was missing from the training text or excluded from the loss, or the server uses a different chat template from training. Print one processed example and compare.
 
-??? What's the difference between supervised tuning, DPO and reinforcement learning?
+??? What's the difference between supervised (instruction) tuning, DPO and reinforcement learning?
 Supervised tuning copies good answers. DPO learns from pairs which of two answers is preferred. Reinforcement learning lets the model try, and rewards results, which suits tasks that code can check. They're often used in that order.
 
 ## Exercises
