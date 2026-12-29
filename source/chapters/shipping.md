@@ -24,13 +24,13 @@ It has two health addresses, and the difference between them matters more than a
 - `/healthz`: **is this process working?** It asks nobody else.
 - `/readyz`: **should new people be sent here?** It can say no while the process is perfectly healthy.
 
-There's also a limit. The ninth person gets a clear "busy, try again in 2 seconds" at once. That's better than letting everybody wait, and much better than running out of memory and losing all nine.
+There are three limits as well. A question can't be endlessly long. An answer ends after 90 seconds, a number we'll need again soon. And only eight people are served at once: the ninth gets a clear "busy, try again in 2 seconds" at once. That's better than letting everybody wait, and much better than running out of memory and losing all nine.
 
 Now the goodbye. When Kubernetes wants a copy to stop, it sends a signal called **SIGTERM**. Many programs simply die on it. Ours doesn't:
 
-@code ship/service.py#stop service.py: leave in four steps
+@code ship/service.py#stop service.py: leave in five steps
 
-Step 2 looks strange. Why keep accepting people after you've been told to stop? Because two things happen **at the same time**: your process gets the signal, and the rest of the system is told to stop sending people to you. That second message takes a moment to arrive everywhere. Close the door immediately, and the people already on their way run into it.
+Step 2 looks strange. Why keep accepting people after you've been told to stop? Because two things happen **at the same time**: your process gets the signal, and the rest of the system is told to stop sending people to you. That second message takes a moment to arrive everywhere. Close the door immediately, and the people already on their way run into it. Step 3 matters too. If the door stayed open while you count the last answers, someone could slip in just after you counted to zero.
 
 Does it work? Don't believe it, try it. This starts the real service, asks a question, and sends the signal in the middle of the answer.
 
@@ -134,7 +134,7 @@ What about changes to the prompt only? They deserve the same road. It can be qui
 ## Interview questions
 
 ??? How do you deploy a streaming AI service without cutting off users?
-Handle SIGTERM: report not ready, keep serving for a few seconds until the traffic has moved, finish all running answers, then exit. Set the grace period longer than the longest answer plus that delay, start new copies before stopping old ones, and make sure the signal reaches the process. Then test it with a real answer in progress.
+Handle SIGTERM: report not ready, keep serving for a few seconds until the traffic has moved, accept nobody new, finish all running answers, then exit. Set the grace period longer than the longest answer plus that delay, start new copies before stopping old ones, and make sure the signal reaches the process. Then test it with a real answer in progress.
 
 ??? What's the difference between liveness and readiness?
 Readiness decides whether traffic is sent to a copy, and failing it has no other effect. Liveness restarts the copy. So readiness may reflect "I'm full" or "I'm leaving", while liveness should only detect a stuck process, and never check a dependency such as the model provider, or one outage restarts everything.
@@ -157,7 +157,7 @@ In a secret store, given to the container when it starts, readable only by that 
 60 seconds. Going from 30 to 60 saves 15 people, and the minute after that saves one. The slowest few decide, as always with waiting times, so it can be wiser to limit the longest answer.
 
 ??? 2. Remove step 2 from `goodbye` (the `time.sleep(LINGER)`) and run `rehearse.py` again. What happens to the person who came late?
-In this rehearsal they may still get through, because the first answer keeps the server open. Now remove the first question as well: the late person finds a closed door, and the script ends with a connection error. That's the case that hurts in a quiet hour, and it's hard to notice.
+They're turned away with "busy", and the script ends with an error, although the service had plenty of room. Remove the first question as well, and it's worse: the server has already gone, and they can't connect at all. That's the case that hurts in a quiet hour, and it's hard to notice.
 
 ??? 3. Run `preflight.py` on a deployment file from your own work. It only knows this file's way of writing things, so you may have to adapt a pattern or two. What does it find?
 The most common finds are the default waiting time of 30 seconds and a liveness check that touches the database.
@@ -168,7 +168,7 @@ If it isn't the innermost one, you've found an error that some of your users alr
 ## In short
 
 - A release is code, model, prompt and documents. Record all four, and go back to all four.
-- Answers are long. Say "not ready", linger, finish, then leave.
+- Answers are long. Say "not ready", linger, close the door, finish, then leave.
 - Give it more time to stop than the longest answer takes. The default is 30 seconds.
 - Liveness asks only "am I stuck?". It never asks the model provider.
 - Scale on work in progress, not on the processor.

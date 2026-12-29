@@ -16,10 +16,12 @@ def ask(base, model, question):
             piece = part["choices"][0]["delta"].get("content") if part["choices"] else None
             if piece:
                 last = time.perf_counter(); first = first or last; text += piece
+    if first is None: raise ValueError("the server sent no text")
     return text, tokens, first - start, (last - first) / max(1, tokens - 1)
 # endregion
 if __name__ == "__main__":
-    base, model = (sys.argv[1:] + ["http://localhost:8000/v1", "Qwen/Qwen2.5-1.5B-Instruct"])[:2]
+    base = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8000/v1"
+    model = sys.argv[2] if len(sys.argv) > 2 else "Qwen/Qwen2.5-1.5B-Instruct"
     if base == "stand-in": import stand_in; base = stand_in.start()                      # no GPU here: a small imitation of the server
     text, tokens, ttft, tpot = ask(base, model, "Why is the sky blue? One sentence.")
-    print(text); print(f"\n{tokens} tokens, first word after {ttft:.1f} s, then {round(tpot, 2) * 1000:.0f} ms per token")
+    print(text); print(f"\n{tokens} tokens, first word after {ttft:.1f} s, then {tpot * 1000:.0f} ms per token")

@@ -22,7 +22,7 @@ def overlap(a, b): return len(a & b) / max(1, len(a | b))
 
 def why_drop(text, kept):
     w = words(text)
-    if sum(c.isalpha() or c == " " for c in text) / len(text) < .7: return "mostly symbols"
+    if sum(c.isalpha() or c == " " for c in text) < .7 * len(text): return "mostly symbols"
     if len(w) < 8: return "too short, no sentences"
     if len(set(w)) / len(w) < .5: return "the same words again and again"
     if any(groups(text, 8) & groups(q, 8) for q in EXAM): return "contains our exam"

@@ -4,6 +4,7 @@ kept, dropped = clean.clean(clean.PAGES); d = dict(dropped)
 assert [n for n, _ in kept] == ["recipe", "history", "forum", "contact"], kept
 assert "exam" in d["exam answers"] and "recipe" in d["recipe blog"]
 assert "@" not in dict(kept)["contact"] and "98450" not in dict(kept)["contact"]
+assert clean.clean([("empty", "")]) == ([], [("empty", "too short, no sentences")])
 N, D = budget.best(6 * 70e9 * 1.4e12); assert 60e9 < N < 85e9 and 15 < D / N < 25          # close to what Chinchilla used
 x, y = tiny.chat_examples(["peru"]); assert [tiny.VOCAB[i] for i in y] == "the capital of peru is lima . <end>".split()
 a = tiny.Tiny(); X, Y = tiny.examples(tiny.RAW[:64])                                        # the gradient against a small nudge

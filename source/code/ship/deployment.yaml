@@ -23,6 +23,7 @@ spec:
           env:
             - {name: LONGEST_ANSWER_SECONDS, value: "90"}
             - {name: LINGER, value: "10"}
+            - {name: CODE_VERSION, value: "3f9c2e1"}
             - {name: MODEL, value: "provider/model-2026-11-03"}
             - {name: PROMPT_VERSION, value: "refunds-14"}
             - {name: INDEX_VERSION, value: "docs-2027-01-07"}
