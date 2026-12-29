@@ -71,6 +71,39 @@ Start with defaults and change one at a time, with the load test running:
 4. **Prefix caching:** on, if your prompts share a beginning.
 5. **Precision:** 8 bits is usually safe. Check quality on your own test set.
 
+## Run one yourself
+
+You need a Linux machine with an NVIDIA GPU. For a model this small, a free notebook service with a GPU is usually enough: 1.5 billion weights at 16 bits are 3 GB, plus room for the cache.
+
+@code serve/vllm.sh In a terminal: install vLLM and start a server
+
+The first start takes some minutes, because it downloads the weights and prepares the GPU. When it says that it's listening, the server is at `http://localhost:8000`, in the same format as the large providers. Two settings are already there: the maximum length, and how much of the GPU's memory it may take. The rest of that memory, after the weights, becomes the cache.
+
+Now talk to it, and time what a person would feel.
+
+@code serve/ask.py#ask ask.py: one question, two times
+
+Because the format is common, this works with any server that speaks it. There's no GPU behind this book, so the run below talks to a **stand-in** that uses the same format with made-up speed. It proves that the program works and says nothing about vLLM. On your machine, run `python ask.py` without the extra word.
+
+@run serve/ask.py stand-in
+
+One question tells you it works. It doesn't tell you how it behaves with a crowd. vLLM brings its own load test, which sends requests on a schedule, as a good test should:
+
+@code serve/bench.sh In a second terminal: 200 requests, and a promise
+
+Run it at 1, 4 and 16 requests per second, and write down the goodput each time. You're looking for the point where it falls.
+
+While it runs, open `http://localhost:8000/metrics`. Four lines tell you most of the story:
+
+| Line | If it's high |
+|---|---|
+| `vllm:num_requests_running` | good: people share the GPU |
+| `vllm:num_requests_waiting` | people are standing in line: you're past the bend |
+| `vllm:kv_cache_usage_perc` | near 1, the cache is full: shorter maximum length, or fewer at once |
+| `vllm:time_to_first_token_seconds` | the wait before the first word is growing |
+
+Then change **one** setting, such as `--max-model-len 2048` or `--max-num-seqs 32`, and repeat. An hour of this teaches more than ten comparison articles. Running it for real people, with restarts and updates, is the subject of the chapter on shipping an AI service.
+
 ## Where do the big gains come from?
 
 You'll read claims like "80 times faster". Where could that come from? Let's estimate from memory speed alone, for an 8B model on one large GPU.
@@ -97,6 +130,9 @@ Waiting times have a long tail, so the average describes neither the typical per
 
 ??? What's wrong with a load test that waits for each response before sending the next?
 It slows down exactly when the server does, so it hides queueing. Real arrivals don't wait. Send on a schedule and measure from the planned start.
+
+??? You start vLLM and it stops with an out-of-memory error. What do you try?
+First the maximum length: many models allow 128,000 tokens and you may need 4,000. Then fewer requests at once, a smaller share of memory if something else uses the GPU, a version of the model with fewer bits, and last a larger GPU or several. I'd check the weights first: billions of weights times bytes per weight must fit with room to spare.
 
 ??? How would you choose between vLLM and another engine?
 By my constraints first: hardware, model support, features such as LoRA or structured output, and who will run it. Then a test with our real length distribution, comparing goodput at our target. I'd weigh ease of operation above a small speed difference.
@@ -129,9 +165,9 @@ Look at what people do: at which wait do they reload or leave? For voice it's be
 - Test with your own lengths and repetition.
 - Most "80 times faster" claims are mostly batching. Ask how fast it is for each person.
 
-@files serve/load_test.py
+@files serve/load_test.py serve/ask.py serve/stand_in.py serve/vllm.sh serve/bench.sh
 
 ### Learn it another way
 
-- [vLLM documentation](https://docs.vllm.ai/): start with the serving and benchmarking pages
+- [vLLM quickstart](https://docs.vllm.ai/en/latest/getting_started/quickstart.html) and [benchmark options](https://docs.vllm.ai/en/latest/cli/bench/serve.html): commands change between versions, so check here first
 - Gil Tene, [How NOT to measure latency](https://www.infoq.com/presentations/latency-pitfalls/) (video): the talk that named the polite-test mistake

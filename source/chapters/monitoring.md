@@ -59,7 +59,7 @@ Read the row for 6%, a version that's half again as bad. The canary notices afte
 
 The first row is a healthy version. It was stopped by mistake in 3 tries of 200. That's the price of being careful, and it's cheap.
 
-Two conditions make this work: **going back must be one switch**, tried beforehand, and each person should stay on the same version, so that a conversation doesn't change its character halfway.
+Two conditions make this work: **going back must be one switch**, tried beforehand (the chapter on shipping builds it), and each person should stay on the same version, so that a conversation doesn't change its character halfway.
 
 There's a gentler step before the canary. In **shadow mode**, the new version answers real questions in the background and nobody sees it. You compare the two. It costs double, and it's free of risk for customers, as long as the shadow can't *act*.
 

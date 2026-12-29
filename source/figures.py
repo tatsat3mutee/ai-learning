@@ -434,3 +434,24 @@ def tf_whole():
         if i < 4: b.append(ar(x + 72, 37, x + 79, 37))
     b += [path("M358 60 V88 H42 V62", "art"), t(200, 82, "pick a word, add it to the text, run again", "t"), t(200, 108, "One trip round the loop writes one token", "tm")]
     return svg(400, 116, b, "The whole model: text to tokens to vectors, through blocks, to a score for every word")
+
+# ---------- from raw text to chat, shipping ----------
+@fig
+def cm_stages():
+    S = [("Raw text", "trillions of words", "continues any page", "c1", 150), ("Instruction tuning", "thousands of chats", "answers", "c2", 110), ("Preferences", "pairs and rewards", "answers well", "c3", 86)]
+    b = []; x = 6
+    for i, (a, how, gives, c, h) in enumerate(S):
+        b += [box(x, 170 - h, 112, h, c, "", ""), t(x + 56, 170 - h / 2 - 4, a, "tb"), t(x + 56, 170 - h / 2 + 12, how, "tm"), t(x + 56, 190, gives, "t")]
+        if i < 2: b.append(ar(x + 112, 150, x + 136, 150))
+        x += 138
+    return svg(400, 200, b, "Pretraining on raw text, then instruction tuning on chats, then preferences and rewards")
+@fig
+def sh_bye():
+    X = lambda s: 124 + s * 2.15
+    b = [t(108, 35, "people sent here", "t", "end"), t(108, 65, "door open", "t", "end"), t(108, 95, "answers running", "t", "end"),
+         box(X(0) - 8, 22, 8 + 11, 18, "c1", r=4), box(X(0) - 8, 52, 8 + 21.5, 18, "c2", r=4), box(X(0) - 8, 82, 8 + 193.5, 18, "c3", r=4),
+         f'<line x1="{X(0)}" y1="12" x2="{X(0)}" y2="116" class="ax"/>']
+    for s, l in ((0, "0 s"), (10, "10"), (90, "90"), (120, "120")): b += [f'<line x1="{X(s)}" y1="112" x2="{X(s)}" y2="118" class="ax"/>', t(X(s), 131, l, "tm")]
+    b += [f'<line x1="{X(0)-8}" y1="115" x2="{X(120)}" y2="115" class="ax"/>', t(X(0) + 18, 35, "\u2190 the news spreads", "tm", "start"), t(X(10) + 8, 65, "\u2190 then it closes", "tm", "start"),
+          f'<line x1="{X(120)}" y1="20" x2="{X(120)}" y2="112" class="ax" stroke-dasharray="4 4"/>', t(X(120) - 4, 16, "plug pulled", "tm", "end"), t(X(60), 150, "seconds after the signal to stop", "tm")]
+    return svg(400, 158, b, "After the stop signal: new traffic ends within seconds, the door stays open ten seconds, answers finish by ninety, the plug is pulled at 120")

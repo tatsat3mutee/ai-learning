@@ -1,6 +1,6 @@
 # AI Engineering Notebook
 
-One path to follow, from “what is a model?” to agents you can trust in production, plus a quantum starter. 37 chapters and 18 interactive labs, built and maintained by [Tatsat Pandey](https://tatsatpandey.com).
+One path to follow, from “what is a model?” to agents you can trust in production, plus a quantum starter. 39 chapters and 18 interactive labs, built and maintained by [Tatsat Pandey](https://tatsatpandey.com).
 
 **Read it:** https://tatsat3mutee.github.io/ai-learning/
 
@@ -11,10 +11,10 @@ One path to follow, from “what is a model?” to agents you can trust in produ
 
 | Part | Chapters |
 | --- | --- |
-| Basics | Machine learning, neural networks, measuring a model, tokens and embeddings, the transformer, model APIs, reasoning models |
+| Basics | Machine learning, neural networks, measuring a model, tokens and embeddings, the transformer, from raw text to a chat model, model APIs, reasoning models |
 | Agents | The agent loop, tools and MCP, context, AI coding tools, retrieval, grounded answers, memory, multiple agents, agents that hire agents, browser agents |
 | Trust | Error analysis, graders, statistics, evaluating agents, monitoring, prompt injection, data safety and red teaming |
-| Running models | Generation, KV cache, batching, quantization, serving, scaling and cost, fine-tuning, system design |
+| Running models | Generation, KV cache, batching, quantization, serving, scaling and cost, shipping an AI service, fine-tuning, system design |
 | Quantum | What a qubit is, circuits, entanglement, quantum search, quantum today |
 
 You can write notes under any section, mark chapters read, and use **Refresh** for short recaps with your own notes. On this site, notes stay in your browser; **My notes** can copy a backup to another one.

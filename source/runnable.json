@@ -1,4 +1,11 @@
 {
+ "chat/clean.py": "plain",
+ "chat/budget.py": "plain",
+ "chat/price.py": "plain",
+ "chat/tiny.py": "numpy",
+ "ship/copies.py": "plain",
+ "open/chat-model.py": "plain",
+ "open/shipping.py": "plain",
  "a2a/trust.py": "plain",
  "agenteval/parts.py": "plain",
  "agenteval/grade.py": "plain",

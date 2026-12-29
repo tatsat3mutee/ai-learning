@@ -50,7 +50,7 @@ Treat model output like text typed by a stranger everywhere else too. Don't put 
 
 ## Rules that code enforces
 
-Let's rebuild the email assistant. The rules now live in the tools, where no text can argue with them.
+Let's rebuild the email assistant. The rules now live in the tools, where no text can argue with them. Checks like these are often called **guardrails**, and this is the strongest kind.
 
 @code inject/taint.py#taint taint.py: the session remembers what it has read
 

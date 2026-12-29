@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: assistant
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: assistant}
+  template:
+    metadata:
+      labels: {app: assistant}
+    spec:
+      containers:
+        - name: assistant
+          image: registry.example.com/assistant:latest
+          ports: [{containerPort: 8080}]
+          env:
+            - {name: LONGEST_ANSWER_SECONDS, value: "90"}
+            - {name: MODEL_API_KEY, value: "sk-not-a-real-key"}
+          livenessProbe:
+            httpGet: {path: /check-model-provider, port: 8080}

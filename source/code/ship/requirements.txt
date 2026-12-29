@@ -1,0 +1,1 @@
+# service.py needs only the standard library. A real one lists its packages here, with exact versions.

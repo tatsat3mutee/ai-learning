@@ -109,7 +109,7 @@ no             no                      no             not be fooled by a strange
 <div data-w="trifecta"></div>
 
 <h2 id="s-rules-that-code-enforces">Rules that code enforces</h2>
-<p>Let's rebuild the email assistant. The rules now live in the tools, where no text can argue with them.</p>
+<p>Let's rebuild the email assistant. The rules now live in the tools, where no text can argue with them. Checks like these are often called <strong>guardrails</strong>, and this is the strongest kind.</p>
 <figure class="code"><figcaption>taint.py: the session remembers what it has read<button class="cp" type="button">Copy</button></figcaption><div class="highlight"><pre><span></span><span class="n">CONTACTS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"asha@ourshop.in"</span><span class="p">,</span> <span class="s2">"ravi@ourshop.in"</span><span class="p">}</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Session</span><span class="p">:</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="bp">self</span><span class="o">.</span><span class="n">read_stranger</span> <span class="o">=</span> <span class="kc">False</span>

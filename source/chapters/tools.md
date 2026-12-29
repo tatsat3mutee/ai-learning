@@ -14,6 +14,8 @@ We build five things on top of the previous chapter's code:
 
 ## What the model sees of a tool
 
+Giving a model tools is also called **function calling** or tool calling. The names mean the same: you describe a function, the model replies with the function's name and its arguments, and *your* code decides whether to run it.
+
 The model never sees your function. It sees three things: a name, a description and a schema for the arguments. Everything it knows about when to call the tool, what to pass and what will come back has to fit in those three. Think of writing them as writing the instructions for a capable new colleague who can't ask you questions.
 
 @fig tool_contract The model only sees the left side. Everything on the right is yours to get right.

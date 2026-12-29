@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: model
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: model}
+  template:
+    metadata:
+      labels: {app: model}
+    spec:
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai:v0.36.0
+          command: ["vllm", "serve", "Qwen/Qwen2.5-1.5B-Instruct"]
+          args: ["--max-model-len", "4096", "--gpu-memory-utilization", "0.85"]
+          ports: [{containerPort: 8000}]
+          resources:
+            limits: {nvidia.com/gpu: 1, memory: 16Gi}
+          # loading takes minutes: 120 tries x 10 s = up to 20 minutes
+          startupProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 10
+            failureThreshold: 120
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 10
+          volumeMounts:
+            - {name: weights, mountPath: /root/.cache/huggingface}
+            - {name: shm, mountPath: /dev/shm}
+      volumes:
+        # on a disk that survives restarts, not in the image
+        - name: weights
+          persistentVolumeClaim: {claimName: model-weights}
+        - name: shm
+          emptyDir: {medium: Memory, sizeLimit: 2Gi}

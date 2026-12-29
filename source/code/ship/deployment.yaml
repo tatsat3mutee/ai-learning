@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: assistant
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: assistant}
+  strategy:
+    # start a new copy before stopping an old one
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels: {app: assistant}
+    spec:
+      # longer than the longest answer, plus the lingering
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: assistant
+          # one exact version
+          image: registry.example.com/assistant:2027-01-08-3f9c2e1
+          ports: [{containerPort: 8080}]
+          env:
+            - {name: LONGEST_ANSWER_SECONDS, value: "90"}
+            - {name: LINGER, value: "10"}
+            - {name: MODEL, value: "provider/model-2026-11-03"}
+            - {name: PROMPT_VERSION, value: "refunds-14"}
+            - {name: INDEX_VERSION, value: "docs-2027-01-07"}
+            # the key comes from a Secret, not from this file
+            - name: MODEL_API_KEY
+              valueFrom: {secretKeyRef: {name: assistant-keys, key: model}}
+          # still starting? allow up to 60 seconds
+          startupProbe:
+            httpGet: {path: /healthz, port: 8080}
+            periodSeconds: 2
+            failureThreshold: 30
+          # send people here?
+          readinessProbe:
+            httpGet: {path: /readyz, port: 8080}
+            periodSeconds: 3
+          # is the process stuck? asks nobody else
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 250m, memory: 256Mi}
+            limits: {memory: 512Mi}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
