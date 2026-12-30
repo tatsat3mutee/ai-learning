@@ -43,7 +43,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             size = int(self.headers.get("Content-Length") or 0)
             if not 0 <= size <= MAX_BODY: return self.refuse(413, "too long")
-            question = str(json.loads(self.read_body(size, UPLOAD))["question"])
+            question = str(json.loads(self.read_body(size, min(UPLOAD, LONGEST)))["question"])
         except TimeoutError: return self.reply(408, {"error": "too slow"})
         except (ValueError, KeyError, TypeError):
             return self.reply(400, {"error": "send JSON with a question"})

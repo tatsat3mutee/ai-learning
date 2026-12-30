@@ -38,6 +38,18 @@ def slowly(pause, start=b"POST /answer HTTP/1.1\r\nContent-Length: 5000\r\n\r\n"
     return b"nothing", seconds
 answer, took = slowly(.1); assert b"408" in answer and took < 1.5, (answer, took)                 # a trickle can't hold a place
 assert all_left()
+service.UPLOAD, service.LONGEST = 10, .4; answer, took = slowly(.1); assert b"408" in answer and took < 1.5   # reading never outlives the whole limit
+assert all_left()
+def slow_but_valid(wait):
+    """The question arrives after a while. How long until the answer has ended?"""
+    body = json.dumps({"question": "long " * 500}).encode(); began = time.monotonic(); got = b""
+    with socket.create_connection(server.server_address) as c:
+        c.sendall(b"POST /answer HTTP/1.1\r\nContent-Length: %d\r\n\r\n" % len(body) + body[:50]); time.sleep(wait); c.sendall(body[50:])
+        while piece := c.recv(4096): got += piece
+    return got, time.monotonic() - began
+service.LONGEST = 2; answer, took = slow_but_valid(1.2)
+assert answer.endswith(b"[stopped: too long]") and 1.9 < took < 2.9, took                      # one clock for reading and answering: 2 s, not 3.2
+assert all_left(); service.LONGEST = 90
 service.state.busy = service.MAX_AT_ONCE; answer, took = slowly(5); service.state.busy = 0
 assert b"429" in answer and b"busy, try again" in answer and took < .5, (answer, took)            # "busy" comes at once, body or no body
 service.state.close(); assert {post(b'{"question": "hello"}')[0] for _ in range(50)} == {429}                 # always a clear answer, never a broken line
