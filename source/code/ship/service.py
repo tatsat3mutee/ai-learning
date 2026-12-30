@@ -20,7 +20,6 @@ class State:
         with self.lock: self.closed = True
 state = State()
 # endregion
-class Refused(Exception): pass
 # region handler
 class Handler(BaseHTTPRequestHandler):
     timeout = 15                            # give up on someone who sends nothing
@@ -34,21 +33,22 @@ class Handler(BaseHTTPRequestHandler):
         else: self.reply(404, {"error": "not found"})
     def do_POST(self):
         try:
-            if not state.enter(): raise Refused(429, "busy, try again")
-            try: self.answer()
-            finally: state.leave()          # whatever happens, give the place back
-        except Refused as no: self.refuse(*no.args)
+            if state.enter():
+                try: refused = self.answer()
+                finally: state.leave()      # whatever happens, give the place back
+            else: refused = self.refuse(429, "busy, try again")
+            if refused: self.drain()
         except (BrokenPipeError, ConnectionResetError, TimeoutError):
             pass                            # they left: stop paying for words
     def answer(self):
         end = time.monotonic() + LONGEST    # the clock starts now, before we read
         try:
             size = int(self.headers.get("Content-Length") or 0)
-            if not 0 <= size <= MAX_BODY: raise Refused(413, "too long")
+            if not 0 <= size <= MAX_BODY: return self.refuse(413, "too long")
             question = str(json.loads(self.read_body(size, min(UPLOAD, LONGEST)))["question"])
-        except TimeoutError: raise Refused(408, "too slow")
+        except TimeoutError: return self.refuse(408, "too slow")
         except (ValueError, KeyError, TypeError):
-            raise Refused(400, "send JSON with a question")
+            return self.refuse(400, "send JSON with a question")
         self.send_response(200)
         self.send_header("Content-Type", "text/plain; charset=utf-8")
         self.end_headers()
@@ -70,8 +70,9 @@ class Handler(BaseHTTPRequestHandler):
         finally: self.connection.settimeout(self.timeout)
         return got
     def refuse(self, code, why):
-        """Answer first. Then take in what they're still sending, for a second, or our answer can get lost."""
-        self.reply(code, {"error": why}, {"Retry-After": "2"} if code == 429 else {})
+        self.reply(code, {"error": why}, {"Retry-After": "2"} if code == 429 else {}); return True
+    def drain(self):
+        """Take in what they're still sending, for a second, or our refusal can get lost on the way."""
         end = time.monotonic() + 1; room = MAX_BODY
         try:
             self.connection.shutdown(socket.SHUT_WR)

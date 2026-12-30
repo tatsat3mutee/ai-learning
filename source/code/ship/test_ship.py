@@ -47,6 +47,13 @@ for _ in range(10):                                                             
         c.sendall(b"POST /answer HTTP/1.1\r\nContent-Length: 5000\r\n\r\n"); time.sleep(.55)
         for _ in range(5): c.sendall(b" " * 100); time.sleep(.02)
         assert b"408" in c.recv(300)
+def pretend(size, reply):
+    """A request without a network, to look at one moment closely."""
+    h = object.__new__(service.Handler); h.headers = {"Content-Length": str(size)}; h.reply = reply; h.drain = lambda: None; h.do_POST()
+def gone(*a): raise BrokenPipeError
+seen = []; assert all_left(); pretend(900_000_000, lambda *a: seen.append((a[0], service.state.busy)))
+assert seen == [(413, 1)] and service.state.busy == 0                                          # the refusal is sent before the place is given back
+pretend(900_000_000, gone); service.state.busy = service.MAX_AT_ONCE; pretend(5, gone); service.state.busy = 0   # they left during our "no": nothing breaks
 service.UPLOAD, service.LONGEST = 10, .4; answer, took = slowly(.1); assert b"408" in answer and took < 1.5   # reading never outlives the whole limit
 assert all_left()
 def slow_but_valid(wait):

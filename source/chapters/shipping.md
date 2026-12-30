@@ -26,6 +26,8 @@ It has two health addresses, and the difference between them matters more than a
 
 There are three limits as well. A question can't be endlessly long, or arrive endlessly slowly. Everything together, reading and answering, ends after 90 seconds, a number we'll need again soon. And only eight people are served at once: the ninth gets a clear "busy, try again in 2 seconds" at once. That's better than letting everybody wait, and much better than running out of memory and losing all nine.
 
+One thing it leaves to others: a flood of thousands of connections. Each one costs this simple server a thread, even if it's refused. Limiting that is the job of the proxy in front, which every real service has.
+
 Now the goodbye. When Kubernetes wants a copy to stop, it sends a signal called **SIGTERM**. Many programs simply die on it. Ours doesn't:
 
 @code ship/service.py#stop service.py: leave in five steps
