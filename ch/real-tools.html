@@ -258,7 +258,7 @@ total                              $0.00122</pre></figure>
 
 <details><summary>3. Look at the last lines of the Java check. Can you write an answer that is wrong, contains no number and no citation, and still passes?</summary><div class="ans"><p>"I couldn't find the exact page, but refunds are always possible." The words "couldn't find" make it a refusal, and refusals need no citation. We tried it, and it passes. A stricter rule would accept a refusal only if nothing else is claimed. Every check has a hole like this; the work is to know where.</p></div></details>
 
-<details><summary>4. Run [Grounded RAG](https://github.com/tatsat3mutee/grounded-rag) on your computer. It starts without a key or a database. Ask it something that isn&#x27;t in its documents, and find the line that decides not to answer.</summary><div class="ans"><p>Start in <code>RagService</code> and look for the confidence. Notice that it says no <em>before</em> calling a model, which is faster, cheaper and can't be talked into an answer.</p></div></details>
+<details><summary>4. Run Grounded RAG on your computer. It starts without a key or a database. Ask it something that isn&#x27;t in its documents, and find the line that decides not to answer.</summary><div class="ans"><p>The code is at <a href="https://github.com/tatsat3mutee/grounded-rag">github.com/tatsat3mutee/grounded-rag</a>. Start in <code>RagService</code> and look for the confidence. Notice that it says no <em>before</em> calling a model, which is faster, cheaper and can't be talked into an answer.</p></div></details>
 
 <h2 id="s-in-short">In short</h2>
 <ul>
