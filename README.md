@@ -1,6 +1,6 @@
 # AI Engineering Notebook
 
-One path to follow, from “what is a model?” to agents you can trust in production, plus a quantum starter. 39 chapters and 18 interactive labs, built and maintained by [Tatsat Pandey](https://tatsatpandey.com).
+One path to follow, from “what is a model?” to agents you can trust in production, plus a quantum starter. 40 chapters and 18 interactive labs, built and maintained by [Tatsat Pandey](https://tatsatpandey.com).
 
 **Read it:** https://tatsat3mutee.github.io/ai-learning/
 
@@ -21,7 +21,7 @@ You can write notes under any section, mark chapters read, and use **Refresh** f
 
 ## Build & verify
 
-`source/` holds everything. Run `pip install markdown pygments numpy scikit-learn qiskit && mkdir -p source/site/ch && python source/build_site.py`, then copy `source/site/` over the top level. Chapter code is run during the build and its real output is printed in the page. GitHub Actions (`.github/workflows/ci.yml`) runs all Python test suites and verifies the build on every push and pull request.
+`source/` holds everything. Run `pip install markdown pygments numpy scikit-learn qiskit langgraph langfuse && mkdir -p source/site/ch && python source/build_site.py`, then copy `source/site/` over the top level. Chapter code is run during the build and its real output is printed in the page. GitHub Actions (`.github/workflows/ci.yml`) runs all Python test suites and verifies the build on every push and pull request.
 
 ## Credits
 

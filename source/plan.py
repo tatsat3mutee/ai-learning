@@ -18,6 +18,7 @@ PARTS=[
  ("grounding","Grounded answers with sources","Answers that cite, check themselves, and admit gaps","grounding","",""),
  ("memory","Memory and long-running tasks","Survive crashes, restarts and next week","memory","",""),
  ("multi-agent","Workflows and multiple agents","When more agents help, and when they only cost more","multi-agent","",""),
+ ("real-tools","LangGraph, Langfuse and Spring AI","The real tools, in two real projects, and when to say no","real-tools","",""),
  ("a2a","Agents that hire other agents","Working with an agent from another company, safely","a2a","",""),
  ("computer-use","Browser and computer agents","Agents that click and type, and when not to use them","computer-use","","")]),
 ("Trust","Prove it works, and that it is safe",[
@@ -135,6 +136,7 @@ META={
 "chat-model":(2,["networks","tokens"],["Say what pretraining teaches and what instruction tuning teaches","Clean a pile of web text and keep your test out of it","Estimate the size and price of a training run"]),
 "api":(1,["tokens"],["Make a model call and read the stop reason and token counts","Choose sampling settings for extraction, tools and ideas","Get structured data you can trust, and retry failures safely"]),
 "reasoning":(1,["api"],["Explain why writing out steps lets a model solve harder problems","Choose an effort level by quality, cost and waiting time","Avoid empty answers, and check results instead of trusting the reasoning"]),
+"real-tools":(3,["multi-agent","monitoring"],["Build a LangGraph workflow that checks itself and can't loop forever","Stop for a person's approval and continue later without doing anything twice","Record a run in Langfuse, and decide when a framework is worth it"]),
 "a2a":(3,["tools","multi-agent"],["Tell when you need A2A and when MCP or a function is enough","Read an agent card and follow a task from request to result","Check another agent's answer before you use it"]),
 "computer-use":(2,["agent-loop","tools"],["Explain how an agent sees and uses a screen","Choose between an API, a script and a screen agent","Keep a browser agent inside safe limits"]),
 "coding-tools":(1,["agent-loop"],["Write a request a coding tool can't misread","Find out whether generated tests are any good","Use the tools without losing your own skills"]),
@@ -164,8 +166,8 @@ META={
 }
 # Where to start. Each door is an ordered route; chapters left out stay available.
 DOORS=[
-("new","I'm new to AI","Start from how models learn. No maths beyond school level.","learning","learning networks measuring tokens transformer chat-model api reasoning agent-loop tools context retrieval grounding memory error-analysis graders statistics injection generation quantization agent-evals monitoring safety multi-agent coding-tools a2a computer-use kv-cache batching serving scaling shipping fine-tuning system-design"),
-("dev","I code, but haven't built with AI","Skip the theory for now. Start with tokens and a first model call.","tokens","tokens api reasoning agent-loop tools context retrieval grounding error-analysis graders statistics injection memory agent-evals monitoring safety generation quantization multi-agent coding-tools a2a computer-use kv-cache batching serving scaling shipping chat-model fine-tuning system-design"),
+("new","I'm new to AI","Start from how models learn. No maths beyond school level.","learning","learning networks measuring tokens transformer chat-model api reasoning agent-loop tools context retrieval grounding memory error-analysis graders statistics injection generation quantization agent-evals monitoring safety multi-agent real-tools coding-tools a2a computer-use kv-cache batching serving scaling shipping fine-tuning system-design"),
+("dev","I code, but haven't built with AI","Skip the theory for now. Start with tokens and a first model call.","tokens","tokens api reasoning agent-loop tools context retrieval grounding error-analysis graders statistics injection memory agent-evals monitoring safety generation quantization multi-agent real-tools coding-tools a2a computer-use kv-cache batching serving scaling shipping chat-model fine-tuning system-design"),
 ("pro","I already build AI apps","Start with what most teams skip: testing, security and serving.","error-analysis","error-analysis graders statistics agent-evals monitoring injection safety reasoning a2a computer-use coding-tools generation kv-cache batching quantization serving scaling shipping chat-model fine-tuning system-design"),
 ]
 
@@ -176,7 +178,7 @@ PLAN=[
  ("Q3 2027","Retrieval, grounding & memory","retrieval grounding memory","Build a hybrid-search Q&A assistant with verified citations, abstention and crash-safe checkpoints."),
  ("Q4 2027","Eval discipline & statistics","error-analysis graders statistics","Label 50 real traces, calibrate a pass/fail judge against yourself, and publish confidence intervals."),
  ("Q1 2028","Production trust & security","agent-evals monitoring injection safety","Add OpenTelemetry tracing, release gates, canary checks and a deterministic permission wall."),
- ("Q2 2028","Multi-agent, protocols & screens","multi-agent a2a computer-use","Design an A2A-ready workflow with clear contracts and measure whether extra agents beat one."),
+ ("Q2 2028","Multi-agent, protocols & screens","multi-agent real-tools a2a computer-use","Design an A2A-ready workflow with clear contracts and measure whether extra agents beat one."),
  ("Q3 2028","Inference, cost & adaptation","generation kv-cache batching quantization serving scaling shipping fine-tuning","Load-test a quantized open model (e.g. Gemma 4), build a cost model, and prove whether fine-tuning beats prompting."),
  ("Q4 2028","System design & frontiers","system-design qubits circuits entanglement quantum-search quantum-today","Write two end-to-end AI system design specs and complete a post-quantum encryption inventory."),
 ]
@@ -205,6 +207,7 @@ LIFE={
 "a2a":("fast","Cards, tasks and the trust rules will last. Field names and versions are still moving: 1.0 came out in March 2026."),
 "computer-use":("fast","The loop, the checks and the limits last. Scores and products change within months, so look them up."),
 "coding-tools":("yearly","Clear requests, real checks and reading the change will last. Tools and study results will be updated."),
+"real-tools":("fast","The ideas (state, saved progress, traces) last. Library calls change every year: check the linked documentation."),
 "multi-agent":("fast","Patterns last, but the case studies and frameworks named here change quickly. Agent-to-agent protocols are new."),
 "error-analysis":("lasts","Reading traces before choosing metrics is the most durable skill in the book."),
 "graders":("lasts","Judge design and calibration last. Which model makes a good judge changes with each release."),
@@ -242,7 +245,7 @@ UNITS=[
  dict(t="Look inside a language model",l="After this you know what happens between your prompt and the answer.",p=0,ids="tokens transformer chat-model api reasoning".split()),
  dict(t="Build an agent",l="After this you have built one yourself, tools and all.",p=1,ids="agent-loop tools context coding-tools".split()),
  dict(t="Give it knowledge and memory",l="After this it answers from your documents, with proof.",p=1,ids="retrieval grounding memory".split()),
- dict(t="Let agents work together",l="After this you know when more agents help, and when they only cost more.",p=1,ids="multi-agent a2a computer-use".split()),
+ dict(t="Let agents work together",l="After this you know when more agents help, and when they only cost more.",p=1,ids="multi-agent real-tools a2a computer-use".split()),
  dict(t="Prove that it works",l="After this you can show with numbers that a change was an improvement.",p=2,ids="error-analysis graders statistics agent-evals monitoring".split()),
  dict(t="Keep it safe",l="After this a fooled model can't do much harm.",p=2,ids="injection safety".split()),
  dict(t="Run models well",l="After this you can say what will fit, how fast it will be, and why.",p=3,ids="generation kv-cache batching quantization".split()),
@@ -250,6 +253,6 @@ UNITS=[
  dict(t="Quantum, from zero",l="After this you can read a quantum headline and know what it means.",p=4,q=1,ids="qubits circuits entanglement quantum-search quantum-today".split()),
 ]
 # Two letters per chapter for shared links. Never change or reuse one.
-CODES=dict(zip("learning networks measuring tokens transformer api reasoning agent-loop tools context retrieval grounding memory multi-agent a2a computer-use coding-tools error-analysis graders statistics agent-evals monitoring injection safety generation kv-cache batching quantization serving scaling fine-tuning system-design qubits circuits entanglement quantum-search quantum-today chat-model shipping".split(),
- "le ne me tk tr ap re al to cx rt gr my mu aa cu ct er gd sa ae mo in sf ge kv ba qz se sc ft sd qb qc qe qs qt cm sh".split()))
+CODES=dict(zip("learning networks measuring tokens transformer api reasoning agent-loop tools context retrieval grounding memory multi-agent a2a computer-use coding-tools error-analysis graders statistics agent-evals monitoring injection safety generation kv-cache batching quantization serving scaling fine-tuning system-design qubits circuits entanglement quantum-search quantum-today chat-model shipping real-tools".split(),
+ "le ne me tk tr ap re al to cx rt gr my mu aa cu ct er gd sa ae mo in sf ge kv ba qz se sc ft sd qb qc qe qs qt cm sh lg".split()))
 assert len(set(CODES.values()))==len(CODES)

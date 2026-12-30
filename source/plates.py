@@ -156,6 +156,8 @@ def coding():
 def chatmodel():
     o=''.join(R(20,34+i*17,(92,70,86,60,90,76,84,52)[i],8,'kn') for i in range(8))
     return o+arrow(122,98,150,98,'l b')+C(182,98,24,'h o')+arrow(212,98,236,98,'l b')+R(244,44,58,34,'w o',6)+R(230,112,72,46,'h o',6)+T(273,66,'?','tx')+R(242,128,48,6,'kn')+R(242,142,34,6,'kn')
+def realtools():
+    return C(54,60,22,'h o')+C(160,60,22,'w o')+C(266,60,22,'h o')+arrow(78,60,134,60,'l b')+arrow(184,60,240,60,'l b')+P('M160 84 V120 H54 V88','d')+tick(266,60,14,'l bb')+''.join(R(24,142+i*14,w,7,'kn') for i,w in enumerate((272,150,96)))
 def shipping():
     return R(24,70,120,70,'w o',5)+R(176,70,120,70,'h o',5)+T(84,60,'old')+T(236,60,'new')+''.join(R(38,86+i*16,w,6,'kn') for i,w in enumerate((92,78,40)))+P('M84 134 h34','d')+tick(236,106,16,'l bb')+P('M24 160 H296','l b')+arrow(120,176,200,176,'l b')
 PL=dict(zip("learning networks measuring tokens transformer api reasoning agent-loop tools context retrieval grounding memory multi-agent a2a computer-use coding-tools error-analysis graders statistics agent-evals monitoring injection safety generation kv-cache batching quantization serving scaling fine-tuning system-design".split(),
@@ -173,6 +175,6 @@ def qtoday():
     for i in range(5):
         for j in range(4): o+=C(60+i*50,40+j*40,9,'k' if (i,j) in ((1,2),(3,0)) else 'h o')
     return P('M60 40 H260 M60 80 H260 M60 120 H260 M60 160 H260 M60 40 V160 M110 40 V160 M160 40 V160 M210 40 V160 M260 40 V160','thin')+o
-PL['chat-model']=chatmodel; PL['shipping']=shipping
+PL['chat-model']=chatmodel; PL['shipping']=shipping; PL['real-tools']=realtools
 PL.update(qubits=qubits,circuits=circuits,entanglement=entangled); PL['quantum-search']=qsearch; PL['quantum-today']=qtoday
 def plate(i): return PL[i]()
