@@ -24,7 +24,7 @@ It has two health addresses, and the difference between them matters more than a
 - `/healthz`: **is this process working?** It asks nobody else.
 - `/readyz`: **should new people be sent here?** It can say no while the process is perfectly healthy.
 
-There are three limits as well. A question can't be endlessly long. An answer ends after 90 seconds, a number we'll need again soon. And only eight people are served at once: the ninth gets a clear "busy, try again in 2 seconds" at once. That's better than letting everybody wait, and much better than running out of memory and losing all nine.
+There are three limits as well. A question can't be endlessly long, or arrive endlessly slowly. Everything together, reading and answering, ends after 90 seconds, a number we'll need again soon. And only eight people are served at once: the ninth gets a clear "busy, try again in 2 seconds" at once. That's better than letting everybody wait, and much better than running out of memory and losing all nine.
 
 Now the goodbye. When Kubernetes wants a copy to stop, it sends a signal called **SIGTERM**. Many programs simply die on it. Ours doesn't:
 
@@ -174,7 +174,7 @@ If it isn't the innermost one, you've found an error that some of your users alr
 - Scale on work in progress, not on the processor.
 - Model servers start slowly, need a whole GPU, and keep their weights on a disk.
 
-@files ship/service.py ship/rehearse.py ship/Dockerfile ship/first_try.yaml ship/deployment.yaml ship/preflight.py ship/copies.py ship/model.yaml
+@files ship/service.py ship/rehearse.py ship/Dockerfile ship/requirements.txt ship/first_try.yaml ship/deployment.yaml ship/preflight.py ship/copies.py ship/model.yaml
 
 ### Learn it another way
 

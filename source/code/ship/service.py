@@ -2,10 +2,10 @@
 import json, os, signal, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 MAX_AT_ONCE = int(os.environ.get("MAX_AT_ONCE", 8)); LINGER = float(os.environ.get("LINGER", 5)); WORD_TIME = float(os.environ.get("WORD_TIME", .05))
-LONGEST = float(os.environ.get("LONGEST_ANSWER_SECONDS", 90)); MAX_BODY = 100_000
+LONGEST = float(os.environ.get("LONGEST_ANSWER_SECONDS", 90)); MAX_BODY = 100_000; UPLOAD = 10
 RELEASE = {k.lower(): os.environ.get(k, "dev") for k in ("CODE_VERSION", "MODEL", "PROMPT_VERSION", "INDEX_VERSION")}
 def model(question):
-    """Stands in for the real model call. It sends one word at a time."""
+    """Stands in for the real model call, which needs a time limit of its own. It sends one word at a time."""
     for w in f"{question} Here is the whole answer, down to the very last word.".split(): time.sleep(WORD_TIME); yield w + " "
 # region state
 class State:
@@ -32,32 +32,46 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/version": self.reply(200, RELEASE)
         else: self.reply(404, {"error": "not found"})
     def do_POST(self):
-        if not state.enter():               # is there a place? if not, say so politely
-            self.skip_body()
-            return self.reply(429, {"error": "busy, try again"}, {"Retry-After": "2"})
+        if not state.enter():               # no place? say so at once
+            return self.refuse(429, "busy, try again")
         try: self.answer()
-        except (BrokenPipeError, ConnectionResetError):
-            pass                            # they closed the page: stop paying for words
+        except (BrokenPipeError, ConnectionResetError, TimeoutError):
+            pass                            # they left: stop paying for words
         finally: state.leave()
     def answer(self):
+        end = time.monotonic() + LONGEST    # the clock starts now, before we read
         try:
             size = int(self.headers.get("Content-Length") or 0)
-            if not 0 <= size <= MAX_BODY: return self.reply(413, {"error": "too long"})
-            question = str(json.loads(self.rfile.read(size))["question"])
+            if not 0 <= size <= MAX_BODY: return self.refuse(413, "too long")
+            question = str(json.loads(self.read_body(size, UPLOAD))["question"])
+        except TimeoutError: return self.reply(408, {"error": "too slow"})
         except (ValueError, KeyError, TypeError):
             return self.reply(400, {"error": "send JSON with a question"})
         self.send_response(200)
-        self.send_header("Content-Type", "text/plain; charset=utf-8"); self.end_headers()
-        end = time.monotonic() + LONGEST
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.end_headers()
         for word in model(question):
             if time.monotonic() > end: word = "[stopped: too long]"
             self.wfile.write(word.encode()); self.wfile.flush()
             if word == "[stopped: too long]": break
 # endregion
-    def skip_body(self):
-        """Take in what they sent, or their side sees a broken line instead of our answer."""
-        try: self.rfile.read(max(0, min(int(self.headers.get("Content-Length") or 0), MAX_BODY)))
-        except ValueError: pass
+    def read_body(self, size, seconds):
+        """Read what they send, but for this long in total: one byte now and then doesn't buy more time."""
+        end = time.monotonic() + seconds; got = b""
+        try:
+            while len(got) < size:
+                left = end - time.monotonic()
+                if left <= 0: raise TimeoutError
+                self.connection.settimeout(left); piece = self.rfile.read1(size - len(got))
+                if not piece: raise ValueError("they hung up")
+                got += piece
+        finally: self.connection.settimeout(self.timeout)
+        return got
+    def refuse(self, code, why):
+        """Answer first. Then take in a little of what they're still sending, or our answer can get lost."""
+        self.reply(code, {"error": why}, {"Retry-After": "2"} if code == 429 else {})
+        try: self.read_body(min(int(self.headers.get("Content-Length") or 0), MAX_BODY), 1)
+        except (ValueError, OSError): pass
     def reply(self, code, body, extra={}):
         data = json.dumps(body).encode(); self.send_response(code)
         for k, v in {"Content-Type": "application/json", "Content-Length": str(len(data)), **extra}.items(): self.send_header(k, v)
