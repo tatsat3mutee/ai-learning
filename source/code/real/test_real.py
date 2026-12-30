@@ -12,4 +12,7 @@ for answer, paid in (("no", []), ("yes", [50])):
 result, spans = record.record(); names = [s.name for s in sorted(spans, key=lambda s: s.start_time)]
 assert names == ["billing-case", "investigate", "reason", "criticise", "reason", "criticise", "report"]
 assert len({s.context.trace_id for s in spans}) == 1 and all(s.attributes["user.id"] == "customer-17" for s in spans)
+again, spans = record.record(); assert again == result and len(spans) == 7       # a second recording works too
+seen = [record.json.loads(s.attributes["langfuse.observation.input"]) for s in sorted(spans, key=lambda s: s.start_time) if s.name == "reason"]
+assert "objections" not in seen[0] and seen[1]["objections"] == ["the customer has two contracts"]
 print("real: all tests passed")

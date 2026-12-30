@@ -9,7 +9,8 @@ def traced(langfuse, step, kind):
     """Wrap one step of the graph, so that each call leaves a record."""
     def run(case):
         name = step.__name__
-        with langfuse.start_as_current_observation(name=name, as_type=kind) as span:
+        start = langfuse.start_as_current_observation
+        with start(name=name, as_type=kind, input=case) as span:
             change = step(case); span.update(output=change)
             if kind == "generation":         # a model call also has tokens and a price
                 used = {"input": 900 + 300 * case.get("tries", 0), "output": 120}
@@ -40,9 +41,11 @@ def tree(spans):
         kind = s.attributes.get("langfuse.observation.type", "span")
         print(f"{'  ' if s.parent else ''}{s.name:<{15 if not s.parent else 13}}{kind:<11}{extra}")
     print(f"{'total':<35}${total:.5f}")
+KEPT = InMemorySpanExporter()               # Langfuse keeps one client per key, so one exporter too
+LANGFUSE = Langfuse(public_key="pk-local", secret_key="sk-local",
+                    base_url="http://localhost:9", span_exporter=KEPT)
 def record():
-    kept = InMemorySpanExporter()
-    langfuse = Langfuse(public_key="pk-local", secret_key="sk-local", base_url="http://localhost:9", span_exporter=kept)
+    langfuse, kept = LANGFUSE, KEPT; kept.clear()
     result = investigate_case(langfuse, "charged twice", "customer-17"); langfuse.flush()
     return result, kept.get_finished_spans()
 if __name__ == "__main__": tree(record()[1])
