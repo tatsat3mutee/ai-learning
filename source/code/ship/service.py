@@ -1,5 +1,5 @@
 """A small AI service that can be stopped without cutting anyone off. Only the standard library."""
-import json, os, signal, threading, time
+import json, os, signal, socket, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 MAX_AT_ONCE = int(os.environ.get("MAX_AT_ONCE", 8)); LINGER = float(os.environ.get("LINGER", 5)); WORD_TIME = float(os.environ.get("WORD_TIME", .05))
 LONGEST = float(os.environ.get("LONGEST_ANSWER_SECONDS", 90)); MAX_BODY = 100_000; UPLOAD = 10
@@ -20,6 +20,7 @@ class State:
         with self.lock: self.closed = True
 state = State()
 # endregion
+class Refused(Exception): pass
 # region handler
 class Handler(BaseHTTPRequestHandler):
     timeout = 15                            # give up on someone who sends nothing
@@ -32,21 +33,22 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/version": self.reply(200, RELEASE)
         else: self.reply(404, {"error": "not found"})
     def do_POST(self):
-        if not state.enter():               # no place? say so at once
-            return self.refuse(429, "busy, try again")
-        try: self.answer()
+        try:
+            if not state.enter(): raise Refused(429, "busy, try again")
+            try: self.answer()
+            finally: state.leave()          # whatever happens, give the place back
+        except Refused as no: self.refuse(*no.args)
         except (BrokenPipeError, ConnectionResetError, TimeoutError):
             pass                            # they left: stop paying for words
-        finally: state.leave()
     def answer(self):
         end = time.monotonic() + LONGEST    # the clock starts now, before we read
         try:
             size = int(self.headers.get("Content-Length") or 0)
-            if not 0 <= size <= MAX_BODY: return self.refuse(413, "too long")
+            if not 0 <= size <= MAX_BODY: raise Refused(413, "too long")
             question = str(json.loads(self.read_body(size, min(UPLOAD, LONGEST)))["question"])
-        except TimeoutError: return self.reply(408, {"error": "too slow"})
+        except TimeoutError: raise Refused(408, "too slow")
         except (ValueError, KeyError, TypeError):
-            return self.reply(400, {"error": "send JSON with a question"})
+            raise Refused(400, "send JSON with a question")
         self.send_response(200)
         self.send_header("Content-Type", "text/plain; charset=utf-8")
         self.end_headers()
@@ -68,10 +70,16 @@ class Handler(BaseHTTPRequestHandler):
         finally: self.connection.settimeout(self.timeout)
         return got
     def refuse(self, code, why):
-        """Answer first. Then take in a little of what they're still sending, or our answer can get lost."""
+        """Answer first. Then take in what they're still sending, for a second, or our answer can get lost."""
         self.reply(code, {"error": why}, {"Retry-After": "2"} if code == 429 else {})
-        try: self.read_body(min(int(self.headers.get("Content-Length") or 0), MAX_BODY), 1)
-        except (ValueError, OSError): pass
+        end = time.monotonic() + 1; room = MAX_BODY
+        try:
+            self.connection.shutdown(socket.SHUT_WR)
+            while room > 0 and (left := end - time.monotonic()) > 0:
+                self.connection.settimeout(left); piece = self.connection.recv(min(room, 65536))
+                if not piece: break
+                room -= len(piece)
+        except OSError: pass
     def reply(self, code, body, extra={}):
         data = json.dumps(body).encode(); self.send_response(code)
         for k, v in {"Content-Type": "application/json", "Content-Length": str(len(data)), **extra}.items(): self.send_header(k, v)

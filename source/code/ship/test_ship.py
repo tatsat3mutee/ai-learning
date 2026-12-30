@@ -38,6 +38,15 @@ def slowly(pause, start=b"POST /answer HTTP/1.1\r\nContent-Length: 5000\r\n\r\n"
     return b"nothing", seconds
 answer, took = slowly(.1); assert b"408" in answer and took < 1.5, (answer, took)                 # a trickle can't hold a place
 assert all_left()
+big = [socket.create_connection(server.server_address) for _ in range(service.MAX_AT_ONCE * 2)]
+for c in big: c.sendall(b"POST /answer HTTP/1.1\r\nContent-Length: 900000000\r\n\r\n")
+time.sleep(.2); assert post(b'{"question": "hello"}')[0] == 200                                 # people we refuse don't take places from others
+for c in big: c.close()
+for _ in range(10):                                                                            # someone who sends everything first and only then listens
+    with socket.create_connection(server.server_address) as c:
+        c.sendall(b"POST /answer HTTP/1.1\r\nContent-Length: 5000\r\n\r\n"); time.sleep(.55)
+        for _ in range(5): c.sendall(b" " * 100); time.sleep(.02)
+        assert b"408" in c.recv(300)
 service.UPLOAD, service.LONGEST = 10, .4; answer, took = slowly(.1); assert b"408" in answer and took < 1.5   # reading never outlives the whole limit
 assert all_left()
 def slow_but_valid(wait):
