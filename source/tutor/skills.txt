@@ -219,14 +219,14 @@ Turn amplitudes into chances | An amplitude of 0.5 means a 50% chance | The chan
 Explain Deutsch's algorithm | It reads both values of the function at once | One question tells whether the two values are the same or different, not what they are.
 Say why simulating is hard | 30 qubits are only 30 numbers | There are 2ⁿ amplitudes, and each extra qubit doubles them.
 Explain reversible gates | Any ordinary logic gate can be used | Every gate must have an inverse. AND forgets its inputs, so they're kept and the result goes on an extra qubit.
-Predict a CNOT | It copies the qubit | If the control is undecided, the two are tied into one joint state whose answers agree.
+Predict a CNOT | It copies the qubit | It flips the target only in the part where the control is 1. With an undecided control and a target that starts at 0, this ties the two into one joint state whose answers agree.
 Say what a minus sign does alone | Marking an answer makes it likelier | The chances stay exactly the same until the amplitudes interfere.
 ## entanglement
 Define entanglement | One qubit sends a signal to the other | It's a joint state that can't be written as a separate state for each.
 Say why it can't send messages | It allows messages faster than light | Each side's results are random whatever the other does. The pattern shows only when both lists are compared.
 Explain the card game | The answers were decided in advance, like gloves in boxes | Anything decided in advance wins at most 75%. Entangled pairs reach about 85.4%.
 Make a pair | Two H gates entangle two qubits | Start with 00, apply H to the first, then CNOT to the second.
-Say what the angles do | Entanglement alone wins the game | With the wrong angles it's 75% again. The right angles are needed too.
+Say what the angles do | Entanglement alone wins the game | The winning rate depends on the angles. With both of Ravi's angles at 0, it's 75%, as without qubits. The best angles give about 85.4%.
 ## quantum-search
 Explain Grover without formulas | It tries all answers at once and shows the right one | It turns the sign of the right one and mirrors all at their average, again and again, until the right one is large.
 Know when to stop | More rounds are always better | The chance rises and then falls. Stop after about 0.8 times the square root of the number of candidates.
