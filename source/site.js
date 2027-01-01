@@ -21,7 +21,7 @@ try{if(!localStorage.getItem('aibook-moved')){const o=JSON.parse(localStorage.ge
 /* ---- Inside the Claude artifact: private notes that follow you, and a tutor. Elsewhere both are simply absent. ---- */
 let ask=null;
 (async()=>{if(!window.claude?.use)return;
- window.claude.use('sample').then(s=>{ask=s;if(s)document.querySelectorAll('.tutor').forEach(t=>t.hidden=false)}).catch(()=>{});
+ window.claude.use('sample').then(s=>{ask=s;if(s){document.querySelectorAll('.tutor').forEach(t=>t.hidden=false);if($('tug')){$('tug').hidden=false;$('tuc').classList.remove('main')}}}).catch(()=>{});
  try{const[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;uid=id;
   let first=true;db.collection('data/users/'+id).onSnapshot(s=>{let changed=false;s.docs.forEach(d=>{const x=d.data(),m=mergeRec(D[d.id],x);if(JSON.stringify(m)!==JSON.stringify(D[d.id])){D[d.id]=m;changed=true}});local();
    if(first&&!s.metadata?.fromCache){first=false;cloud=db;where='your account, private to you';const there=Object.fromEntries(s.docs.map(d=>[d.id,JSON.stringify(d.data())]));Object.keys(D).forEach(k=>{if((D[k].ts)&&JSON.stringify(D[k])!==there[k])push(k)});status()}
@@ -44,6 +44,7 @@ const prefs=()=>D.prefs||{};
 const door=()=>DOORS.find(d=>d.id===prefs().door);
 const node=(c,cls='')=>{const s=stepsOf(c).length,k=Math.min(seen(c),s);return`<li class="nd p${c.pi} ${done(c)?'ok':k?'go':''} ${cls}"><a href="#${c.id}"><i>${done(c)?CHECK:c.n}</i><span><b>${E(c.t)}</b><small>${E(c.l)}</small><em>${mins(c)} min · ${LV[c.lv]}</em><span class="chips">${chips(c)}</span></span></a></li>`};
 /*VIEWS*/
+/*TUTOR*/
 const recapHtml=(c,own=true)=>c.recap[0][0]===null?`<ul>${c.recap.filter(r=>r[0]===null).map(r=>`<li>${E(r[1])}</li>`).join('')}</ul>`+c.recap.filter(r=>r[0]).map(one(c)).join(''):c.recap.map(one(c)).join('');
 const one=c=>r=>`<h3><a href="#${c.id}--${r[0]}">${E(r[1])}</a></h3><ul><li>${E(r[2])}</li>${r[3].map(x=>`<li>${E(x)}</li>`).join('')}${r[4].map(f=>`<li>${E(f[0])}: <code>${E(f[1])}</code></li>`).join('')}</ul>`;
 const mine=c=>notesIn(c.id).map(([s,n])=>`<div class="mine">${E(n.t)}</div>`).join('');
@@ -54,7 +55,7 @@ const refresh=()=>{const has=c=>{const r=D[c.id]||{};return r.read||r.star||note
  if(!pick)pick=sets.mine.length?'mine':'all';const list=sets[pick];
  const tabs=[['mine','Yours'],['star','To revisit'],['all','All chapters']];
  const empty=pick!=='all'&&!list.length;
- app.innerHTML=`<div class="top1 slim"><div><h1>Refresh</h1><p>The short version of each chapter, with your own notes. A chapter joins <b>Yours</b> when you mark it done, mark it to revisit, or write a note in it.</p>
+ app.innerHTML=`<div class="top1 slim"><div><h1>Refresh</h1><p>The short version of each chapter, with your own notes. A chapter joins <b>Yours</b> when you mark it done, mark it to revisit, or write a note in it. Want to be asked instead? <a href="#tutor">Test what you know</a>.</p>
  <div class="seg2" role="tablist" aria-label="Which chapters">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${pick===k}" class="${pick===k?'on':''}" data-pick="${k}">${l}<span>${sets[k].length}</span></button>`).join('')}</div></div></div>
  <div class="wide">${empty?`<div class="empty"><h2>${pick==='mine'?'Nothing here yet':'No chapters to revisit yet'}</h2><p>${pick==='mine'?'Three ways to add a chapter:':'To add one:'}</p><ol>${pick==='mine'?'<li>Finish a chapter and press <b>Mark done</b> on its wrap-up page.</li><li>Press <b>Revisit later</b> on any chapter you want to come back to.</li><li>Write a note under any section.</li>':'<li>Press <b>Revisit later</b> on a chapter here or on its first page.</li>'}</ol><p>You can also mark chapters straight from <button class="lnk" data-pick="all">All chapters</button>.</p></div>`:
  list.map(c=>{const p=points(c);return`<article class="rc p${c.pi}"><a class="rp" href="#${c.id}" tabindex="-1" aria-hidden="true">${pic(c)}</a><div class="rb"><header><p class="pn2">Chapter ${c.n} · ${E(c.p)}</p><h2><a href="#${c.id}">${E(c.t)}</a></h2><div class="chips">${chips(c)}</div></header>${mine(c)}<ul class="kp">${p.top.map(x=>`<li>${p.html?x:E(x)}</li>`).join('')}</ul>${p.more.length?`<details><summary>${p.more.length} more key ideas</summary><ul class="kp">${p.more.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}${toggles(c)}</div></article>`}).join('')}</div>`};
@@ -80,7 +81,7 @@ const chapter=async(c,sec)=>{const my=++token;cur=c;const r=rec(c.id);r.open=Dat
  if(!cache[c.id]){app.innerHTML=band(E(c.t),'Loading the chapter…');try{const x=await fetch('ch/'+c.id+'.html');if(!x.ok)throw 0;cache[c.id]=await x.text()}catch(e){if(my===token)app.innerHTML=band(E(c.t),'This chapter didn’t load. Check your connection.','<button class="btn" id="re">Try again</button>'),$('re').onclick=()=>chapter(c,sec);return}}
  if(my!==token)return;
  const parts=split(cache[c.id]),steps=stepsOf(c),first=steps[0],ids=['start',...steps.slice(1).map(s=>s[0]),'wrap'],names=[first[1],...steps.slice(1).map(s=>s[1]),'Wrap-up'];
- let at=sec&&sec!==first[0]?(ids.indexOf(sec)>=0?ids.indexOf(sec):wrapIds(c).includes(sec)?ids.length-1:0):0;
+ let at=sec==='test'?ids.length-1:sec&&sec!==first[0]?(ids.indexOf(sec)>=0?ids.indexOf(sec):wrapIds(c).includes(sec)?ids.length-1:0):0;
  const next=afterC(c);document.body.className='p'+c.pi+' les';
  app.innerHTML=`<div class="lh"><div><a class="back" href="#${team()?.cs.includes(c)?team().h:'contents'}">The path</a><p><b>${c.n}. ${E(c.t)}</b><span id="sn"></span></p><div class="seg" id="seg">${ids.map((s,k)=>`<a href="#${c.id}--${s}" title="${E(names[k])}" aria-label="Step ${k+1}: ${E(names[k])}"></a>`).join('')}</div></div></div>
  <div class="page lp"><aside class="side"><ol class="steps" id="sl">${ids.map((s,k)=>`<li><a href="#${c.id}--${s}">${E(names[k])}</a></li>`).join('')}</ol><div class="ask"><button id="cpy" type="button">Copy chapter for an AI chat</button><p id="cpyS">Paste it into any AI chat to ask questions.</p></div></aside><main><div id="body"></div><nav class="stepnav" id="nb" aria-label="Steps"></nav></main></div>`;
@@ -94,9 +95,10 @@ const chapter=async(c,sec)=>{const my=++token;cur=c;const r=rec(c.id);r.open=Dat
   if(id==='start'){const pre=c.pre.map(x=>by[x]);body.innerHTML=`<h1 class="ct">${E(c.t)}</h1><p class="cl">${E(c.l)}</p>`;put('intro');put(first[0]);
    body.insertAdjacentHTML('beforeend',`<details class="about"><summary>About this chapter</summary><div><p><b>By the end you can</b></p><ul>${c.obj.map(o=>`<li>${E(o)}</li>`).join('')}</ul>${pre.length?`<p><b>It builds on</b> ${pre.map(p=>`<a href="#${p.id}">${E(p.t)}</a>`).join(' and ')}.</p>`:''}<p><b>${LIFEN[c.life[0]]}.</b> ${E(c.life[1])}</p><p>Something wrong or out of date? <a href="https://github.com/tatsat3mutee/ai-learning/issues/new?title=${encodeURIComponent('Chapter: '+c.t)}" target="_blank" rel="noopener">Suggest a change</a> on GitHub.</p></div></details>`)}
   else if(id==='wrap'){body.innerHTML=`<h1 class="wh">Wrap-up</h1><section class="sum"><h2 class="h3">The short version</h2>${recapHtml(c)}</section>`;
-   body.insertAdjacentHTML('beforeend',`<section class="end"><h2 class="h3"><label for="chn">Your notes on this chapter</label></h2><div class="note"><textarea id="chn" placeholder="What do you want to remember?">${E(noteOf(c.id,'chapter'))}</textarea><span class="saved"></span></div><div class="row"><button class="btn" data-t="read"></button><button class="btn" data-t="star"></button><button class="btn wrapc" id="cpy2" type="button">Copy chapter for an AI chat</button></div></section>
+   body.insertAdjacentHTML('beforeend',`<section class="end"><h2 class="h3"><label for="chn">Your notes on this chapter</label></h2><div class="note"><textarea id="chn" placeholder="What do you want to remember?">${E(noteOf(c.id,'chapter'))}</textarea><span class="saved"></span></div><div class="row"><button class="btn" data-t="read"></button><button class="btn" data-t="star"></button><button class="btn wrapc" id="cpy2" type="button">Copy chapter for an AI chat</button></div></section><section class="coach" id="test"></section>
    <section class="tutor" ${ask?'':'hidden'}><h2><label for="tq">Ask about this chapter</label></h2><p style="margin:0">Claude has read this chapter and answers here. It uses your own Claude account.</p><div id="tl"></div><textarea id="tq" placeholder="Explain it more simply. Give me another example. Test me."></textarea><button class="btn main" id="tb">Ask</button></section>`);
    const gone=notesIn(c.id).filter(([s])=>s!=='chapter'&&!c.s.some(x=>x[0]===s));if(gone.length)body.insertAdjacentHTML('beforeend',`<section><h2 class="h3">Your notes from an earlier version</h2>${gone.map(([s,n])=>`<h3>${E(secName(c,s))}</h3><div class="mine">${E(n.t)}</div>`).join('')}</section>`);wrapIds(c).forEach(put);body.append(body.querySelector('.tutor'));$('cpy2').onclick=()=>$('cpy').click();
+   coach(c,$('test'),text);
    $('chn').oninput=e=>setNote(c.id,'chapter',e.target.value);
    const tg=()=>body.querySelectorAll('[data-t]').forEach(b=>{const on=!!rec(c.id)[b.dataset.t];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=b.dataset.t==='read'?(on?'Chapter done':'Mark chapter done'):(on?'On your revisit list':'Revisit later')});tg();
    body.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t;D[c.id][k]=D[c.id][k]?0:Date.now();save(c.id);tg();nav()});
@@ -112,7 +114,7 @@ const chapter=async(c,sec)=>{const my=++token;cur=c;const r=rec(c.id);r.open=Dat
   $('sn').textContent=` · Step ${k+1} of ${ids.length}`;document.title=c.t+' · AI Engineering Notebook'};
  const nav=()=>{const k=at,end=k===ids.length-1,t=end?(next?['#'+next.id,'Next chapter',next.t]:['#'+(team()?.cs.includes(c)?team().h:'contents'),'That was the last one','See the path']):[`#${c.id}--${ids[k+1]}`,'Next',names[k+1]];
   $('nb').innerHTML=`<a class="stepnext" href="${t[0]}"><small>${t[1]}</small><b>${E(t[2])}</b></a>`+(k?`<a class="stepback" href="#${c.id}--${ids[k-1]}">Back to ${E(names[k-1])}</a>`:'')};
- lessonGo=(s)=>{const k=s===first[0]?0:ids.indexOf(s);show(k>=0?k:wrapIds(c).includes(s)?ids.length-1:0);top()};
+ lessonGo=(s)=>{const k=s===first[0]?0:ids.indexOf(s);show(k>=0?k:s==='test'||wrapIds(c).includes(s)?ids.length-1:0);s==='test'?$('test').scrollIntoView():top()};
  show(at);if(sec&&sec!==first[0]&&!ids.includes(sec)&&$(sec))$(sec).scrollIntoView();else top();
  spy=()=>{const m=body.offsetTop+body.offsetHeight-innerHeight;$('prog').style.width=Math.max(0,Math.min(1,scrollY/Math.max(1,m)))*100+'%'};spy()};
 let lessonGo=null,curStep='';
@@ -155,7 +157,7 @@ player(){const T=JSON.parse($('trace').textContent);let p=2;const SAY={task:'You
  $('next').onclick=()=>{p=Math.min(p+1,T.length-1);draw()};$('prev').onclick=()=>{p=Math.max(p-1,0);draw()};$('again').onclick=()=>{p=0;draw()};draw()}};
 
 /*LABS*/
-const V={contents,refresh,notes,covered,videos,all,play,team:teamV,find:()=>search('')},refreshView=()=>{if(V[view])V[view]();else if(view==='ch'&&cur){const y=scrollY;chapter(cur,curStep).then(()=>scrollTo(0,y))}};
+const V={contents,refresh,notes,covered,videos,tutor:tutorV,all,play,team:teamV,find:()=>search('')},refreshView=()=>{if($('tur')&&!$('tur').hidden)return;if(V[view])V[view]();else if(view==='ch'&&cur){const y=scrollY;chapter(cur,curStep).then(()=>scrollTo(0,y))}};
 const old={eng:'contents',home:'contents',path:'contents',practice:'contents',sheet:'refresh',ml:'learning',dl:'networks',found:'contents',qc:'qubits',home2:'contents',lab:'play'};
 const route=()=>{let h=decodeURIComponent(location.hash.slice(1))||'contents';if(old[h])h=old[h];let[id,sec]=h.split('--');if(OS[id]){id=OS[id][0];sec=undefined}
  if(id.startsWith('path-')){token++;cur=null;document.body.className='';view='path';mark('contents');pathV(id);top();return}
