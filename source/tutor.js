@@ -1,7 +1,8 @@
 /* ---- A tutor for every chapter: it asks, you answer. Method adapted from Jane Street's socratic-tutor (MIT, see source/tutor). ---- */
 let TUT=null;const tutorData=async()=>{if(!TUT){const r=await fetch('ch/tutor.json');if(!r.ok)throw 0;TUT=await r.json()}return TUT};
 const LVN=['New to me','Heard of it','Can follow it','Can do it with help','Can do it alone','Could teach it'];
-const levels=id=>{const l=(D[id]||{}).lv;return Array.isArray(l)&&l.length===5?l:null};
+const okLevels=l=>Array.isArray(l)&&l.length===5&&l.every(x=>Number.isInteger(x)&&x>=0&&x<=5);
+const levels=id=>{const l=(D[id]||{}).lv;return okLevels(l)?l:null};
 const readLevels=(t,id)=>{const m=[...String(t).replace(/[*`_]/g,'').matchAll(/LEVELS\s*([a-z0-9-]*)\s*:\s*([0-5](?:\s*,\s*[0-5]){4})(?!\s*,?\s*\d)/gi)].pop();return m?{id:m[1].toLowerCase()||id,lv:m[2].split(',').map(Number)}:null};
 const setLevels=(id,lv)=>{rec(id).lv=lv;D[id].lt=Date.now();save(id)};
 const meter=n=>`<span class="mt" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="${n!=null&&i<=n?'on':''}"></i>`).join('')}</span>`;
@@ -64,16 +65,16 @@ const coach=async(c,box,text)=>{let sk;try{sk=(await tutorData())[c.id]}catch(e)
  /* inside Claude: the session runs on the page */
  let log=[],busy=false,first='';const q=s=>box.querySelector(s),clean=t=>t.replace(/\n*[*`_]*LEVELS[\s\S]*$/,'').replace(/\n+[*`_]*L(E(V(EL?)?)?)?$/,'').trim();
  const add=(t,k)=>{const d=document.createElement('div');d.className='msg '+k;d.textContent=t;q('#tulog').append(d);return d};
- const turn=async mine=>{if(busy||!ask)return;busy=true;q('#tub').disabled=q('#tuj').disabled=q('#tux').disabled=true;const old=log.slice();if(mine){add(mine,'me');log.push({role:'user',content:mine})}const out=add('Thinking…','');
+ const turn=async mine=>{if(busy||!ask)return;busy=true;q('#tub').disabled=q('#tuj').disabled=q('#tux').disabled=q('#tug').disabled=true;const old=log.slice();if(mine){add(mine,'me');log.push({role:'user',content:mine})}const out=add('Thinking…','');
   let tail=log.slice(-25);while(tail.length&&tail[0].role!=='assistant')tail.shift();
   if(tail.length<log.length&&tail.length){const l=tail[tail.length-1];tail[tail.length-1]={...l,content:l.content+`\n\n(Earlier messages were cut. My levels now: ${(levels(c.id)||[0,0,0,0,0]).join(', ')}.)`}}
   try{const r=await ask([{role:'user',content:first},...tail],{onText:({text})=>{out.textContent=clean(text)||'Thinking…'}}),v=readLevels(r.text,c.id);out.textContent=clean(r.text)||'…';log.push({role:'assistant',content:r.text});if(v&&v.id===c.id&&box.isConnected){setLevels(c.id,v.lv);draw()}}
   catch(e){log=old;out.textContent=e?.code==='rate_limited'?'You’ve reached a usage limit for now. Your levels are saved, so you can carry on later.':e?.code==='not_granted'?'Asking Claude isn’t allowed here. Copy the tutor for another AI chat instead.':'That didn’t work. Send your answer again.';if(mine)q('#tua').value=mine}
-  busy=false;if(!box.isConnected)return;q('#tub').disabled=q('#tuj').disabled=q('#tux').disabled=false;out.scrollIntoView({block:'nearest'})};
- q('#tug').onclick=async()=>{log=[];q('#tulog').innerHTML='';first=tutorPrompt(c,sk,levels(c.id),text(),true);q('#tug').textContent='Start again';q('#tur').hidden=false;say('');await turn('');if(!log.length){say('The tutor couldn’t start. Try again, or copy it for another AI chat.');return}q('#tua')?.focus({preventScroll:true})};
+  busy=false;if(!box.isConnected)return;q('#tub').disabled=q('#tuj').disabled=q('#tux').disabled=q('#tug').disabled=false;out.scrollIntoView({block:'nearest'})};
+ q('#tug').onclick=async()=>{if(busy)return;log=[];q('#tulog').innerHTML='';first=tutorPrompt(c,sk,levels(c.id),text(),true);q('#tug').textContent='Start again';q('#tur').hidden=false;say('');await turn('');if(!log.length){say('The tutor couldn’t start. Try again, or copy it for another AI chat.');return}q('#tua')?.focus({preventScroll:true})};
  const send=()=>{const t=q('#tua').value.trim();if(!t||busy)return;q('#tua').value='';log.length?turn(t):q('#tug').click()};
  q('#tub').onclick=send;q('#tua').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();send()}};q('#tuj').onclick=()=>log.length&&turn('just tell me');q('#tux').onclick=()=>log.length&&turn('stop')};
-const tutorV=async()=>{document.body.className='';app.innerHTML=band('What do you really know?','Loading…');let T;try{T=await tutorData()}catch(e){app.innerHTML=band('What do you really know?','This page didn’t load. Check your connection and try again.');return}if(view!=='tutor')return;
+const tutorV=async()=>{document.body.className='';app.innerHTML=band('What do you really know?','Loading…');let T;try{T=await tutorData()}catch(e){if(view==='tutor')app.innerHTML=band('What do you really know?','This page didn’t load. Check your connection and try again.');return}if(view!=='tutor')return;
  const n=C.filter(c=>levels(c.id)).length,can=C.reduce((a,c)=>a+(levels(c.id)||[]).filter(x=>x>3).length,0);
  app.innerHTML=band('What do you really know?',`Every chapter has a tutor that asks you questions and marks five skills from 0 to 5. ${n?`You’ve tested ${n} of ${C.length} chapters, and ${can} ${can===1?'skill is':'skills are'} at level 4 or 5.`:'Know a chapter already? Test it, and skip it if you can do it alone.'}`,n?'<button class="btn" id="tum" type="button">Copy my levels to send to someone</button><p class="tus" id="tms" role="status"></p>':'')
  +`<div class="wide tuv">${[...new Set(C.map(c=>c.pi))].map(pi=>`<section class="p${pi}">${C.filter(c=>c.pi===pi).map(c=>{const l=levels(c.id);return`<details><summary><span class="tt">${c.n}. ${E(c.t)}</span>${l?l.map(x=>`<i class="lv l${x}" title="${x}">${x}</i>`).join('')+`<span class="sr"> Levels ${l.join(', ')}</span>`:'<span class="no">Not tested</span>'}</summary>${skillMap(T[c.id],l)}<p><a href="#${c.id}--test">${l?'Test it again':'Test this chapter'}</a></p></details>`}).join('')}</section>`).join('')}
