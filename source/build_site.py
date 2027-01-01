@@ -109,11 +109,20 @@ css=(R/'site.css').read_text()
 def region(p,*need): return subprocess.run([sys.executable,'-B','-c',need[0]],cwd=R/'code',capture_output=True,text=True,check=True).stdout
 (R/'site/ch/bpe.json').write_text(region('','import sys,json;sys.path.insert(0,"tokens")\nfrom formats import *\nprint(json.dumps([[a.decode("latin-1"),b.decode("latin-1")] for a,b in train(TEXT,1500)]))'))
 (R/'site/ch/pages.json').write_text(region('','import sys,json;sys.path.insert(0,"retrieval")\nfrom search import *\nprint(json.dumps(dict(pages=PAGES,hints=HINTS,common=sorted(COMMON))))'))
+# the tutor: five skills per chapter, each with a wrong belief to look for and what is true
+TUT={};cur=None
+for l in (R/'tutor/skills.txt').read_text().splitlines():
+    if l.startswith('## '): cur=TUT.setdefault(l[3:].strip(),[])
+    elif l and not l.startswith('#'):
+        r=[x.strip() for x in l.split(' | ')]; assert len(r)==3 and all(r),l; cur.append(r)
+want={c['id'] for P in index for c in P['c']}
+assert set(TUT)==want and all(len(v)==5 for v in TUT.values()),('tutor/skills.txt needs five skills for each chapter',want^set(TUT),[k for k in TUT if len(TUT[k])!=5])
+(R/'site/ch/tutor.json').write_text(json.dumps(TUT,ensure_ascii=False))
 CAN=json.loads((R/'runnable.json').read_text()); ALSO={'grounding':['retrieval'],'quant':['transformer']}
 for d in sorted({p.split('/')[0] for p in CAN}):
     fs={str(f.relative_to(R/'code')):f.read_text() for x in [d]+ALSO.get(d,[]) for f in sorted((R/'code'/x).glob('*')) if f.suffix in('.py','.json')}
     (R/f'site/ch/code-{d}.json').write_text(json.dumps({'files':fs,'np':[p for p in CAN if CAN[p]=='numpy' and p.startswith(d+'/')]},ensure_ascii=False))
-js=(R/'site.js').read_text().replace('/*VIEWS*/',(R/'views.js').read_text()).replace('/*LABS*/',(R/'labs.js').read_text())
+js=(R/'site.js').read_text().replace('/*VIEWS*/',(R/'views.js').read_text()).replace('/*LABS*/',(R/'labs.js').read_text()).replace('/*TUTOR*/',(R/'tutor.js').read_text())
 trace=subprocess.run([sys.executable,'-B','trace.py'],cwd=R,capture_output=True,text=True,check=True).stdout.strip()
 s=lambda o:json.dumps(o,ensure_ascii=False).replace('</','<\\/')
 page=(R/'shell.html').read_text().replace('{{CSS}}',css).replace('{{PLATES}}',s({c[0]:plates.plate(c[0]) for p in PARTS for c in p[2]})).replace('{{INDEX}}',s({'videos':VID,'units':UNITS,'codes':CODES,'parts':index,'oldsec':{k:[v,title(L[k])] for k,v in OLDSEC.items()},'doors':[dict(zip(('id','t','l','start','route'),(d[0],d[1],d[2],d[3],d[4].split()))) for d in DOORS],'plan':[{'q':q,'t':t,'ids':ids.split(),'b':b} for q,t,ids,b in PLAN],'coming':COMING})).replace('{{TRACE}}',trace.replace('</','<\\/')).replace('{{COST}}',(R/'widgets/cost.html').read_text()).replace('{{JS}}',js)
